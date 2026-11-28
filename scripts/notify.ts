@@ -1,8 +1,9 @@
 // Pushover notification integration for schedule updates
 import "dotenv/config";
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import type { ChangelogEntry } from "../src/lib/site-data";
+import { combineNotifications, type NotificationOptions } from "../src/lib/notification-digest";
 
 const PUSHOVER_API_URL = "https://api.pushover.net/1/messages.json";
 const SITE_URL = "https://sfpools.org";
@@ -11,13 +12,14 @@ const GITHUB_CHANGELOG_PATH = "data/changelog";
 // Pushover counts the message in characters, not UTF-16 code units
 const PUSHOVER_MESSAGE_LIMIT = 1024;
 
-export type NotificationOptions = {
-	title: string;
-	message: string;
-	priority?: -2 | -1 | 0 | 1 | 2;
-	url?: string;
-	urlTitle?: string;
-};
+export type { NotificationOptions };
+
+/**
+ * When set, notifications are appended to this file (one JSON object per line)
+ * instead of being pushed, and `notify.ts flush` sends them as one push at the
+ * end of the run. The schedule workflow sets it so a run sends one message.
+ */
+const QUEUE_FILE = process.env.NOTIFY_QUEUE;
 
 /** The Actions run this is part of, whose log holds the full notification text. */
 function actionsRunUrl(): string | null {
@@ -59,6 +61,49 @@ export async function sendNotification(options: NotificationOptions): Promise<bo
 	// the log keeps the untrimmed text, which the push links to when it's cut
 	logNotification(options);
 
+	if (QUEUE_FILE) {
+		await appendFile(QUEUE_FILE, JSON.stringify(options) + "\n", "utf-8");
+		console.log(`Notification queued in ${QUEUE_FILE}`);
+		return true;
+	}
+
+	return pushNotification(options);
+}
+
+/** Sends everything queued in NOTIFY_QUEUE as one push and empties the queue. */
+export async function flushNotifications(): Promise<boolean> {
+	if (!QUEUE_FILE) {
+		console.warn("NOTIFY_QUEUE isn't set, so there's nothing to flush");
+		return true;
+	}
+
+	let raw = "";
+	try {
+		raw = await readFile(QUEUE_FILE, "utf-8");
+	} catch {
+		// nothing was queued
+	}
+	const items = raw
+		.split("\n")
+		.filter((line) => line.trim())
+		.map((line) => JSON.parse(line) as NotificationOptions);
+	const combined = combineNotifications(items);
+	if (!combined) {
+		console.log("No notifications queued");
+		return true;
+	}
+
+	if (items.length > 1) {
+		console.log(`Combining ${items.length} queued notifications into one push`);
+		logNotification(combined);
+	}
+	const ok = await pushNotification(combined);
+	// a failed push keeps the queue, so a rerun of this step can retry it
+	if (ok) await rm(QUEUE_FILE, { force: true });
+	return ok;
+}
+
+async function pushNotification(options: NotificationOptions): Promise<boolean> {
 	const userKey = process.env.PUSHOVER_USER_KEY;
 	const apiToken = process.env.PUSHOVER_API_TOKEN;
 
@@ -180,7 +225,7 @@ export async function notifyScheduleUpdate(changelog?: ChangelogEntry | null): P
 	if (entry) {
 		const emoji = severityEmoji(entry.changeSeverity);
 		const label = severityLabel(entry.changeSeverity);
-		title = `${emoji} ${label}`;
+		title = [emoji, label].filter(Boolean).join(" ");
 
 		const lines: string[] = [];
 
@@ -203,10 +248,13 @@ export async function notifyScheduleUpdate(changelog?: ChangelogEntry | null): P
 		}
 
 		// warnings (including extraction anomalies) in full; sendNotification
-		// trims the message as a whole if it runs past Pushover's limit
-		if (entry.warnings.length > 0) {
-			lines.push(`⚠️ ${entry.warnings.length} warning(s):`);
-			for (const w of entry.warnings) {
+		// trims the message as a whole if it runs past Pushover's limit. When a
+		// pool was held back, the review notification already lists why, so
+		// those warnings aren't repeated here
+		const warnings = entry.warnings.filter((w) => !reviewCovers(entry, w));
+		if (warnings.length > 0) {
+			lines.push(`⚠️ ${warnings.length} warning(s):`);
+			for (const w of warnings) {
 				lines.push(`• ${w}`);
 			}
 		}
@@ -262,6 +310,12 @@ export async function notifyBuildFailed(changelog?: ChangelogEntry | null): Prom
 		url: `https://github.com/${GITHUB_REPO}/tree/main/${GITHUB_CHANGELOG_PATH}`,
 		urlTitle: "View Changelog",
 	});
+}
+
+/** whether notifyReviewRequired reports this warning for the run */
+function reviewCovers(entry: ChangelogEntry, warning: string): boolean {
+	return (entry.quarantinedPools ?? []).length > 0 &&
+		(warning.startsWith("anomaly:") || warning.startsWith("quarantined:"));
 }
 
 /**
@@ -427,6 +481,11 @@ if (import.meta.main) {
 		notifyReviewRequired().then((ok) => {
 			process.exit(ok ? 0 : 1);
 		});
+	} else if (type === "flush") {
+		// send everything the run queued in NOTIFY_QUEUE as one push
+		flushNotifications().then((ok) => {
+			process.exit(ok ? 0 : 1);
+		});
 	} else if (type === "error") {
 		const message = args.slice(1).join(" ");
 		notifyError(message || "An error occurred during schedule update.").then((ok) => {
@@ -445,7 +504,7 @@ if (import.meta.main) {
 		});
 	} else {
 		console.log(
-			"Usage: tsx scripts/notify.ts <update|no-changes|build-failed|review-required|error|alerts> [message]"
+			"Usage: tsx scripts/notify.ts <update|no-changes|build-failed|review-required|flush|error|alerts> [message]"
 		);
 		process.exit(1);
 	}

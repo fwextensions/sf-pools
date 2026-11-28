@@ -126,7 +126,7 @@ Closures (from alerts, PDF notes, the maintenance schedule and city holidays) ar
 
 ## Automated Updates
 
-- **Update Pool Schedules** (`update-schedules.yml`) runs every Friday at 20:00 UTC, and on demand. It runs `build-schedules`, commits changes to `public/data/`, `data/changelog/`, the extraction cache and manifests, and sends Pushover notifications. The commit to `main` triggers a Vercel deploy.
+- **Update Pool Schedules** (`update-schedules.yml`) runs every Friday at 20:00 UTC, and on demand. It runs `build-schedules`, commits changes to `public/data/`, `data/changelog/`, the extraction cache and manifests, and sends one Pushover notification holding everything the run found (closures, new alerts, pools held for review, changes and warnings). Scripts queue their notices in the file named by `NOTIFY_QUEUE`, and `notify.ts flush` sends them together at the end. The commit to `main` triggers a Vercel deploy.
 - **Update City Holidays** (`update-holidays.yml`) runs daily from December through February, and stops fetching once the new year's list is saved.
 
 ## Environment Variables
