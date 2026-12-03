@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { POOL_TOKENS } from "@/lib/pool-tokens";
 import type { FilterView, GridModel } from "@/lib/grid/grid-model";
 import { DAYS, formatHour, hitKey, sameCell, type Day, type GridCell } from "@/lib/grid/sessions";
@@ -11,8 +11,8 @@ import { moveCell, spokenHour } from "@/lib/grid/grid-keys";
 // day heading and the hour label), data-has-selection on the grid. A move
 // touches the dozen or so elements involved rather than re-rendering 2,500.
 // React never renders these attributes, so a re-render of the grid leaves
-// them alone; aria-selected and tabindex it renders once as false and -1 and
-// never changes, so those too stay as set here
+// them alone; aria-selected and tabindex it renders once and never changes,
+// so those too stay as set here
 function paintSelection(root: HTMLElement, cell: GridCell | null) {
 	for (const el of root.querySelectorAll("[data-band]")) el.removeAttribute("data-band");
 	const prev = root.querySelector("[data-selected]");
@@ -167,6 +167,10 @@ const GridBody = memo(function GridBody({
 	const handlers = useGestures(model);
 	const { hitMatrix, anyHitMatrix, hours } = filters;
 	const { poolSet } = filters.filter;
+	// the cell that holds the Tab stop in the first render, server one
+	// included: the selected cell, or else the first. setTabStop moves it
+	// after that, and since this never changes, React leaves those moves alone
+	const [firstStop] = useState<GridCell>(() => model.getCell() ?? { day: DAYS[0], hour: hours[0] });
 
 	// on mount as well as on every change: focus mode mounts a fresh copy of
 	// the grid, which has to come up showing the current selection
@@ -175,11 +179,6 @@ const GridBody = memo(function GridBody({
 		if (!el) return;
 		const paint = () => paintSelection(el, model.getCell());
 		paint();
-		// with nothing selected, the way in is the first cell
-		if (!el.querySelector('.grid-cell[tabindex="0"]')) {
-			const first = el.querySelector<HTMLElement>(".grid-cell");
-			if (first) setTabStop(el, first);
-		}
 		return model.subscribe((change) => {
 			if (change.kind !== "filters") paint();
 		});
@@ -269,7 +268,7 @@ const GridBody = memo(function GridBody({
 						<div
 							key={day}
 							role="gridcell"
-							tabIndex={-1}
+							tabIndex={sameCell(firstStop, { day, hour: h }) ? 0 : -1}
 							aria-label={cellAriaLabel(day, h)}
 							aria-selected={false}
 							data-day={day}
