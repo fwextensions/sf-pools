@@ -18,15 +18,6 @@
 			"poolId": "mission",
 			"poolName": "Mission",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Mission-Community-Pool-217",
-			"alertText": "Dear Swimmers.Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
-			"scrapedAt": "2026-11-29T17:20:14.878Z",
-			"documentUrl": null,
-			"closure": null
-		},
-		{
-			"poolId": "mission",
-			"poolName": "Mission",
-			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Mission-Community-Pool-217",
 			"alertText": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
 			"scrapedAt": "2026-11-29T17:20:14.878Z",
 			"documentUrl": null,
