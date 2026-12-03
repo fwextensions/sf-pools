@@ -1,23 +1,24 @@
 "use client";
 
-import { memo, useLayoutEffect, useMemo, useRef, type PointerEvent } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { POOL_TOKENS } from "@/lib/pool-tokens";
 import type { FilterView, GridModel } from "@/lib/grid/grid-model";
 import { DAYS, formatHour, hitKey, sameCell, type Day, type GridCell } from "@/lib/grid/sessions";
+import { moveCell, spokenHour } from "@/lib/grid/grid-keys";
 
 // Marks the selection with attributes that globals.css styles: data-selected
 // on the cell, data-band on everything in its row and column (the cells, the
 // day heading and the hour label), data-has-selection on the grid. A move
 // touches the dozen or so elements involved rather than re-rendering 2,500.
 // React never renders these attributes, so a re-render of the grid leaves
-// them alone; aria-pressed it renders once as false and never changes, so
-// that too stays as set here
+// them alone; aria-selected and tabindex it renders once as false and -1 and
+// never changes, so those too stay as set here
 function paintSelection(root: HTMLElement, cell: GridCell | null) {
 	for (const el of root.querySelectorAll("[data-band]")) el.removeAttribute("data-band");
 	const prev = root.querySelector("[data-selected]");
 	if (prev) {
 		prev.removeAttribute("data-selected");
-		prev.setAttribute("aria-pressed", "false");
+		prev.setAttribute("aria-selected", "false");
 	}
 	if (!cell) {
 		root.removeAttribute("data-has-selection");
@@ -29,7 +30,23 @@ function paintSelection(root: HTMLElement, cell: GridCell | null) {
 	}
 	const selected = root.querySelector(`.grid-cell[data-day="${cell.day}"][data-hour="${cell.hour}"]`);
 	selected?.setAttribute("data-selected", "");
-	selected?.setAttribute("aria-pressed", "true");
+	selected?.setAttribute("aria-selected", "true");
+	if (selected instanceof HTMLElement) setTabStop(root, selected);
+}
+
+function cellElement(root: HTMLElement, cell: GridCell): HTMLElement | null {
+	return root.querySelector<HTMLElement>(`.grid-cell[data-day="${cell.day}"][data-hour="${cell.hour}"]`);
+}
+
+// The grid is one stop in the Tab order rather than one per cell: a single
+// cell carries tabindex 0 and the arrow keys move it, so Tab goes from the
+// grid straight on to the sessions listed under it. The stop follows the
+// selection, and whichever cell was last focused, by key or by click
+function setTabStop(root: HTMLElement, cell: HTMLElement) {
+	const prev = root.querySelector<HTMLElement>('.grid-cell[tabindex="0"]');
+	if (prev === cell) return;
+	prev?.setAttribute("tabindex", "-1");
+	cell.setAttribute("tabindex", "0");
 }
 
 function cellAtPoint(x: number, y: number): GridCell | null {
@@ -158,6 +175,11 @@ const GridBody = memo(function GridBody({
 		if (!el) return;
 		const paint = () => paintSelection(el, model.getCell());
 		paint();
+		// with nothing selected, the way in is the first cell
+		if (!el.querySelector('.grid-cell[tabindex="0"]')) {
+			const first = el.querySelector<HTMLElement>(".grid-cell");
+			if (first) setTabStop(el, first);
+		}
 		return model.subscribe((change) => {
 			if (change.kind !== "filters") paint();
 		});
@@ -173,23 +195,62 @@ const GridBody = memo(function GridBody({
 			: `${day} ${time}: no sessions`;
 	}
 
+	// the arrows and Home/End move the focus between cells; a cell is only
+	// picked by Enter or Space, as by a click, so moving through the grid
+	// doesn't rewrite the url or announce each cell's sessions on the way
+	function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+		const target = (e.target as HTMLElement).closest<HTMLElement>(".grid-cell");
+		const el = root.current;
+		if (!target || !el) return;
+		const day = target.dataset.day as Day;
+		const hour = Number(target.dataset.hour);
+		if (e.key === "Enter" || e.key === " ") {
+			e.preventDefault();
+			handlers.choose(day, hour);
+			return;
+		}
+		const next = moveCell({ day, hour }, e.key, hours, e.ctrlKey || e.metaKey);
+		if (!next) return;
+		e.preventDefault();
+		const nextEl = cellElement(el, next);
+		if (nextEl) {
+			setTabStop(el, nextEl);
+			nextEl.focus();
+		}
+	}
+
 	return (
-		<div ref={root} className="pt-3">
-			<div className="grid grid-cols-[44px_repeat(7,1fr)] gap-x-[3px] font-mono text-label font-semibold">
-				<span />
+		<div
+			ref={root}
+			role="grid"
+			aria-label="Pool sessions by day and hour"
+			onKeyDown={onKeyDown}
+			onFocus={(e) => {
+				// a click focuses a cell too, and the Tab stop goes with it
+				const cell = (e.target as HTMLElement).closest<HTMLElement>(".grid-cell");
+				if (cell && root.current) setTabStop(root.current, cell);
+			}}
+			className="pt-3"
+		>
+			<div role="row" className="grid grid-cols-[44px_repeat(7,1fr)] gap-x-[3px] font-mono text-label font-semibold">
+				<span role="presentation" />
 				{DAYS.map((day) => (
-					<span key={day} data-day={day} className="grid-day text-center">
-						{day.slice(0, 3).toUpperCase()}
+					<span key={day} role="columnheader" data-day={day} className="grid-day text-center">
+						<span aria-hidden>{day.slice(0, 3).toUpperCase()}</span>
+						<span className="sr-only">{day}</span>
 					</span>
 				))}
 			</div>
 			{hours.map((h) => (
 				<div
 					key={h}
+					role="row"
 					className="grid grid-cols-[44px_repeat(7,1fr)] gap-x-[3px]"
 					style={{ marginTop: h === 12 || h === 17 ? 8 : 2 }}
 				>
 					<span
+						role="rowheader"
+						aria-label={spokenHour(h)}
 						data-hour={h}
 						// every hour is labelled, and the odd ones hidden by CSS until
 						// the selection lands on one
@@ -207,19 +268,13 @@ const GridBody = memo(function GridBody({
 						// buttons, collapsing the lane spans to zero height
 						<div
 							key={day}
-							role="button"
-							tabIndex={0}
+							role="gridcell"
+							tabIndex={-1}
 							aria-label={cellAriaLabel(day, h)}
-							aria-pressed={false}
+							aria-selected={false}
 							data-day={day}
 							data-hour={h}
 							onClick={() => handlers.click(day, h)}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" || e.key === " ") {
-									e.preventDefault();
-									handlers.choose(day, h);
-								}
-							}}
 							onPointerDown={(e) => handlers.pointerDown(e, day, h, touchDrag)}
 							onPointerMove={handlers.pointerMove}
 							onPointerUp={handlers.pointerUp}

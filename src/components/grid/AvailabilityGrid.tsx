@@ -16,6 +16,7 @@ import { onMediaChange } from "@/lib/media-query";
 import type { AlertsData } from "@/lib/site-data";
 import GridBody from "./GridBody";
 import DetailPanel from "./DetailPanel";
+import CellAnnouncer from "./CellAnnouncer";
 import { CategoryRows, ClearButton, PoolRows } from "./FilterPicker";
 import { MobileChips, MobilePanel, type OpenPanel } from "./MobileBar";
 
@@ -169,6 +170,7 @@ export default function AvailabilityGrid({ all, upcoming = [], alerts, holidays 
 
 	return (
 		<div className="font-sans py-6 text-ink">
+			<CellAnnouncer model={model} />
 			<PoolAlerts
 				alerts={alerts}
 				emergencyAlerts={emergencyAlerts}
