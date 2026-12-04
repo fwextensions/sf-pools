@@ -9,6 +9,13 @@ import { detectClosure, mergeClosure, type Closure } from "../src/lib/closures";
 import { enrichClosure } from "../src/lib/closure-enrichment";
 import { formatUsageSummary, sessionUsage } from "../src/lib/llm-usage";
 import { fetchPdfBuffer } from "./http";
+import {
+	cleanText,
+	findFacilityAlerts,
+	isRealAlert,
+	MAX_ALERT_LEN,
+	MIN_PROSE_LEN,
+} from "../src/lib/facility-alerts";
 
 const LIST_URL = "https://sfrecpark.org/482/Swimming-Pools";
 const OUT_DIR = path.join(process.cwd(), "public", "data");
@@ -26,62 +33,6 @@ async function loadPools(): Promise<PoolRecord[]> {
 	} catch {
 		return [];
 	}
-}
-
-// keywords that suggest an alert or notice
-const ALERT_KEYWORDS = [
-	"closed",
-	"closure",
-	"cancelled",
-	"canceled",
-	"suspended",
-	"temporarily",
-	"until further notice",
-	"out of service",
-	"broken",
-	"emergency",
-	"please note",
-	"attention",
-	"important notice",
-	"advisory",
-	"warning",
-];
-
-// patterns to exclude (boilerplate text)
-const EXCLUDE_PATTERNS = [
-	"report a maintenance issue",
-	"call 311",
-	"click here to report",
-	"this pool offers",
-	"playground is located",
-	"the project includes",
-	"register at sfrecpark.org",
-	"pre-registration required",
-];
-
-// text-length bounds for candidate alerts
-const MIN_PROSE_LEN = 20;
-const MIN_DOC_TITLE_LEN = 8;
-const MAX_ALERT_LEN = 500;
-
-function isRealAlert(text: string): boolean {
-	const lower = text.toLowerCase();
-	// must contain an alert keyword
-	if (!ALERT_KEYWORDS.some((kw) => lower.includes(kw))) {
-		return false;
-	}
-	// must not be boilerplate
-	if (EXCLUDE_PATTERNS.some((pat) => lower.includes(pat))) {
-		return false;
-	}
-	return true;
-}
-
-function cleanText(text: string): string {
-	return text
-		.replace(/\s+/g, " ")
-		.replace(/\u00a0/g, " ")
-		.trim();
 }
 
 async function scrapeSiteWideAlerts(): Promise<string[]> {
@@ -117,61 +68,6 @@ async function scrapeSiteWideAlerts(): Promise<string[]> {
 
 type CheerioApi = ReturnType<typeof load>;
 
-/** a candidate alert, plus the notice PDF it came from when there is one */
-type AlertCandidate = { text: string; documentUrl: string | null };
-
-/** alert text from prose in the page's main content area */
-function collectProseAlerts($page: CheerioApi): AlertCandidate[] {
-	const found: AlertCandidate[] = [];
-
-	$page(".editorContent.fr-view, .fr-view").each((_i, el) => {
-		const $el = $page(el);
-		// skip footer/navigation
-		if ($el.closest(".footer, .nav, .header, .cp-Splash").length) return;
-
-		// check paragraphs for alert content
-		$el.find("p, strong, span").each((_j, item) => {
-			const text = cleanText($page(item).text());
-			// skip very short or very long text
-			if (text.length < MIN_PROSE_LEN || text.length > MAX_ALERT_LEN) return;
-			if (isRealAlert(text)) found.push({ text, documentUrl: null });
-		});
-	});
-
-	return found;
-}
-
-/**
- * alert text from the facility page's Documents table. closures are often
- * posted only as a linked PDF whose title carries the notice (e.g. "Garfield
- * Pool Maintenance Closure 8-14_9-7 2026") with no matching prose on the page.
- */
-function collectDocumentAlerts($page: CheerioApi, pageUrl: string): AlertCandidate[] {
-	const found: AlertCandidate[] = [];
-
-	$page("th").each((_i, th) => {
-		if (cleanText($page(th).text()).toLowerCase() !== "documents") return;
-
-		$page(th)
-			.siblings("td")
-			.find("a")
-			.each((_j, a) => {
-				const title = cleanText($page(a).text());
-				// document titles are terser than prose, so allow shorter text
-				if (title.length < MIN_DOC_TITLE_LEN || title.length > MAX_ALERT_LEN) return;
-				if (!isRealAlert(title)) return;
-				// link the alert to the notice itself so a reader can open it
-				const href = $page(a).attr("href");
-				found.push({
-					text: title,
-					documentUrl: href ? new URL(href, pageUrl).toString() : null,
-				});
-			});
-	});
-
-	return found;
-}
-
 async function scrapePoolAlerts(): Promise<PoolAlert[]> {
 	// pools.json is the source of truth for facility page URLs
 	const pools = await loadPools();
@@ -198,17 +94,9 @@ async function scrapePoolAlerts(): Promise<PoolAlert[]> {
 				console.log("Checking alerts for:", pool.shortName, "(cached page)");
 			}
 
-			const candidates = [
-				...collectProseAlerts($page),
-				...collectDocumentAlerts($page, pool.pageUrl),
-			];
-			for (const { text: alertText, documentUrl } of candidates) {
-				// avoid duplicates for this pool (a notice can appear as both prose
-				// and a document title)
-				const existing = alerts.find(
-					(a) => a.poolId === pool.id && a.alertText === alertText
-				);
-				if (existing) continue;
+			// near-duplicates (a notice repeated in nested elements, or as both
+			// prose and a document title) are already merged here
+			for (const { text: alertText, documentUrl } of findFacilityAlerts($page, pool.pageUrl)) {
 				alerts.push({
 					poolId: pool.id,
 					poolName: pool.shortName,
