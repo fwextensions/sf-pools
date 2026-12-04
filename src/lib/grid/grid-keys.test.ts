@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { cellAnnouncement, moveCell, spokenHour } from "./grid-keys";
+import { cellAnnouncement, cellLabel, moveCell, spokenHour } from "./grid-keys";
 import type { Session } from "@/lib/sessions";
 
 const hours = [6, 7, 8, 9];
@@ -79,5 +79,40 @@ describe("cellAnnouncement", () => {
 
 	it("says when the selection is cleared", () => {
 		expect(cellAnnouncement(sessions, null, all)).toBe("Selection cleared.");
+	});
+});
+
+describe("cellLabel", () => {
+	const cell = { day: "Tuesday" as const, hour: 7 };
+	const key = (pool: string) => `Tuesday|7|${pool}`;
+	const scheduled = new Set([key("balboa"), key("rossi"), key("mlk")]);
+
+	it("names every scheduled pool with no filters", () => {
+		expect(cellLabel(cell, scheduled, scheduled, null)).toBe("Tuesday 7am: Balboa, MLK, Rossi");
+	});
+
+	it("names only the pools the pool filter keeps, and counts the rest", () => {
+		expect(cellLabel(cell, scheduled, scheduled, new Set(["balboa"]))).toBe(
+			"Tuesday 7am: Balboa; 2 pools hidden by filters"
+		);
+	});
+
+	it("counts pools the program filter hides", () => {
+		expect(cellLabel(cell, new Set([key("rossi")]), scheduled, null)).toBe(
+			"Tuesday 7am: Rossi; 2 pools hidden by filters"
+		);
+	});
+
+	it("says when the filters hide everything", () => {
+		expect(cellLabel(cell, scheduled, scheduled, new Set(["sava"]))).toBe(
+			"Tuesday 7am: no matching sessions; 3 pools hidden by filters"
+		);
+		expect(cellLabel(cell, new Set([key("rossi")]), scheduled, new Set(["balboa"]))).toBe(
+			"Tuesday 7am: no matching sessions; 3 pools hidden by filters"
+		);
+	});
+
+	it("says when nothing is scheduled", () => {
+		expect(cellLabel({ day: "Monday", hour: 6 }, scheduled, scheduled, null)).toBe("Monday 6am: no sessions");
 	});
 });

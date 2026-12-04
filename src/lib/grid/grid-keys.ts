@@ -2,7 +2,8 @@
 // apart from the DOM so tests can drive them directly.
 import type { GridFilter } from "./filters";
 import { cellDetail, emptyCellMessage } from "./cell-detail";
-import { DAYS, type Day, type GridCell } from "./sessions";
+import { DAYS, hitKey, type Day, type GridCell } from "./sessions";
+import { POOL_TOKENS } from "@/lib/pool-tokens";
 import type { Session } from "@/lib/sessions";
 
 /**
@@ -62,4 +63,32 @@ export function cellAnnouncement(
 	const { rows, empty } = cellDetail(sessions, cell, filter);
 	if (empty) return `${when}: no sessions. ${emptyCellMessage(empty)}`;
 	return `${when}: ${rows.length} session${rows.length === 1 ? "" : "s"}, listed below the grid.`;
+}
+
+/**
+ * A grid cell's name for a screen reader: its day and hour, then the pools
+ * the grid shows in it, which are the ones that pass both filters, as the
+ * lanes do. Pools the filters fade out are counted after them rather than
+ * named, so a cell the filters emptied still reads as busy, like it looks.
+ * `shown` holds day|hour|pool keys that pass the program filter, `scheduled`
+ * every one, and a null `poolSet` means no pool filter.
+ */
+export function cellLabel(
+	cell: GridCell,
+	shown: Set<string>,
+	scheduled: Set<string>,
+	poolSet: Set<string> | null
+): string {
+	const when = `${cell.day} ${spokenHour(cell.hour)}`;
+	const names: string[] = [];
+	let hidden = 0;
+	for (const token of POOL_TOKENS) {
+		const key = hitKey(cell.day, cell.hour, token.id);
+		if (!scheduled.has(key)) continue;
+		if (shown.has(key) && (poolSet == null || poolSet.has(token.id))) names.push(token.name);
+		else hidden++;
+	}
+	const more = hidden ? `${hidden} pool${hidden === 1 ? "" : "s"} hidden by filters` : "";
+	if (names.length) return `${when}: ${names.join(", ")}${more ? `; ${more}` : ""}`;
+	return more ? `${when}: no matching sessions; ${more}` : `${when}: no sessions`;
 }

@@ -4,7 +4,7 @@ import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, t
 import { POOL_TOKENS } from "@/lib/pool-tokens";
 import type { FilterView, GridModel } from "@/lib/grid/grid-model";
 import { DAYS, formatHour, hitKey, sameCell, type Day, type GridCell } from "@/lib/grid/sessions";
-import { moveCell, spokenHour } from "@/lib/grid/grid-keys";
+import { cellLabel, moveCell, spokenHour } from "@/lib/grid/grid-keys";
 
 // Marks the selection with attributes that globals.css styles: data-selected
 // on the cell, data-band on everything in its row and column (the cells, the
@@ -184,16 +184,6 @@ const GridBody = memo(function GridBody({
 		});
 	}, [model]);
 
-	function cellAriaLabel(day: Day, hour: number): string {
-		const poolNames = POOL_TOKENS.filter((t) => hitMatrix.has(hitKey(day, hour, t.id))).map(
-			(t) => t.name
-		);
-		const time = formatHour(hour).replace("a", "am").replace("p", "pm");
-		return poolNames.length
-			? `${day} ${time}: ${poolNames.join(", ")}`
-			: `${day} ${time}: no sessions`;
-	}
-
 	// the arrows and Home/End move the focus between cells; a cell is only
 	// picked by Enter or Space, as by a click, so moving through the grid
 	// doesn't rewrite the url or announce each cell's sessions on the way
@@ -269,7 +259,7 @@ const GridBody = memo(function GridBody({
 							key={day}
 							role="gridcell"
 							tabIndex={sameCell(firstStop, { day, hour: h }) ? 0 : -1}
-							aria-label={cellAriaLabel(day, h)}
+							aria-label={cellLabel({ day, hour: h }, hitMatrix, anyHitMatrix, poolSet)}
 							aria-selected={false}
 							data-day={day}
 							data-hour={h}
