@@ -9,6 +9,7 @@ import { tagLabel } from "@/lib/program-taxonomy";
 import { cellDetail, emptyCellMessage, sessionSpans } from "@/lib/grid/cell-detail";
 import type { FilterView, GridModel } from "@/lib/grid/grid-model";
 import { formatHour } from "@/lib/grid/sessions";
+import { spokenHour } from "@/lib/grid/grid-keys";
 import { poolSessionHref } from "@/lib/pool-pages";
 import HeightRatchet from "./HeightRatchet";
 
@@ -73,13 +74,19 @@ const DetailPanel = memo(function DetailPanel({
 	return (
 		<div className="mt-4 border-t-2 border-ink pt-2.5">
 			<div className="flex items-baseline justify-between">
-				<span className="text-body font-semibold text-ink">
-					{selectedCell
-						? `${selectedCell.day} · ${formatHour(selectedCell.hour)}–${formatHour(selectedCell.hour + 1)}`
-						: canDrag
+				{/* a heading, so a screen reader can jump to the sessions from the
+				    grid, or past them */}
+				<h2 className="text-body font-semibold text-ink">
+					{selectedCell ? (
+						<>
+							{/* read as "Monday 7am to 8am" rather than the terse marks */}
+							<span aria-hidden>{`${selectedCell.day} · ${formatHour(selectedCell.hour)}–${formatHour(selectedCell.hour + 1)}`}</span>
+							<span className="sr-only">{`${selectedCell.day} ${spokenHour(selectedCell.hour)} to ${spokenHour(selectedCell.hour + 1)}`}</span>
+						</>
+					) : canDrag
 							? "Drag across the grid"
 							: "Tap a cell for details"}
-				</span>
+				</h2>
 				{detail ? (
 					<span className="font-mono text-label font-medium text-ink-2">
 						{detail.length} SESSION{detail.length === 1 ? "" : "S"}
@@ -87,39 +94,41 @@ const DetailPanel = memo(function DetailPanel({
 				) : null}
 			</div>
 			<HeightRatchet enabled={ratchet} resetKey={filterKey} hold={holdFloor}>
-			{detail?.map((d, i) => {
+			{/* a real list, so a screen reader says how many sessions it holds */}
+			{detail?.length ? <ul>{detail.map((d, i) => {
 				const access = accessNote(d.tags);
 				const span = spans[i];
 				return (
 					// the whole row links to the pool's page, like the rows of the
 					// pools list, with the program name underlining on hover. The
 					// page picks this session out of the week
-					<Link
-						key={i}
-						href={poolSessionHref(d.pool.id, { dayOfWeek: d.day, startTime: d.startTime, title: d.title })}
-						className="group relative flex items-baseline gap-2.5 border-b border-line py-2 text-body"
-					>
-						<PoolChip token={d.pool} />
-						{/* a wrapping flex row rather than inline text, so the lanes
-						    and access note start flush left when they drop to a second
-						    line instead of keeping the gap that separates them from
-						    the name */}
-						<span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 font-medium text-ink">
-							<span className="underline-offset-[3px] group-hover:underline"><ProgramName name={d.title} /></span>
-							{d.badges.length ? (
-								<span className="meta whitespace-nowrap">{d.badges.join(" · ")}</span>
-							) : null}
-							{/* set like the lanes rather than as a filled tag, whose
-							    padding and smaller type stood out in the list */}
-							{access ? <span className="meta whitespace-nowrap">{access}</span> : null}
-						</span>
-						<span className="font-mono text-small font-medium text-ink-2">
-							{d.startTime}–{d.endTime}
-						</span>
-						{span ? <SessionBar span={span} /> : null}
-					</Link>
+					<li key={i}>
+						<Link
+							href={poolSessionHref(d.pool.id, { dayOfWeek: d.day, startTime: d.startTime, title: d.title })}
+							className="group relative flex items-baseline gap-2.5 border-b border-line py-2 text-body"
+						>
+							<PoolChip token={d.pool} />
+							{/* a wrapping flex row rather than inline text, so the lanes
+							    and access note start flush left when they drop to a second
+							    line instead of keeping the gap that separates them from
+							    the name */}
+							<span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 font-medium text-ink">
+								<span className="underline-offset-[3px] group-hover:underline"><ProgramName name={d.title} /></span>
+								{d.badges.length ? (
+									<span className="meta whitespace-nowrap">{d.badges.join(" · ")}</span>
+								) : null}
+								{/* set like the lanes rather than as a filled tag, whose
+								    padding and smaller type stood out in the list */}
+								{access ? <span className="meta whitespace-nowrap">{access}</span> : null}
+							</span>
+							<span className="font-mono text-small font-medium text-ink-2">
+								{d.startTime}–{d.endTime}
+							</span>
+							{span ? <SessionBar span={span} /> : null}
+						</Link>
+					</li>
 				);
-			})}
+			})}</ul> : null}
 			{emptyReason ? (
 				emptyAction ? (
 					// a wrapping flex row, so the button starts flush left when it
