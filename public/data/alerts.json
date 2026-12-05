@@ -1,25 +1,15 @@
 {
 	"siteWideAlerts": [
-		"1. Please note, GARFIELD POOL will be closed the week of Nov 23 for equipment repair. We anticipate reopening on Sunday, Nov 29",
-		"4. Hamilton Pool Will be closed Nov 23-Nov 29 for building maintenance.",
-		"5. Sava Pool is closed for Annual Maintenance Dec 2 and reopening on Dec 22."
+		"3. Hamilton Pool Will be closed Nov 23-Nov 29 for building maintenance.",
+		"4. Sava Pool is closed for Annual Maintenance Dec 2 and reopening on Dec 22."
 	],
 	"poolAlerts": [
-		{
-			"poolId": "garfield",
-			"poolName": "Garfield",
-			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Garfield-Pool-214",
-			"alertText": "Please note, GARFIELD POOL will be closed the week of Nov 23 for equipment repair. We anticipate reopening on Sunday, Nov 29",
-			"scrapedAt": "2026-11-29T17:20:14.878Z",
-			"documentUrl": null,
-			"closure": null
-		},
 		{
 			"poolId": "mission",
 			"poolName": "Mission",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Mission-Community-Pool-217",
 			"alertText": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
-			"scrapedAt": "2026-11-29T17:20:14.878Z",
+			"scrapedAt": "2026-12-05T02:08:00.779Z",
 			"documentUrl": null,
 			"closure": null
 		},
@@ -28,7 +18,7 @@
 			"poolName": "North Beach (Cool)",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/North-Beach-Pool-218",
 			"alertText": "Please note, North Beach Pool will be closed for its annual maintenance from October 13 and reopen on November 3. For schedules of our other pools please visit:",
-			"scrapedAt": "2026-11-29T17:20:14.878Z",
+			"scrapedAt": "2026-12-05T02:08:00.779Z",
 			"documentUrl": null,
 			"closure": {
 				"summary": "North Beach Pool is closed for annual maintenance from October 13 through November 2.",
@@ -50,7 +40,7 @@
 			"poolName": "North Beach (Warm)",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/North-Beach-Pool-218",
 			"alertText": "Please note, North Beach Pool will be closed for its annual maintenance from October 13 and reopen on November 3. For schedules of our other pools please visit:",
-			"scrapedAt": "2026-11-29T17:20:14.878Z",
+			"scrapedAt": "2026-12-05T02:08:00.779Z",
 			"documentUrl": null,
 			"closure": {
 				"summary": "North Beach Pool is closed for annual maintenance from October 13 through November 2.",
@@ -72,7 +62,7 @@
 			"poolName": "Rossi",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Rossi-Pool-219",
 			"alertText": "Please note, Rossi Pool will be closed for its annual maintenance from 11/2 and reopen on 11/22. For schedules of our other pools please visit:",
-			"scrapedAt": "2026-11-29T17:20:14.878Z",
+			"scrapedAt": "2026-12-05T02:08:00.779Z",
 			"documentUrl": null,
 			"closure": {
 				"summary": "Rossi Pool is closed for annual maintenance from November 2 through November 21.",
@@ -94,7 +84,7 @@
 			"poolName": "Sava",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Sava-Pool-220",
 			"alertText": "Sava Pool is closed for Annual Maintenance Dec 2 and reopening on Dec 22.",
-			"scrapedAt": "2026-11-29T17:20:14.878Z",
+			"scrapedAt": "2026-12-05T02:08:00.779Z",
 			"documentUrl": null,
 			"closure": {
 				"summary": "Sava Pool is closed for annual maintenance from December 2 through December 21.",
@@ -112,5 +102,5 @@
 			}
 		}
 	],
-	"lastUpdated": "2026-11-29T17:21:28.249Z"
+	"lastUpdated": "2026-12-05T02:08:15.155Z"
 }
