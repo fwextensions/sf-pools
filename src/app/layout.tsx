@@ -2,8 +2,8 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Chivo, Chivo_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site-url";
-import { HEADER_TARGET_HEIGHT_PX } from "@/components/header/HeaderPlaceholder";
-import { fitHeaderToPageZoom, MIN_ZOOMED_ROWS } from "@/components/header/page-zoom";
+import { HEADER_TARGET_HEIGHT_PX, TILE_MAX_PX } from "@/components/header/HeaderPlaceholder";
+import { fitHeaderToPageZoom } from "@/components/header/page-zoom";
 
 const chivo = Chivo({
 	subsets: ["latin"],
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
 // shrinks the header back to its usual size on screen when the page is zoomed
 // to enlarge the text; inline so it runs before the header first paints
-const headerZoomScript = `(${fitHeaderToPageZoom.toString()})(window, ${HEADER_TARGET_HEIGHT_PX}, ${MIN_ZOOMED_ROWS});`;
+const headerZoomScript = `(${fitHeaderToPageZoom.toString()})(window, ${HEADER_TARGET_HEIGHT_PX}, ${TILE_MAX_PX});`;
 
 // the page color for the browser's own UI around the page (the status bar
 // tint, and in some iOS web views the area past the ends of the page), in

@@ -12,10 +12,14 @@
 // this works it out from how much narrower the page is than the screen and
 // gives the header fewer rows, as many as keep it about 198 screen px tall.
 // It runs from an inline script at the top of the body, before the header
-// first paints, and again whenever the page changes width, since --tile
-// changes with the width. The new height goes on <html> as inline --header-h and
-// --header-text-bottom, which override the media-query values in globals.css,
-// and the water canvas reads it from there (see setSize in water.ts).
+// first paints, and again whenever the page changes width. What it works out
+// goes on <html> as inline custom properties that override the media-query
+// values in globals.css: the header's --header-h and --header-text-bottom, a
+// --tile that keeps 33 tiles across the page below the media queries' 7px
+// floor, a --site-strip-rows that keeps the pinned strip tall enough for the
+// tab labels, which do grow with the text, and the zoom itself as
+// --page-zoom. The water canvas reads its height and pixel density from them
+// (see setSize in water.ts).
 //
 // Only on phones held upright: there the page fills the screen's short side
 // unless it's zoomed. A desktop window can be any width, and a phone on its
@@ -29,14 +33,14 @@
 // arrow functions, no optional chaining.
 
 /**
- * Fits the header to the page zoom now and on every resize. targetPx is
- * HEADER_TARGET_HEIGHT_PX, and minRows keeps "SF POOLS" clear of the four
- * rows of water left showing once the header pins on a phone.
+ * Fits the header to the page zoom now and whenever the page changes width.
+ * targetPx is HEADER_TARGET_HEIGHT_PX and tileMaxPx TILE_MAX_PX.
  */
-export function fitHeaderToPageZoom(win: Window & typeof globalThis, targetPx: number, minRows: number)
+export function fitHeaderToPageZoom(win: Window & typeof globalThis, targetPx: number, tileMaxPx: number)
 {
 	var root = win.document.documentElement;
 	var uprightPhone = win.matchMedia("(pointer: coarse) and (orientation: portrait)");
+	var props = ["--page-zoom", "--tile", "--header-h", "--header-text-bottom", "--site-strip-rows"];
 
 	function update()
 	{
@@ -46,24 +50,38 @@ export function fitHeaderToPageZoom(win: Window & typeof globalThis, targetPx: n
 			? screenShort / root.clientWidth
 			: 1;
 
-		style.removeProperty("--header-h");
-		style.removeProperty("--header-text-bottom");
+		for (var i = 0; i < props.length; i++) {
+			style.removeProperty(props[i]);
+		}
 
 		// a page a few px narrower than the screen isn't zoomed
 		if (Math.abs(zoom - 1) < 0.05) {
 			return;
 		}
 
-		var tile = parseFloat(win.getComputedStyle(root).getPropertyValue("--tile"));
-
-		if (!tile) {
-			return;
-		}
-
+		var computed = win.getComputedStyle(root);
+		// tileCssPx without the 7px floor the media queries give the narrowest
+		// widths, which the zoomed page goes below from about 150%: 33 tiles
+		// across the page, so "SF POOLS" still fits and the tiles stay about
+		// their unzoomed size on screen
+		var tile = Math.max(1, Math.min(tileMaxPx, Math.floor(root.clientWidth / 33)));
+		// rows enough for the pinned strip to hold the tab labels, which grow
+		// with the text: about a line and a half of them (1.25rem lines), and
+		// never fewer than the media queries give
+		var stripRows = Math.max(
+			parseFloat(computed.getPropertyValue("--site-strip-rows")) || 4,
+			Math.ceil(1.875 * parseFloat(computed.fontSize) / tile)
+		);
 		// the same rounding as headerHeightPx, of the target scaled to CSS px,
-		// and "SF POOLS" ceil((rows - 5) / 2) rows up, as the shader puts it
-		var rows = Math.max(minRows, Math.round(targetPx / zoom / tile));
+		// but enough rows that "SF POOLS", ceil((rows - 5) / 2) rows up as the
+		// shader puts it, clears the strip
+		var rows = Math.max(2 * stripRows + 4, Math.round(targetPx / zoom / tile));
 
+		// the canvas renders at this many times its usual density, so the
+		// water isn't blurrier for being zoomed
+		style.setProperty("--page-zoom", String(zoom));
+		style.setProperty("--tile", tile + "px");
+		style.setProperty("--site-strip-rows", String(stripRows));
 		style.setProperty("--header-h", rows * tile + "px");
 		style.setProperty("--header-text-bottom", Math.ceil((rows - 5) / 2) * tile + "px");
 	}
@@ -81,9 +99,10 @@ export function fitHeaderToPageZoom(win: Window & typeof globalThis, targetPx: n
 	}
 }
 
-// "SF POOLS" sits ceil((rows - 5) / 2) rows up, so 12 rows put its bottom 4
-// rows up, just above the 4-row strip a phone keeps when the header pins.
-export const MIN_ZOOMED_ROWS = 12;
+function zoomedProp(name: string)
+{
+	return parseFloat(document.documentElement.style.getPropertyValue(name)) || 0;
+}
 
 /**
  * The header height fitHeaderToPageZoom() set, in CSS px, or 0 when the page
@@ -91,5 +110,11 @@ export const MIN_ZOOMED_ROWS = 12;
  */
 export function zoomedHeaderHeightPx()
 {
-	return parseFloat(document.documentElement.style.getPropertyValue("--header-h")) || 0;
+	return zoomedProp("--header-h");
+}
+
+/** The page zoom fitHeaderToPageZoom() found, or 1. */
+export function pageZoom()
+{
+	return zoomedProp("--page-zoom") || 1;
 }
