@@ -58,6 +58,8 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 		},
 		document: {
 			createElement: (tag: string) => tag === "canvas" ? canvas : probe,
+			// no page zoom, so the canvas takes the width-derived height
+			documentElement: { style: { getPropertyValue: () => "" } },
 			addEventListener: jest.fn(), removeEventListener: jest.fn(),
 		},
 		requestAnimationFrame: (cb: FrameRequestCallback) => {

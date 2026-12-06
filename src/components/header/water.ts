@@ -1,6 +1,7 @@
 import displayFragShader from "./header-shader.frag";
 import simFragShader from "./water-sim.frag";
 import { headerHeightPx, TILE_MAX_PX, tileCssPx } from "./HeaderPlaceholder";
+import { zoomedHeaderHeightPx } from "./page-zoom";
 import { daylight, PRESET_ALTITUDES, sunAltitudeDeg } from "./sun";
 import {
 	advanceSimClock,
@@ -473,7 +474,9 @@ export function mountWater(
 
 	function setSize(w: number) {
 		width = w;
-		height = opts.getHeight ? opts.getHeight() : headerHeightPx(w);
+		// the zoomed-in height from page-zoom.ts when there is one, so the canvas
+		// stays the height of the header it fills
+		height = opts.getHeight ? opts.getHeight() : zoomedHeaderHeightPx() || headerHeightPx(w);
 		canvas.width = Math.round(width * density);
 		canvas.height = Math.round(height * density);
 		canvas.style.width = `${width}px`;
