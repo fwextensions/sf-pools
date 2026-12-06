@@ -892,6 +892,7 @@ export function mountWater(
 		if (rafId) cancelAnimationFrame(rafId);
 		rafId = 0;
 		window.removeEventListener("resize", resize);
+		probeObserver?.disconnect();
 		window.removeEventListener("popstate", handleNavigation);
 		document.removeEventListener("click", handleNavigation, true);
 		if (ownInput) {
@@ -912,6 +913,11 @@ export function mountWater(
 	setSize(canvasWidth());
 	lastScrollY = window.scrollY;
 	window.addEventListener("resize", resize);
+	// a text size change in iOS Safari narrows the page without a resize
+	// event, so the probe's own width change resizes the canvas too, in the
+	// same frame as the header. Safari before 13.1 has no ResizeObserver.
+	const probeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => resize()) : null;
+	probeObserver?.observe(widthProbe);
 	window.addEventListener("popstate", handleNavigation);
 	document.addEventListener("click", handleNavigation, true);
 	canvas.addEventListener("webglcontextlost", handleContextLost);

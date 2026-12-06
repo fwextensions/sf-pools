@@ -12,8 +12,8 @@
 // this works it out from how much narrower the page is than the screen and
 // gives the header fewer rows, as many as keep it about 198 screen px tall.
 // It runs from an inline script at the top of the body, before the header
-// first paints, and again on every resize, since --tile changes with the
-// width. The new height goes on <html> as inline --header-h and
+// first paints, and again whenever the page changes width, since --tile
+// changes with the width. The new height goes on <html> as inline --header-h and
 // --header-text-bottom, which override the media-query values in globals.css,
 // and the water canvas reads it from there (see setSize in water.ts).
 //
@@ -33,7 +33,7 @@
  * HEADER_TARGET_HEIGHT_PX, and minRows keeps "SF POOLS" clear of the four
  * rows of water left showing once the header pins on a phone.
  */
-export function fitHeaderToPageZoom(win: Window, targetPx: number, minRows: number)
+export function fitHeaderToPageZoom(win: Window & typeof globalThis, targetPx: number, minRows: number)
 {
 	var root = win.document.documentElement;
 	var uprightPhone = win.matchMedia("(pointer: coarse) and (orientation: portrait)");
@@ -70,6 +70,15 @@ export function fitHeaderToPageZoom(win: Window, targetPx: number, minRows: numb
 
 	update();
 	win.addEventListener("resize", update);
+
+	// Safari doesn't fire a resize when the text size changes, only later (on
+	// the next scroll that moves its toolbars, say), so the header stayed at
+	// the old size until then. The page's own box changes width as soon as it
+	// lays out at the new zoom, and an observer hears that before the frame
+	// paints. Safari before 13.1 has none and makes do with the resize.
+	if (typeof win.ResizeObserver === "function") {
+		new win.ResizeObserver(update).observe(root);
+	}
 }
 
 // "SF POOLS" sits ceil((rows - 5) / 2) rows up, so 12 rows put its bottom 4

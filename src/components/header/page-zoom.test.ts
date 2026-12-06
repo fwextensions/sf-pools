@@ -8,6 +8,7 @@ function fakeWindow({ screenWidth, pageWidth, phone = true }: { screenWidth: num
 {
 	const props = new Map<string, string>();
 	const listeners: (() => void)[] = [];
+	const observers: (() => void)[] = [];
 	const root = {
 		clientWidth: pageWidth,
 		style: {
@@ -23,15 +24,24 @@ function fakeWindow({ screenWidth, pageWidth, phone = true }: { screenWidth: num
 			getPropertyValue: () => `${Math.max(7, tileCssPx(root.clientWidth))}px`,
 		}),
 		addEventListener: (type: string, listener: () => void) => listeners.push(listener),
+		ResizeObserver: class {
+			constructor(private callback: () => void) {}
+			observe() { observers.push(this.callback); }
+		},
 	};
 
-	fitHeaderToPageZoom(win as unknown as Window, HEADER_TARGET_HEIGHT_PX, MIN_ZOOMED_ROWS);
+	fitHeaderToPageZoom(win as unknown as Window & typeof globalThis, HEADER_TARGET_HEIGHT_PX, MIN_ZOOMED_ROWS);
 
 	return {
 		props,
 		resize(width: number) {
 			root.clientWidth = width;
 			listeners.forEach(listener => listener());
+		},
+		// a new layout width with no resize event, as Safari's text size gives
+		relayout(width: number) {
+			root.clientWidth = width;
+			observers.forEach(observer => observer());
 		},
 	};
 }
@@ -73,5 +83,11 @@ describe("fitHeaderToPageZoom", () => {
 		expect(page.props.get("--header-h")).toBe("162px");
 		page.resize(390);
 		expect(page.props.size).toBe(0);
+	});
+
+	it("follows a text size change that fires no resize", () => {
+		const page = fakeWindow({ screenWidth: 390, pageWidth: 390 });
+		page.relayout(260);
+		expect(page.props.get("--header-h")).toBe("133px");
 	});
 });
