@@ -15,8 +15,9 @@ type Props = { params: Promise<{ date: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const { date } = await params;
+	const update = (await listChangelogs()).find((u) => u.date === date);
 	return {
-		title: `Schedule changes, ${formatShortDate(date, { year: "numeric" })}`,
+		title: `Schedule changes, ${formatShortDate(update?.at ?? date, { year: "numeric" })}`,
 		description: "What changed in this update of the San Francisco public pool schedules.",
 	};
 }

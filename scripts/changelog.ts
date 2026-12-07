@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import type { PoolSchedule, ProgramEntry } from "../src/lib/schedule-schema";
+import { pacificToday } from "../src/lib/closures";
 import type { ChangelogEntry, ChangeSeverity, PoolChange, ProgramChange } from "../src/lib/site-data";
 
 const CHANGELOG_DIR = path.join(process.cwd(), "data", "changelog");
@@ -223,7 +224,9 @@ export function computeChangelog(
 
 	const now = new Date();
 	return {
-		date: now.toISOString().slice(0, 10),
+		// the day it ran in San Francisco: the Friday run finishes in the
+		// evening Pacific, which is already Saturday in UTC
+		date: pacificToday(now),
 		timestamp: now.toISOString(),
 		poolsChanged: poolChanges.length,
 		totalProgramsAdded: totalAdded,

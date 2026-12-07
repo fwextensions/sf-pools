@@ -12,6 +12,15 @@ async function readLastChecked(): Promise<string | null> {
 	return (await loadAlerts())?.lastUpdated ?? null;
 }
 
+// the schedules are checked every Friday, so the date only needs calling out
+// when a run has been missed. The site is rebuilt nightly, so this stays
+// within a day of true even though the footer is prerendered
+const STALE_AFTER_DAYS = 8;
+
+function isStale(checked: string, now: Date = new Date()): boolean {
+	return now.getTime() - new Date(checked).getTime() > STALE_AFTER_DAYS * 24 * 60 * 60 * 1000;
+}
+
 // on a phone the two groups run together as one list of full-width rows,
 // so the group labels drop out; from 900px up they're two labelled columns
 const linkClass =
@@ -22,7 +31,7 @@ const groupLabelClass =
 
 export default async function SiteFooter() {
 	const [lastChecked, changelogs] = await Promise.all([readLastChecked(), listChangelogs()]);
-	const lastChange = changelogs[0]?.date ?? null;
+	const lastChange = changelogs[0] ?? null;
 
 	return (
 		<footer className="mt-16 border-t-2 border-ink pt-6 min-[900px]:pt-7">
@@ -30,9 +39,8 @@ export default async function SiteFooter() {
 				<div className="flex max-w-[460px] flex-col gap-2.5">
 					<div className="font-mono text-small font-semibold tracking-[.08em]">SF POOLS</div>
 					<p className="text-body leading-relaxed text-ink-2">
-						Every public pool schedule in San Francisco in one place, pulled from the PDFs that SF Rec
-						&amp; Parks publishes. This is an independent project, not a city site. Check the official
-						page before you go.
+						Schedules pulled from the PDFs that SF Rec &amp; Parks publishes. This is an independent project, not a
+						city site, so check the official page before you go.
 					</p>
 				</div>
 				<div className="flex flex-col border-t border-line min-[900px]:contents">
@@ -60,16 +68,12 @@ export default async function SiteFooter() {
 				</div>
 			</div>
 			<div className="font-mono mt-5 flex flex-col gap-1 text-label tracking-[.08em] text-ink-2 min-[900px]:mt-9 min-[900px]:flex-row min-[900px]:items-baseline min-[900px]:justify-between min-[900px]:border-t min-[900px]:border-line min-[900px]:pt-3.5">
-				<span>
-					<span className="block min-[900px]:inline">CHECKED EVERY FRIDAY</span>
-					{lastChecked && (
-						<>
-							<span className="hidden min-[900px]:inline"> · </span>
-							LAST CHECKED {formatShortDate(lastChecked).toUpperCase()}
-						</>
-					)}
-					{lastChange && <> · LAST CHANGE {formatShortDate(lastChange).toUpperCase()}</>}
-				</span>
+				{lastChecked && (
+					<span className={isStale(lastChecked) ? "text-alert" : undefined}>
+						SCHEDULES CHECKED {formatShortDate(lastChecked, { weekday: "short" }).toUpperCase()}
+						{isStale(lastChecked) && " · MAY BE OUT OF DATE"}
+					</span>
+				)}
 				{lastChange && (
 					<Link
 						href="/changes"
