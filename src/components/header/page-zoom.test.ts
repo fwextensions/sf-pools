@@ -74,14 +74,14 @@ describe("fitHeaderToPageZoom", () => {
 		expect(props.get("--header-h")).toBe(`${18 * 13}px`);
 	});
 
-	it("keeps 33 tiles across and room for the tabs at the largest text", () => {
+	it("keeps 33 tiles across, room for the tabs and the usual height at the largest text", () => {
 		// 300%: 130px wide, 3px tiles (no 7px floor); the 1.875rem the tabs
-		// need is 11 rows, and "SF POOLS" has to clear them
+		// need is 11 rows, and the header is still 198 / 3 = 66px, 22 rows
 		const { props } = fakeWindow({ screenWidth: 390, pageWidth: 130 });
 		expect(props.get("--tile")).toBe("3px");
 		expect(props.get("--site-strip-rows")).toBe("11");
-		expect(props.get("--header-h")).toBe(`${26 * 3}px`);
-		expect(props.get("--header-text-bottom")).toBe(`${11 * 3}px`);
+		expect(props.get("--header-h")).toBe(`${22 * 3}px`);
+		expect(props.get("--header-text-bottom")).toBe(`${9 * 3}px`);
 		expect(props.get("--page-zoom")).toBe("3");
 	});
 

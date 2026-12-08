@@ -72,10 +72,11 @@ export function fitHeaderToPageZoom(win: Window & typeof globalThis, targetPx: n
 			parseFloat(computed.getPropertyValue("--site-strip-rows")) || 4,
 			Math.ceil(1.875 * parseFloat(computed.fontSize) / tile)
 		);
-		// the same rounding as headerHeightPx, of the target scaled to CSS px,
-		// but enough rows that "SF POOLS", ceil((rows - 5) / 2) rows up as the
-		// shader puts it, clears the strip
-		var rows = Math.max(2 * stripRows + 4, Math.round(targetPx / zoom / tile));
+		// the same rounding as headerHeightPx, of the target scaled to CSS px.
+		// At the largest text sizes the strip is tall enough that the bottom of
+		// "SF POOLS" shows in it once the header pins, which is fine; the header
+		// only has to be at least as tall as the strip.
+		var rows = Math.max(stripRows, Math.round(targetPx / zoom / tile));
 
 		// the canvas renders at this many times its usual density, so the
 		// water isn't blurrier for being zoomed
