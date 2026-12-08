@@ -58,13 +58,15 @@ function Row({ row }: { row: ChangeRow }) {
 			<span className="font-medium [grid-area:day] min-[900px]:[grid-area:auto]">{row.day}</span>
 			<span className="[grid-area:program] min-[900px]:[grid-area:auto]">{row.program}</span>
 			<span className="flex items-baseline gap-2 [grid-area:times] min-[900px]:contents">
-				<span className={row.kind === "removed" ? "text-ink-2 line-through" : "text-ink-2"}>
+				{/* the table keeps an empty cell for each missing piece, but on a phone
+				    an empty piece would still take a gap and indent the times */}
+				<span className={`${row.kind === "removed" ? "text-ink-2 line-through" : "text-ink-2"} ${row.was ? "" : "max-[899px]:hidden"}`}>
 					{row.was ?? <Blank />}
 				</span>
-				<span aria-hidden className="text-ink-2">
+				<span aria-hidden className={`text-ink-2 ${row.kind === "moved" ? "" : "max-[899px]:hidden"}`}>
 					{row.kind === "moved" ? "→" : ""}
 				</span>
-				<span className="font-semibold">{row.now ?? <Blank />}</span>
+				<span className={`font-semibold ${row.now ? "" : "max-[899px]:hidden"}`}>{row.now ?? <Blank />}</span>
 			</span>
 			<span
 				className={`tag self-start justify-self-end [grid-area:tag] min-[900px]:self-center min-[900px]:[grid-area:auto] ${tag.className}`}
