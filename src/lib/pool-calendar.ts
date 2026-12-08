@@ -251,8 +251,12 @@ export function createPoolCalendar(
 			list.forEach(({ schedule }, i) => {
 				const end = schedule.scheduleEndDate;
 				const next = list[i + 1]?.schedule.scheduleStartDate;
+				// a pool closed with no end date has its closure's own notice,
+				// which says more than that its schedule ran out
+				const closure = schedule.closure;
+				const closedFor = closure?.suppressPrograms && closure.indefinite;
 				if (!next) {
-					if (end && end < to) add("ends", end, poolId);
+					if (end && end < to && !closedFor) add("ends", end, poolId);
 				} else if (end && addDays(end, 1) < next) {
 					// days with no schedule between this one and the next
 					if (end < to && next > from) add("ends", end, poolId, next);

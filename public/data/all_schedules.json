@@ -3208,7 +3208,22 @@
 		"scheduleStartDate": "2026-10-20",
 		"scheduleEndDate": "2026-11-21",
 		"lanes": null,
-		"closure": null,
+		"closure": {
+			"summary": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
+			"rawText": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
+			"startDate": null,
+			"endDate": null,
+			"indefinite": true,
+			"seasonal": true,
+			"reopens": "mid-May 2027",
+			"sourceUrl": null,
+			"reason": null,
+			"scope": "whole-pool",
+			"source": "pattern",
+			"suppressPrograms": true,
+			"confidence": null,
+			"disagreement": null
+		},
 		"scheduledClosures": [],
 		"programs": [
 			{

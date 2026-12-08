@@ -1,4 +1,4 @@
-import { loadChangelogs, type ChangelogEntry, type ProgramChange } from "./site-data";
+import { loadChangelogs, type ChangelogEntry, type ClosureChange, type ProgramChange } from "./site-data";
 import { findPool } from "./pool-mapping";
 import { POOL_TOKENS, getPoolToken, type PoolToken } from "./pool-tokens";
 import { parseTimeToMinutes } from "./time";
@@ -28,6 +28,15 @@ export type PoolChanges = {
 	rows: ChangeRow[];
 };
 
+/** a pool that closed or reopened in an update */
+export type ClosureRow = {
+	name: string;
+	token: PoolToken | null;
+	kind: ClosureChange["kind"];
+	text: string;
+	sourceUrl: string | null;
+};
+
 export type ChangelogSummary = {
 	/** the update's key: its file name and URL segment */
 	date: string;
@@ -53,6 +62,8 @@ export type ChangelogDetail = ChangelogSummary & {
 	scheduleStartDate: string | null;
 	scheduleEndDate: string | null;
 	pools: PoolChanges[];
+	/** pools that closed or reopened, ahead of the schedule changes */
+	closures: ClosureRow[];
 	/** the neighboring updates, for stepping through them */
 	older: ChangelogLink | null;
 	newer: ChangelogLink | null;
@@ -84,10 +95,13 @@ function rowOrder(a: ChangeRow, b: ChangeRow): number {
  * Every changelog worth showing a visitor. The directory also holds files from
  * before the format settled (no severity or totals), timestamped re-runs of a
  * day that already has a file, and runs that only recorded warnings, none of
- * which describe a schedule change.
+ * which describe a schedule change. A run where a pool only closed or
+ * reopened is one.
  */
 async function readEntries(): Promise<ChangelogEntry[]> {
-	return (await loadChangelogs()).filter((e) => typeof e.totalChanges === "number" && e.totalChanges > 0);
+	return (await loadChangelogs()).filter(
+		(e) => typeof e.totalChanges === "number" && (e.totalChanges > 0 || !!e.closures?.length)
+	);
 }
 
 // "Spring 2026 pt.1", "SPRING" and "spring" are all the same season as far as
@@ -105,7 +119,8 @@ function summarize(entry: ChangelogEntry, index: number, entries: ChangelogEntry
 	return {
 		date: entry.date,
 		at: entry.timestamp || entry.date,
-		totalChanges: entry.totalChanges,
+		// a pool closing or reopening is a change to it, like a session moving
+		totalChanges: entry.totalChanges + (entry.closures?.length ?? 0),
 		poolsChanged: entry.poolsChanged,
 		season: entry.scheduleSeason,
 		newSeason: !!season && !!previous && season !== seasonKey(previous.scheduleSeason),
@@ -152,6 +167,18 @@ export async function getChangelog(date?: string): Promise<ChangelogDetail | nul
 		scheduleStartDate: entry.scheduleStartDate,
 		scheduleEndDate: entry.scheduleEndDate,
 		pools,
+		closures: (entry.closures ?? [])
+			.map((c): ClosureRow => {
+				const poolMeta = findPool(c.poolName);
+				return {
+					name: poolMeta?.displayName ?? c.poolName,
+					token: poolMeta ? getPoolToken(poolMeta.id) : null,
+					kind: c.kind,
+					text: c.text,
+					sourceUrl: c.sourceUrl ?? null,
+				};
+			})
+			.sort((a, b) => poolIndex(a) - poolIndex(b)),
 		older: link(entries[index + 1]),
 		newer: link(entries[index - 1]),
 	};
@@ -161,7 +188,7 @@ function link(entry: ChangelogEntry | undefined): ChangelogLink | null {
 	return entry ? { date: entry.date, at: entry.timestamp || entry.date } : null;
 }
 
-function poolIndex(pool: PoolChanges): number {
+function poolIndex(pool: { token: PoolToken | null }): number {
 	const index = pool.token ? POOL_TOKENS.indexOf(pool.token) : -1;
 	return index === -1 ? POOL_TOKENS.length : index;
 }

@@ -1,6 +1,5 @@
 import type { Closure } from "@/lib/closures";
-import { formatScheduleDate } from "@/lib/utils";
-import { formatClosurePeriod } from "@/lib/closures";
+import { describeClosure, reopeningLine } from "@/lib/closures";
 import { ExternalLinkIcon } from "@/components/icons";
 
 type Props = {
@@ -15,7 +14,7 @@ type Props = {
  * notice itself is linked when SF Rec & Park published one.
  */
 export default function ClosureNotice({ closure, poolName }: Props) {
-	const period = formatClosurePeriod(closure);
+	const clause = describeClosure(closure);
 
 	return (
 		<div className="font-sans border-l-[3px] border-alert bg-alert-tint px-3 py-2.5" data-pool={poolName}>
@@ -25,14 +24,9 @@ export default function ClosureNotice({ closure, poolName }: Props) {
 			</div>
 			<p className="mt-1 text-body font-medium text-ink">
 				{poolName ? `${poolName} is closed` : "Closed"}
-				{period ? ` ${period}` : ""}
-				{closure.reason ? ` for ${closure.reason}` : ""}
+				{clause ? ` ${clause}` : ""}
 			</p>
-			<p className="mt-0.5 text-small text-ink-2">
-				{closure.endDate
-					? `Schedules resume after ${formatReopenDate(closure.endDate)}.`
-					: "No reopening date has been announced."}
-			</p>
+			<p className="mt-0.5 text-small text-ink-2">{reopeningLine(closure)}</p>
 			{closure.sourceUrl ? (
 				<a
 					href={closure.sourceUrl}
@@ -47,6 +41,3 @@ export default function ClosureNotice({ closure, poolName }: Props) {
 	);
 }
 
-function formatReopenDate(endDate: string): string {
-	return formatScheduleDate(endDate, { month: "long", day: "numeric" });
-}

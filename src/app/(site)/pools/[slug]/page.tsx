@@ -9,7 +9,7 @@ import PoolPageHeader from "@/components/pools/PoolPageHeader";
 import PoolScheduleSection from "@/components/schedule/PoolScheduleSection";
 import SessionFocus from "@/components/schedule/SessionFocus";
 import { markdownPath } from "@/lib/page-markdown";
-import { buildPoolPages, poolPageSlugs, schedulesInForce, type PoolPage } from "@/lib/pool-pages";
+import { buildPoolPages, poolPageSlugs, type PoolPage } from "@/lib/pool-pages";
 import { describeProgram } from "@/lib/program-display";
 import { pacificToday } from "@/lib/closures";
 import { loadAlerts, loadEmergencyAlerts, loadPools, loadSchedules, loadUpcomingSchedules } from "@/lib/site-data";
@@ -29,7 +29,7 @@ export function generateStaticParams(): Params[] {
 // each pool's schedule in force when the page is built
 async function loadPages(): Promise<PoolPage[]> {
 	const [records, schedules, upcoming] = await Promise.all([loadPools(), loadSchedules(), loadUpcomingSchedules()]);
-	return buildPoolPages(records, schedulesInForce(schedules, upcoming, pacificToday()));
+	return buildPoolPages(records, schedules, { upcoming, date: pacificToday() });
 }
 
 async function loadPage(slug: string): Promise<PoolPage | null> {
@@ -118,7 +118,8 @@ export default async function PoolPageView({ params }: { params: Promise<Params>
 	// schedule below, as that pool's closed notice; only the rest show here
 	const notices = (alerts?.poolAlerts ?? []).filter((a) => poolIds.includes(a.poolId) && !a.closure);
 	const emergencies = (await loadEmergencyAlerts()).filter((a) => alertShowsFor(a, poolIds));
-	const pdfs = page.pools.filter(({ schedule }) => schedule.pdfScheduleUrl);
+	// a closed pool's last PDF is a schedule it isn't running
+	const pdfs = page.pools.filter(({ schedule, standing }) => schedule.pdfScheduleUrl && standing.kind !== "closed");
 	const single = page.pools.length === 1;
 
 	return (
@@ -209,11 +210,12 @@ export default async function PoolPageView({ params }: { params: Promise<Params>
 				</div>
 			) : null}
 
-			{page.pools.map(({ schedule, token }) => (
+			{page.pools.map(({ schedule, token, standing }) => (
 				<PoolScheduleSection
 					key={schedule.id}
 					pool={schedule}
 					token={token}
+					standing={standing}
 					// North Beach's two pools say which is which
 					label={single ? "Weekly schedule" : `${token?.name.match(/\((\w+)\)/)?.[1] ?? schedule.shortName} pool weekly schedule`}
 				/>

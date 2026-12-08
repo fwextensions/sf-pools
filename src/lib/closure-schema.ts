@@ -13,6 +13,8 @@ export const ClosureSchema = z.object({
 	startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
 	endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
 	indefinite: z.boolean(),
+	seasonal: z.boolean().optional(),
+	reopens: z.string().nullable().optional(),
 	sourceUrl: z.string().url().nullable(),
 	reason: z.string().nullable(),
 	scope: z.enum(["whole-pool", "partial"]),

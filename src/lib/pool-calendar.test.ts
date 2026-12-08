@@ -190,6 +190,27 @@ describe("printed schedule dates", () => {
 		]);
 		expect(calendar.scheduleGaps("2026-11-02", "2026-11-08")).toEqual([]);
 	});
+
+	it("leaves out a pool closed for the season, whose closure says more", () => {
+		const closure: Closure = {
+			summary: "",
+			rawText: "Mission Pool is closed for the season.",
+			startDate: null,
+			endDate: null,
+			indefinite: true,
+			seasonal: true,
+			reopens: null,
+			sourceUrl: null,
+			reason: null,
+			scope: "whole-pool",
+			source: "pattern",
+			suppressPrograms: true,
+			confidence: null,
+			disagreement: null,
+		};
+		const closed = { ...mission, closure } as PoolSchedule;
+		expect(createPoolCalendar([closed]).scheduleGaps("2026-11-19", "2026-11-25")).toEqual([]);
+	});
 });
 
 describe("upcoming schedules", () => {

@@ -73,6 +73,20 @@ export type PoolChange = {
 	changes: ProgramChange[];
 };
 
+/**
+ * A pool that a run found newly closed by its facility page's notice, or no
+ * longer closed. Its programs don't change when it closes, so without this the
+ * changes page would say nothing.
+ */
+export type ClosureChange = {
+	poolName: string;
+	kind: "closed" | "reopened";
+	/** "Closed for the season. Reopens mid-May 2027." */
+	text: string;
+	/** the closure notice, when the city published one as a document */
+	sourceUrl?: string;
+};
+
 export type ChangeSeverity = "none" | "minor" | "moderate" | "major" | "wholesale";
 
 /** one run's data/changelog/YYYY-MM-DD.json */
@@ -97,6 +111,8 @@ export type ChangelogEntry = {
 	/** pools held back at their previous data because this run's extract failed health checks */
 	quarantinedPools: string[];
 	pools: PoolChange[];
+	/** pools that closed or reopened; older entries leave it out */
+	closures?: ClosureChange[];
 	warnings: string[];
 };
 

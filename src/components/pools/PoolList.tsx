@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PoolChip from "@/components/PoolChip";
-import type { PoolPage } from "@/lib/pool-pages";
+import { pageListing, type PoolPage } from "@/lib/pool-pages";
 
 /**
  * A row per pool page, linking to it: the pools list shows every pool, and a
@@ -10,7 +10,7 @@ export default function PoolList({ pages, className = "" }: { pages: PoolPage[];
 	return (
 		<ul className={`flex flex-col ${className}`}>
 			{pages.map((page) => {
-				const sessions = page.pools.reduce((n, { schedule }) => n + schedule.programs.length, 0);
+				const listing = pageListing(page);
 				return (
 					<li key={page.slug} className="border-b border-line">
 						<Link
@@ -31,7 +31,9 @@ export default function PoolList({ pages, className = "" }: { pages: PoolPage[];
 							</span>
 							<span className="text-body text-ink-2">{page.address}</span>
 							<span className="ml-auto font-mono text-label font-medium text-ink-2">
-								{sessions} SESSION{sessions === 1 ? "" : "S"} A WEEK
+								{"note" in listing
+									? listing.note.toUpperCase()
+									: `${listing.sessions} SESSION${listing.sessions === 1 ? "" : "S"} A WEEK`}
 							</span>
 						</Link>
 					</li>

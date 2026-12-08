@@ -3,9 +3,12 @@
 // change without breaking links. North Beach's warm and cool pools are one
 // building at one address, so they share a page.
 
+import { isClosureActive, type Closure } from "@/lib/closures";
 import { createPoolCalendar } from "@/lib/pool-calendar";
 import type { PoolSchedule } from "@/lib/schedule-schema";
 import type { PoolRecord } from "@/lib/site-data";
+import { formatScheduleDate } from "@/lib/utils";
+import { toTitleCase } from "@/lib/program-taxonomy";
 import { POOL_TOKENS, getPoolToken, type PoolToken } from "./pool-tokens";
 
 const SLUG_BY_POOL_ID: Record<string, string> = {
@@ -44,8 +47,73 @@ export type PoolPage = {
 	/** the facility's page on sfrecpark.org */
 	pageUrl: string;
 	/** the pools on this page, in POOL_TOKENS order */
-	pools: Array<{ schedule: PoolSchedule; token: PoolToken | null }>;
+	pools: Array<{ schedule: PoolSchedule; token: PoolToken | null; standing: ScheduleStanding }>;
 };
+
+/**
+ * Whether a pool's weekly schedule is worth showing on a date, or what stands
+ * in for it: a closure with no end date, such as a pool closed for the season,
+ * or a printed schedule that has run out with no newer one in force. A dated
+ * closure leaves the schedule showing, since it comes back when the closure
+ * ends.
+ */
+export type ScheduleStanding =
+	| { kind: "open" }
+	| { kind: "closed"; closure: Closure }
+	| { kind: "ended"; endDate: string; nextStart: string | null };
+
+const OPEN: ScheduleStanding = { kind: "open" };
+
+/** the standing of `schedule`, the one in force on `date` */
+export function scheduleStanding(schedule: PoolSchedule, upcoming: PoolSchedule[], date: string): ScheduleStanding {
+	const closure = schedule.closure;
+	if (closure?.suppressPrograms && closure.indefinite && isClosureActive(closure, date)) {
+		return { kind: "closed", closure };
+	}
+	if (schedule.scheduleEndDate && date > schedule.scheduleEndDate) {
+		const next = upcoming.find((u) => u.id === schedule.id && u.scheduleStartDate && u.scheduleStartDate > date);
+		return { kind: "ended", endDate: schedule.scheduleEndDate, nextStart: next?.scheduleStartDate ?? null };
+	}
+	return OPEN;
+}
+
+/** "Closed for the season", for a pool list's row, or null for a pool that's open */
+export function standingNote(standing: ScheduleStanding): string | null {
+	switch (standing.kind) {
+		case "open":
+			return null;
+		case "closed":
+			return standing.closure.seasonal ? "Closed for the season" : "Closed until further notice";
+		case "ended":
+			return "No current schedule";
+	}
+}
+
+/**
+ * What a pool list says about a page: its open pools' sessions a week, or why
+ * it has none ("Closed for the season")
+ */
+export function pageListing(page: PoolPage): { sessions: number } | { note: string } {
+	const open = page.pools.filter(({ standing }) => standing.kind === "open");
+	if (!open.length) return { note: standingNote(page.pools[0]!.standing)! };
+	return { sessions: open.reduce((n, { schedule }) => n + schedule.programs.length, 0) };
+}
+
+/**
+ * "The Fall 2026 schedule ended Nov 21. SF Rec & Parks hasn't posted the next
+ * one yet.", for a pool whose printed schedule has run out
+ */
+export function endedNotice(schedule: PoolSchedule, standing: Extract<ScheduleStanding, { kind: "ended" }>): string {
+	const day = (date: string) => formatScheduleDate(date, { month: "short", day: "numeric" });
+	const season = schedule.scheduleSeason ? `${toTitleCase(schedule.scheduleSeason)} ` : "";
+	return `The ${season}schedule ended ${day(standing.endDate)}. ` +
+		(standing.nextStart
+			? `The next one starts ${day(standing.nextStart)}.`
+			: "SF Rec & Parks hasn't posted the next one yet.");
+}
+
+/** what buildPoolPages needs to show each pool as it stands on a date */
+export type PoolPagesAsOf = { upcoming: PoolSchedule[]; date: string };
 
 /** the page a pool's details live on, or null for an id without one */
 export function poolPageSlug(poolId: string): string | null {
@@ -100,11 +168,16 @@ export function poolPageSlugs(): string[] {
 /**
  * One page per slug, in POOL_TOKENS order, from the scrapers' pool list and
  * the published schedules. A slug whose pools have no published schedule is
- * left out, so its page 404s rather than rendering empty.
+ * left out, so its page 404s rather than rendering empty. Given `asOf`, each
+ * pool has its schedule in force on that date and its standing then;
+ * without, the current schedules, all open.
  */
-export function buildPoolPages(records: PoolRecord[], schedules: PoolSchedule[]): PoolPage[] {
+export function buildPoolPages(records: PoolRecord[], schedules: PoolSchedule[], asOf?: PoolPagesAsOf): PoolPage[] {
 	const recordById = new Map(records.map((r) => [r.id, r]));
-	const scheduleById = new Map(schedules.map((s) => [s.id, s]));
+	const inForce = asOf ? schedulesInForce(schedules, asOf.upcoming, asOf.date) : schedules;
+	const scheduleById = new Map(inForce.map((s) => [s.id, s]));
+	const standingOf = (schedule: PoolSchedule) =>
+		asOf ? scheduleStanding(schedule, asOf.upcoming, asOf.date) : OPEN;
 	const pages = new Map<string, PoolPage>();
 
 	for (const token of POOL_TOKENS) {
@@ -113,7 +186,7 @@ export function buildPoolPages(records: PoolRecord[], schedules: PoolSchedule[])
 		if (!schedule) continue;
 		const page = pages.get(slug);
 		if (page) {
-			page.pools.push({ schedule, token: getPoolToken(token.id) });
+			page.pools.push({ schedule, token: getPoolToken(token.id), standing: standingOf(schedule) });
 			continue;
 		}
 		const record = recordById.get(token.id);
@@ -126,7 +199,7 @@ export function buildPoolPages(records: PoolRecord[], schedules: PoolSchedule[])
 			postalCode: record?.postalCode,
 			phone: record?.phone,
 			pageUrl: record?.pageUrl ?? schedule.sfRecParkUrl ?? "",
-			pools: [{ schedule, token }],
+			pools: [{ schedule, token, standing: standingOf(schedule) }],
 		});
 	}
 

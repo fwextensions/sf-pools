@@ -5,7 +5,7 @@ import SessionBlock from "@/components/schedule/SessionBlock";
 import TimelineBlock from "@/components/schedule/TimelineBlock";
 import { describeProgram } from "@/lib/program-display";
 import { toTitleCase } from "@/lib/program-taxonomy";
-import { sessionParam } from "@/lib/pool-pages";
+import { endedNotice, sessionParam, type ScheduleStanding } from "@/lib/pool-pages";
 import type { PoolToken } from "@/lib/pool-tokens";
 import { DAYS, programMinutes } from "@/lib/sessions";
 import { parseTimeToMinutes } from "@/lib/time";
@@ -293,9 +293,27 @@ type Props = {
 	token: PoolToken | null;
 	/** the section's heading: the pool's page already names the pool */
 	label: string;
+	/** a pool closed with no end date, or whose schedule has run out, shows why instead of its week */
+	standing?: ScheduleStanding;
 };
 
-export default function PoolScheduleSection({ pool, token, label }: Props) {
+export default function PoolScheduleSection({ pool, token, label, standing = { kind: "open" } }: Props) {
+	if (standing.kind !== "open") {
+		return (
+			<section id={`pool-${pool.id}`} className="mt-6 border-t border-line pt-2.5 [&+&]:mt-12">
+				<h2 className="font-mono text-label font-semibold tracking-[.08em] text-ink-2 uppercase">{label}</h2>
+				<div className="mt-3">
+					{standing.kind === "closed" ? (
+						<ClosureNotice closure={standing.closure} poolName={toTitleCase(pool.name)} />
+					) : (
+						<p className="bg-tint px-3 py-2.5 text-body text-ink-2">{endedNotice(pool, standing)}</p>
+					)}
+				</div>
+			</section>
+		);
+	}
+
+
 	const color = token?.color ?? "var(--color-ink-2)";
 	const all = pool.programs || [];
 	const byDay = DAYS.map((day) => ({

@@ -1,7 +1,17 @@
 import { describe, it, expect } from "@jest/globals";
 import type { PoolSchedule } from "./schedule-schema";
 import type { PoolRecord } from "./site-data";
-import { buildPoolPages, poolPageHref, poolPageSlugs, poolSessionHref, sessionParam } from "./pool-pages";
+import type { Closure } from "./closures";
+import {
+	buildPoolPages,
+	endedNotice,
+	pageListing,
+	poolPageHref,
+	poolPageSlugs,
+	poolSessionHref,
+	scheduleStanding,
+	sessionParam,
+} from "./pool-pages";
 import { POOL_TOKENS } from "./pool-tokens";
 
 function schedule(id: string, name: string): PoolSchedule {
@@ -77,5 +87,88 @@ describe("pool pages", () => {
 
 	it("leaves out a pool with no published schedule", () => {
 		expect(buildPoolPages([record("sava", "Sava Pool", "x", "y")], [])).toEqual([]);
+	});
+});
+
+const seasonal: Closure = {
+	summary: "Mission Pool is closed for the season.",
+	rawText: "Mission Pool is closed for the season.",
+	startDate: null,
+	endDate: null,
+	indefinite: true,
+	seasonal: true,
+	reopens: "mid-May 2027",
+	sourceUrl: null,
+	reason: null,
+	scope: "whole-pool",
+	source: "pattern",
+	suppressPrograms: true,
+	confidence: null,
+	disagreement: null,
+};
+
+function fall(overrides: Partial<PoolSchedule> = {}): PoolSchedule {
+	return {
+		...schedule("mission", "Mission Aquatic Center"),
+		scheduleSeason: "FALL 2026",
+		scheduleStartDate: "2026-10-20",
+		scheduleEndDate: "2026-11-21",
+		programs: [{ programName: "Lap Swim", dayOfWeek: "Tuesday", startTime: "8:00a", endTime: "9:00a" }],
+		...overrides,
+	} as PoolSchedule;
+}
+
+describe("scheduleStanding", () => {
+	it("is open while the schedule runs", () => {
+		expect(scheduleStanding(fall(), [], "2026-11-01")).toEqual({ kind: "open" });
+	});
+
+	it("is closed while a closure with no end date runs", () => {
+		expect(scheduleStanding(fall({ closure: seasonal }), [], "2026-12-06")).toEqual({ kind: "closed", closure: seasonal });
+	});
+
+	it("stays open through a dated closure, whose schedule comes back", () => {
+		const dated = { ...seasonal, seasonal: false, indefinite: false, startDate: "2026-11-01", endDate: "2026-11-10" };
+		expect(scheduleStanding(fall({ closure: dated }), [], "2026-11-05")).toEqual({ kind: "open" });
+	});
+
+	it("ignores a closure not trusted to hide sessions", () => {
+		const shaky = { ...seasonal, suppressPrograms: false };
+		expect(scheduleStanding(fall({ closure: shaky }), [], "2026-11-05")).toEqual({ kind: "open" });
+	});
+
+	it("has run out after its printed end, until the next schedule starts", () => {
+		const next = fall({ scheduleStartDate: "2027-01-05", scheduleEndDate: null });
+		expect(scheduleStanding(fall(), [], "2026-12-06")).toEqual({ kind: "ended", endDate: "2026-11-21", nextStart: null });
+		expect(scheduleStanding(fall(), [next], "2026-12-06")).toEqual({ kind: "ended", endDate: "2026-11-21", nextStart: "2027-01-05" });
+	});
+
+	it("says which schedule ran out and what comes next", () => {
+		expect(endedNotice(fall(), { kind: "ended", endDate: "2026-11-21", nextStart: null })).toBe(
+			"The Fall 2026 schedule ended Nov 21. SF Rec & Parks hasn't posted the next one yet."
+		);
+		expect(endedNotice(fall(), { kind: "ended", endDate: "2026-11-21", nextStart: "2027-01-05" })).toBe(
+			"The Fall 2026 schedule ended Nov 21. The next one starts Jan 5."
+		);
+	});
+});
+
+describe("pool pages as of a date", () => {
+	const records = [record("mission", "Mission Aquatic Center", "101 Linda St", "u")];
+
+	it("lists a pool closed for the season by why, not by its old sessions", () => {
+		const [page] = buildPoolPages(records, [fall({ closure: seasonal })], { upcoming: [], date: "2026-12-06" });
+		expect(page!.pools[0]!.standing.kind).toBe("closed");
+		expect(pageListing(page!)).toEqual({ note: "Closed for the season" });
+	});
+
+	it("counts the sessions of a pool that's open", () => {
+		const [page] = buildPoolPages(records, [fall()], { upcoming: [], date: "2026-11-01" });
+		expect(pageListing(page!)).toEqual({ sessions: 1 });
+	});
+
+	it("treats every pool as open without a date", () => {
+		const [page] = buildPoolPages(records, [fall({ closure: seasonal })]);
+		expect(page!.pools[0]!.standing).toEqual({ kind: "open" });
 	});
 });

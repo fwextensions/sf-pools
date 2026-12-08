@@ -2,7 +2,7 @@
 // markdown, prerendered like the page itself
 import { pacificToday } from "@/lib/closures";
 import { markdownHeaders, poolPageMarkdown } from "@/lib/page-markdown";
-import { buildPoolPages, poolPageSlugs, schedulesInForce } from "@/lib/pool-pages";
+import { buildPoolPages, poolPageSlugs } from "@/lib/pool-pages";
 import { loadAlerts, loadPools, loadSchedules, loadUpcomingSchedules } from "@/lib/site-data";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -25,7 +25,7 @@ export async function GET(_request: Request, { params }: { params: Promise<Param
 	]);
 	const today = pacificToday();
 	// the schedule in force today, as on the page
-	const pages = buildPoolPages(records, schedulesInForce(schedules, upcoming, today));
+	const pages = buildPoolPages(records, schedules, { upcoming, date: today });
 	const page = pages.find((p) => p.slug === slug);
 	if (!page) return new Response("Not found\n", { status: 404 });
 
