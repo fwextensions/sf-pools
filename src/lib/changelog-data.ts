@@ -29,13 +29,22 @@ export type PoolChanges = {
 };
 
 export type ChangelogSummary = {
+	/** the update's key: its file name and URL segment */
 	date: string;
+	/**
+	 * when the update ran, to label it with. Older keys are UTC dates, so a
+	 * Friday-evening run in San Francisco was keyed as Saturday; formatting this
+	 * timestamp in Pacific time gives the day it actually ran
+	 */
+	at: string;
 	totalChanges: number;
 	poolsChanged: number;
 	season: string | null;
 	/** the first update of a new season, going by the season's name */
 	newSeason: boolean;
 };
+
+export type ChangelogLink = { date: string; at: string };
 
 export type ChangelogDetail = ChangelogSummary & {
 	moved: number;
@@ -44,9 +53,9 @@ export type ChangelogDetail = ChangelogSummary & {
 	scheduleStartDate: string | null;
 	scheduleEndDate: string | null;
 	pools: PoolChanges[];
-	/** dates of the neighboring updates, for stepping through them */
-	older: string | null;
-	newer: string | null;
+	/** the neighboring updates, for stepping through them */
+	older: ChangelogLink | null;
+	newer: ChangelogLink | null;
 };
 
 // "7:30p" → minutes past midnight, for ordering rows within a day
@@ -95,6 +104,7 @@ function summarize(entry: ChangelogEntry, index: number, entries: ChangelogEntry
 	const previous = entries[index + 1];
 	return {
 		date: entry.date,
+		at: entry.timestamp || entry.date,
 		totalChanges: entry.totalChanges,
 		poolsChanged: entry.poolsChanged,
 		season: entry.scheduleSeason,
@@ -142,9 +152,13 @@ export async function getChangelog(date?: string): Promise<ChangelogDetail | nul
 		scheduleStartDate: entry.scheduleStartDate,
 		scheduleEndDate: entry.scheduleEndDate,
 		pools,
-		older: entries[index + 1]?.date ?? null,
-		newer: entries[index - 1]?.date ?? null,
+		older: link(entries[index + 1]),
+		newer: link(entries[index - 1]),
 	};
+}
+
+function link(entry: ChangelogEntry | undefined): ChangelogLink | null {
+	return entry ? { date: entry.date, at: entry.timestamp || entry.date } : null;
 }
 
 function poolIndex(pool: PoolChanges): number {

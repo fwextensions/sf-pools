@@ -18,9 +18,9 @@ const FOLD_AFTER = 10;
 const SHOWN_WHEN_FOLDED = 8;
 
 const TAGS: Record<ChangeKind, { label: string; className: string }> = {
-	moved: { label: "MOVED", className: "bg-tint text-ink-2" },
+	moved: { label: "CHANGED", className: "bg-tint text-ink-2" },
 	added: { label: "NEW", className: "bg-added-tint text-added" },
-	removed: { label: "DROPPED", className: "bg-removed-tint text-removed" },
+	removed: { label: "REMOVED", className: "bg-removed-tint text-removed" },
 };
 
 function plural(count: number, one: string, many = `${one}s`): string {
@@ -29,9 +29,9 @@ function plural(count: number, one: string, many = `${one}s`): string {
 
 function poolCounts(pool: PoolChanges): string {
 	return [
-		pool.moved && `${pool.moved} MOVED`,
+		pool.moved && `${pool.moved} CHANGED`,
 		pool.added && `${pool.added} NEW`,
-		pool.removed && `${pool.removed} DROPPED`,
+		pool.removed && `${pool.removed} REMOVED`,
 	]
 		.filter(Boolean)
 		.join(" · ");
@@ -168,7 +168,7 @@ function UpdateList({ updates, current }: { updates: ChangelogSummary[]; current
 						}`}
 					>
 						<span className="font-mono text-small font-semibold tracking-[.04em]">
-							{formatShortDate(update.date).toUpperCase()}
+							{formatShortDate(update.at).toUpperCase()}
 						</span>
 						<span className="text-small text-ink-2">
 							{plural(update.totalChanges, "change")} at {plural(update.poolsChanged, "pool")}
@@ -194,9 +194,9 @@ export default function ChangelogView({
 }) {
 	const stats = detail && [
 		{ value: detail.poolsChanged, label: "POOLS CHANGED" },
-		{ value: detail.moved, label: "SESSIONS MOVED" },
+		{ value: detail.moved, label: "SESSIONS CHANGED" },
 		{ value: detail.added, label: "SESSIONS ADDED" },
-		{ value: detail.removed, label: "SESSIONS DROPPED" },
+		{ value: detail.removed, label: "SESSIONS REMOVED" },
 	];
 	const range =
 		detail?.scheduleStartDate && detail.scheduleEndDate
@@ -209,7 +209,7 @@ export default function ChangelogView({
 			<header className="pt-6">
 				<h1 className="text-title font-semibold leading-tight">Schedule changes</h1>
 				<p className="mt-1.5 max-w-[62ch] text-body text-ink-2">
-					What moved in each weekly update, pool by pool. The schedules are checked every Friday; weeks
+					What changed in each weekly update, pool by pool. The schedules are checked every Friday; weeks
 					with no changes aren&rsquo;t listed. Times are Pacific.
 				</p>
 			</header>
@@ -226,7 +226,7 @@ export default function ChangelogView({
 						<section className="flex flex-col gap-4 border-t-2 border-ink pt-4">
 							<div className="flex flex-col gap-1 min-[900px]:flex-row min-[900px]:items-baseline min-[900px]:justify-between">
 								<h2 className="text-heading font-semibold">
-									{formatShortDate(detail.date, { weekday: "long", month: "long" })}
+									{formatShortDate(detail.at, { weekday: "long", month: "long" })}
 								</h2>
 								{seasonLine && (
 									<span className="font-mono text-label tracking-[.08em] text-ink-2">{seasonLine}</span>
@@ -249,13 +249,13 @@ export default function ChangelogView({
 						<div className="font-mono flex flex-wrap items-baseline justify-between gap-3 text-label tracking-[.08em]">
 							<span className="flex gap-6">
 								{detail.older && (
-									<Link href={`/changes/${detail.older}`} className="link-inline">
-										← {formatShortDate(detail.older).toUpperCase()}
+									<Link href={`/changes/${detail.older.date}`} className="link-inline">
+										← {formatShortDate(detail.older.at).toUpperCase()}
 									</Link>
 								)}
 								{detail.newer && (
-									<Link href={`/changes/${detail.newer}`} className="link-inline">
-										{formatShortDate(detail.newer).toUpperCase()} →
+									<Link href={`/changes/${detail.newer.date}`} className="link-inline">
+										{formatShortDate(detail.newer.at).toUpperCase()} →
 									</Link>
 								)}
 							</span>

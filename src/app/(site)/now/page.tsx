@@ -15,9 +15,6 @@ export default async function NowPage() {
 		<main>
 			<header className="pt-6">
 				<h1 className="text-title font-semibold leading-tight">Now &amp; soon</h1>
-				<p className="mt-1.5 max-w-[62ch] text-body text-ink-2">
-					Which pools you can swim at right now, what starts soon, and when the rest open next. Times are Pacific.
-				</p>
 			</header>
 
 			{all.length > 0 ? (
