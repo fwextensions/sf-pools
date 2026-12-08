@@ -18,7 +18,7 @@ const FOLD_AFTER = 10;
 const SHOWN_WHEN_FOLDED = 8;
 
 const TAGS: Record<ChangeKind, { label: string; className: string }> = {
-	moved: { label: "MOVED", className: "bg-tint text-ink-2" },
+	moved: { label: "CHANGED", className: "bg-tint text-ink-2" },
 	added: { label: "NEW", className: "bg-added-tint text-added" },
 	removed: { label: "REMOVED", className: "bg-removed-tint text-removed" },
 };
@@ -29,7 +29,7 @@ function plural(count: number, one: string, many = `${one}s`): string {
 
 function poolCounts(pool: PoolChanges): string {
 	return [
-		pool.moved && `${pool.moved} MOVED`,
+		pool.moved && `${pool.moved} CHANGED`,
 		pool.added && `${pool.added} NEW`,
 		pool.removed && `${pool.removed} REMOVED`,
 	]
@@ -194,7 +194,7 @@ export default function ChangelogView({
 }) {
 	const stats = detail && [
 		{ value: detail.poolsChanged, label: "POOLS CHANGED" },
-		{ value: detail.moved, label: "SESSIONS MOVED" },
+		{ value: detail.moved, label: "SESSIONS CHANGED" },
 		{ value: detail.added, label: "SESSIONS ADDED" },
 		{ value: detail.removed, label: "SESSIONS REMOVED" },
 	];
@@ -209,7 +209,7 @@ export default function ChangelogView({
 			<header className="pt-6">
 				<h1 className="text-title font-semibold leading-tight">Schedule changes</h1>
 				<p className="mt-1.5 max-w-[62ch] text-body text-ink-2">
-					What moved in each weekly update, pool by pool. The schedules are checked every Friday; weeks
+					What changed in each weekly update, pool by pool. The schedules are checked every Friday; weeks
 					with no changes aren&rsquo;t listed. Times are Pacific.
 				</p>
 			</header>
