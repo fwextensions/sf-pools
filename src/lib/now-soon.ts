@@ -6,7 +6,7 @@
 // returns. Times are minutes past midnight on a Pacific date; a date is
 // "YYYY-MM-DD", which compares correctly as a string.
 import type { PoolSchedule } from "@/lib/schedule-schema";
-import { formatClosurePeriod, isClosureActive } from "@/lib/closures";
+import { describeClosure, isClosureActive } from "@/lib/closures";
 import { formatScheduleDate } from "@/lib/utils";
 import type { Day, Session } from "@/lib/sessions";
 import { addDays, isAllDay, weekdayOf, type PoolCalendar } from "@/lib/pool-calendar";
@@ -286,13 +286,17 @@ const shortDate = (date: string) => formatScheduleDate(date, { month: "short", d
  */
 function dayClosure(calendar: PoolCalendar, pool: PoolSchedule, date: string): string | null {
 	// a null end is a closure until further notice
-	const covering: Array<{ end: string | null; reason: string | null }> = [];
+	const covering: Array<{ end: string | null; reason: string | null; seasonal?: boolean }> = [];
 	for (const r of calendar.closuresOn(pool.id, date)) {
 		if (r.kind === "scheduled" && isAllDay(r)) covering.push({ end: r.closure.endDate, reason: r.closure.reason });
-		if (r.kind === "alert") covering.push({ end: r.closure.indefinite ? null : r.closure.endDate, reason: r.closure.reason });
+		if (r.kind === "alert") {
+			const end = r.closure.indefinite ? null : r.closure.endDate;
+			covering.push({ end, reason: r.closure.reason, seasonal: r.closure.seasonal });
+		}
 	}
 	if (!covering.length) return null;
 	const longest = covering.reduce((a, b) => (a.end === null || (b.end !== null && a.end >= b.end) ? a : b));
+	if (longest.end === null && longest.seasonal) return "Closed for the season";
 	const until =
 		longest.end === null ? "until further notice" : longest.end > date ? `through ${shortDate(longest.end)}` : "today";
 	return `Closed ${until}${longest.reason ? ` for ${longest.reason}` : ""}`;
@@ -317,7 +321,7 @@ function absenceNote(
 	if (alert?.kind === "alert") {
 		const closure = alert.closure;
 		const verb = isClosureActive(closure, today) ? "Closed" : "Closes";
-		return [verb, formatClosurePeriod(closure), closure.reason ? `for ${closure.reason}` : ""].filter(Boolean).join(" ");
+		return [verb, describeClosure(closure)].filter(Boolean).join(" ");
 	}
 	const ended = calendar.closuresOn(pool.id, week[0]!).find((r) => r.kind === "ended");
 	if (ended?.kind === "ended") return `Schedule ${skip ? "ends" : "ended"} ${shortDate(ended.endDate)}`;

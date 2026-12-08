@@ -8,7 +8,7 @@
 // schedules' own "h:mm[a|p]". Answers name things the way CONTEXT.md does.
 import type { PoolSchedule } from "@/lib/schedule-schema";
 import type { CityHoliday } from "@/lib/city-holidays";
-import { formatClosurePeriod, type Closure } from "@/lib/closures";
+import { describeClosure, type Closure } from "@/lib/closures";
 import { formatGridQuery } from "@/lib/grid/url";
 import { addDays, createPoolCalendar, isAllDay, weekdayOf, type ClosedReason } from "@/lib/pool-calendar";
 import { poolPageHref, poolPageSlug } from "@/lib/pool-pages";
@@ -192,6 +192,10 @@ export type AlertNotice = {
 	startDate: string | null;
 	endDate: string | null;
 	indefinite: boolean;
+	/** closed until the pool's next season */
+	seasonal: boolean;
+	/** roughly when a closure with no end date ends, as the notice says it ("mid-May 2027") */
+	reopens: string | null;
 	/** false when the notice is shown but not trusted to hide sessions */
 	hidesSessions: boolean;
 	sourceUrl: string | null;
@@ -703,6 +707,8 @@ export function createSwimAnswers(
 			startDate: c.startDate,
 			endDate: c.indefinite ? null : c.endDate,
 			indefinite: c.indefinite,
+			seasonal: !!c.seasonal,
+			reopens: c.reopens ?? null,
 			hidesSessions: c.suppressPrograms,
 			sourceUrl: c.sourceUrl,
 		};
@@ -810,6 +816,7 @@ export function createSwimAnswers(
 }
 
 function alertText(c: Closure): string {
-	const period = formatClosurePeriod(c);
-	return ["Closed", period, c.reason ? `for ${c.reason}` : ""].filter(Boolean).join(" ");
+	const text = ["Closed", describeClosure(c)].filter(Boolean).join(" ");
+	// a closure with no end date may still say roughly when the pool reopens
+	return !c.endDate && c.reopens ? `${text}, reopens ${c.reopens}` : text;
 }

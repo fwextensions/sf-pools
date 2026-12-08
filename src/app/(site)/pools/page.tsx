@@ -4,7 +4,8 @@ import PoolAnchorRedirect from "@/components/pools/PoolAnchorRedirect";
 import PoolList from "@/components/pools/PoolList";
 import { markdownPath } from "@/lib/page-markdown";
 import { buildPoolPages } from "@/lib/pool-pages";
-import { loadAdmissionFees, loadPools, loadSchedules } from "@/lib/site-data";
+import { pacificToday } from "@/lib/closures";
+import { loadAdmissionFees, loadPools, loadSchedules, loadUpcomingSchedules } from "@/lib/site-data";
 
 export const metadata: Metadata = {
 	title: "Pools",
@@ -13,8 +14,14 @@ export const metadata: Metadata = {
 };
 
 export default async function PoolsPage() {
-	const [records, schedules, fees] = await Promise.all([loadPools(), loadSchedules(), loadAdmissionFees()]);
-	const pages = buildPoolPages(records, schedules);
+	const [records, schedules, upcoming, fees] = await Promise.all([
+		loadPools(),
+		loadSchedules(),
+		loadUpcomingSchedules(),
+		loadAdmissionFees(),
+	]);
+	// each pool as it stands when the page is built, as on its own page
+	const pages = buildPoolPages(records, schedules, { upcoming, date: pacificToday() });
 
 	return (
 		<main>

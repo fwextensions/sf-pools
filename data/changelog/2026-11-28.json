@@ -1,7 +1,7 @@
 {
 	"date": "2026-11-28",
 	"timestamp": "2026-11-28T02:16:43.500Z",
-	"poolsChanged": 0,
+	"poolsChanged": 1,
 	"totalProgramsAdded": 0,
 	"totalProgramsRemoved": 0,
 	"totalProgramsModified": 0,
@@ -15,6 +15,13 @@
 		"Mission"
 	],
 	"pools": [],
+	"closures": [
+		{
+			"poolName": "Mission",
+			"kind": "closed",
+			"text": "Closed for the season. Reopens mid-May 2027."
+		}
+	],
 	"warnings": [
 		"anomaly: Mission: no programs extracted",
 		"anomaly: Mission: all 15 programs disappeared",

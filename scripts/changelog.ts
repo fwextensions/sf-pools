@@ -1,8 +1,8 @@
 import { readFile, writeFile, mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import type { PoolSchedule, ProgramEntry } from "../src/lib/schedule-schema";
-import { pacificToday } from "../src/lib/closures";
-import type { ChangelogEntry, ChangeSeverity, PoolChange, ProgramChange } from "../src/lib/site-data";
+import { describeClosure, pacificToday, reopeningLine, type Closure } from "../src/lib/closures";
+import type { ChangelogEntry, ChangeSeverity, ClosureChange, PoolChange, ProgramChange } from "../src/lib/site-data";
 
 const CHANGELOG_DIR = path.join(process.cwd(), "data", "changelog");
 
@@ -277,7 +277,8 @@ export function computeRunChangelog({
 			? { ...posted, name: now.name }
 			: old;
 	});
-	const entry = computeChangelog(baseline, current);
+	const closures = computeClosureChanges(previous, current);
+	const entry = withClosures(computeChangelog(baseline, current), closures);
 
 	const upcomingPools: PoolChange[] = [];
 	for (const next of upcoming) {
@@ -298,7 +299,7 @@ export function computeRunChangelog({
 	);
 	return {
 		...entry,
-		poolsChanged: new Set(pools.map((p) => p.poolName)).size,
+		poolsChanged: changedPools(pools, closures),
 		totalProgramsAdded: totalAdded,
 		totalProgramsRemoved: totalRemoved,
 		totalProgramsModified: totalModified,
@@ -306,6 +307,38 @@ export function computeRunChangelog({
 		changeSeverity,
 		pools,
 	};
+}
+
+// a closure the site acts on: one the release rules trust to hide sessions
+function hidingClosure(pool: PoolSchedule | undefined): Closure | null {
+	return pool?.closure?.suppressPrograms ? pool.closure : null;
+}
+
+function closureKey(c: Closure): string {
+	return [c.startDate, c.endDate, c.indefinite, c.seasonal ?? false].join("|");
+}
+
+/**
+ * The pools whose facility-page closure started, moved or went away between
+ * two runs. The release rules keep a closed pool's programs, so its schedule
+ * doesn't change when it closes, and only this says that it has.
+ */
+export function computeClosureChanges(previous: PoolSchedule[], current: PoolSchedule[]): ClosureChange[] {
+	const previousById = new Map(previous.map((s) => [s.id, s]));
+	const changes: ClosureChange[] = [];
+	for (const pool of current) {
+		const was = hidingClosure(previousById.get(pool.id));
+		const now = hidingClosure(pool);
+		const sourceUrl = (now ?? was)?.sourceUrl;
+		const link = sourceUrl ? { sourceUrl } : {};
+		if (now && (!was || closureKey(was) !== closureKey(now))) {
+			const text = `Closed ${describeClosure(now)}`.trim();
+			changes.push({ poolName: pool.name, kind: "closed", text: `${text}. ${reopeningLine(now)}`, ...link });
+		} else if (was && !now) {
+			changes.push({ poolName: pool.name, kind: "reopened", text: `Was closed ${describeClosure(was)}.`.replace(" .", "."), ...link });
+		}
+	}
+	return changes;
 }
 
 export async function loadPreviousSchedules(): Promise<PoolSchedule[]> {
@@ -316,6 +349,16 @@ export async function loadPreviousSchedules(): Promise<PoolSchedule[]> {
 	} catch {
 		return [];
 	}
+}
+
+/** how many pools changed their programs or closed or reopened */
+function changedPools(pools: PoolChange[], closures: ClosureChange[]): number {
+	return new Set([...pools.map((p) => p.poolName), ...closures.map((c) => c.poolName)]).size;
+}
+
+function withClosures(entry: ChangelogEntry, closures: ClosureChange[]): ChangelogEntry {
+	if (!closures.length) return entry;
+	return { ...entry, closures, poolsChanged: changedPools(entry.pools, closures) };
 }
 
 const SEVERITY_ORDER: ChangeSeverity[] = ["none", "minor", "moderate", "major", "wholesale"];
@@ -405,9 +448,20 @@ export function mergeChangelogs(earlier: ChangelogEntry, later: ChangelogEntry):
 		SEVERITY_ORDER.indexOf(a) >= SEVERITY_ORDER.indexOf(b) ? a : b
 	);
 
+	// a pool's later closure news replaces its earlier, and a closure the
+	// later run saw lifted again cancels out
+	const closureByPool = new Map<string, ClosureChange>();
+	for (const c of [...(earlier.closures ?? []), ...(later.closures ?? [])]) {
+		const before = closureByPool.get(c.poolName);
+		if (before?.kind === "closed" && c.kind === "reopened") closureByPool.delete(c.poolName);
+		else closureByPool.set(c.poolName, c);
+	}
+	const closures = [...closureByPool.values()];
+
 	return {
 		...later,
-		poolsChanged: new Set(pools.map((p) => p.poolName)).size,
+		...(closures.length ? { closures } : { closures: undefined }),
+		poolsChanged: changedPools(pools, closures),
 		totalProgramsAdded: totalAdded,
 		totalProgramsRemoved: totalRemoved,
 		totalProgramsModified: totalModified,
@@ -435,7 +489,7 @@ export async function saveChangelog(entry: ChangelogEntry): Promise<string | nul
 	const merged = existing ? mergeChangelogs(existing, entry) : entry;
 
 	// only save if there are actual changes
-	if (merged.poolsChanged === 0 && merged.warnings.length === 0) {
+	if (merged.poolsChanged === 0 && merged.warnings.length === 0 && !merged.closures?.length) {
 		// a later run that undid everything the day's first run changed
 		if (existing) await unlink(filepath);
 		return null;
@@ -449,9 +503,13 @@ export async function saveChangelog(entry: ChangelogEntry): Promise<string | nul
 export function formatChangelogSummary(entry: ChangelogEntry): string {
 	const lines: string[] = [];
 
-	if (entry.poolsChanged === 0 && entry.warnings.length === 0) {
+	if (entry.poolsChanged === 0 && entry.warnings.length === 0 && !entry.closures?.length) {
 		lines.push("No changes detected.");
 		return lines.join("\n");
+	}
+
+	for (const c of entry.closures ?? []) {
+		lines.push(`${c.kind === "closed" ? "🚧" : "✅"} ${c.poolName}: ${c.text}`);
 	}
 
 	lines.push(`Schedule changes for ${entry.date}:`);

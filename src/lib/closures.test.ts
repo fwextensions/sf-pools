@@ -12,6 +12,9 @@ import {
 	checkScheduledClosure,
 	formatScheduledClosure,
 	scheduledClosuresOn,
+	readReopening,
+	describeClosure,
+	reopeningLine,
 	type ClosureEnrichment,
 	type ScheduledClosure,
 } from "./closures";
@@ -401,5 +404,58 @@ describe("scheduled closures", () => {
 			"Oct 30 – Nov 2"
 		);
 		expect(formatScheduledClosure(holiday({ startTime: "12:00p", endTime: "2:00p" }))).toBe("Oct 12, 12:00p–2:00p");
+	});
+});
+
+// Mission's notice once its outdoor season ended, December 2026
+const MISSION_SEASON =
+	"Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. " +
+	"We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.";
+
+describe("seasonal closures", () => {
+	it("reads a pool closed for the season as closed until it reopens", () => {
+		const c = detectClosure(MISSION_SEASON, { referenceDate: "2026-11-28" })!;
+		expect(c).toMatchObject({
+			startDate: null,
+			endDate: null,
+			indefinite: true,
+			seasonal: true,
+			reopens: "mid-May 2027",
+			suppressPrograms: true,
+		});
+		expect(isClosureActive(c, "2027-03-01")).toBe(true);
+		expect(describeClosure(c)).toBe("for the season");
+		expect(reopeningLine(c)).toBe("Reopens mid-May 2027.");
+	});
+
+	it("keeps a seasonal closure's reopening date when the notice gives one", () => {
+		const c = detectClosure("Closed for the season. The pool reopens May 18, 2027.", { referenceDate: "2026-11-28" })!;
+		expect(c).toMatchObject({ endDate: "2027-05-17", indefinite: false, seasonal: true, reopens: null });
+	});
+
+	it("isn't seasonal for a closure that only mentions a season", () => {
+		const c = detectClosure("Pool closed until further notice", opts)!;
+		expect(c.seasonal).toBe(false);
+		expect(describeClosure(c)).toBe("until further notice");
+		expect(reopeningLine(c)).toBe("No reopening date has been announced.");
+	});
+});
+
+describe("readReopening", () => {
+	it("takes the year the notice names", () => {
+		expect(readReopening(MISSION_SEASON, "2026-11-28")).toBe("mid-May 2027");
+	});
+
+	it("takes the next time the month comes round when no year is named", () => {
+		expect(readReopening("It will reopen in early March.", "2026-11-28")).toBe("early-March 2027");
+		expect(readReopening("It will reopen in late December.", "2026-11-28")).toBe("late-December 2026");
+	});
+
+	it("reads a season of the year", () => {
+		expect(readReopening("We'll reopen next spring.", "2026-11-28")).toBe("spring 2027");
+	});
+
+	it("is null when the notice doesn't say", () => {
+		expect(readReopening("Closed for the season. Thanks for swimming!", "2026-11-28")).toBeNull();
 	});
 });

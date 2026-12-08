@@ -26,6 +26,16 @@ export type Closure = {
 	endDate: string | null;
 	/** "until further notice" — closed with no announced end */
 	indefinite: boolean;
+	/**
+	 * "closed for the season": shut until the pool's next season starts rather
+	 * than for a stretch of maintenance. Older data leaves it out
+	 */
+	seasonal?: boolean;
+	/**
+	 * when the notice says the pool reopens, as loosely as it says it ("mid-May
+	 * 2027"), for a closure with no end date. Older data leaves it out
+	 */
+	reopens?: string | null;
 	/** the notice PDF on sfrecpark.org, when the alert came from a document link */
 	sourceUrl: string | null;
 	/** why the pool is shut, when the notice says ("maintenance", "renovation") */
@@ -208,6 +218,41 @@ export function parseDateRange(text: string, referenceYear: number): DateRange {
 	return { startDate: null, endDate: null };
 }
 
+/** "closed for the season", "closed for the winter season" */
+const SEASONAL = /\bclosed\s+for\s+the\s+(?:\w+\s+)?season\b/i;
+
+const MONTH_NAMES = [
+	"January", "February", "March", "April", "May", "June",
+	"July", "August", "September", "October", "November", "December",
+];
+
+const SEASON_MONTHS: Record<string, number> = { spring: 3, summer: 6, fall: 9, autumn: 9, winter: 12 };
+
+/**
+ * When a notice says the pool reopens, as loosely as it says it: "The pool will
+ * reopen for 2027 season in mid-May" is "mid-May 2027". The year is the one the
+ * notice names, else the next time that month comes round after
+ * `referenceDate`. Null when there's no reopening month to go by.
+ */
+export function readReopening(text: string, referenceDate: string): string | null {
+	const match =
+		/\breopen\w*\b[^.]*?\b(?:(early|mid|late)[-\s]+)?(jan\w*|feb\w*|mar\w*|apr\w*|may|june?|july?|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*|spring|summer|fall|autumn|winter)\b(?:,?\s+(20\d{2}))?/i.exec(
+			text
+		);
+	if (!match) return null;
+	const word = match[2]!.toLowerCase();
+	const season = SEASON_MONTHS[word];
+	const month = season ?? monthFromName(word);
+	if (!month) return null;
+
+	const [refYear, refMonth] = referenceDate.split("-").map(Number) as [number, number];
+	// "reopen for 2027 season", or a year anywhere in the text
+	const named = match[3] ?? /\b(20\d{2})\s+season\b/i.exec(text)?.[1] ?? /\b(20\d{2})\b/.exec(text)?.[1];
+	const year = named ? +named : month < refMonth ? refYear + 1 : refYear;
+	const name = season ? word : MONTH_NAMES[month - 1]!;
+	return `${match[1] ? `${match[1].toLowerCase()}-` : ""}${name} ${year}`;
+}
+
 export type DetectClosureOptions = {
 	/** ISO date the alert was scraped, used to fill in omitted years */
 	referenceDate: string;
@@ -225,7 +270,9 @@ export function detectClosure(text: string, opts: DetectClosureOptions): Closure
 
 	const referenceYear = new Date(opts.referenceDate).getUTCFullYear();
 	const { startDate, endDate } = parseDateRange(text, referenceYear);
-	const indefinite = /until\s+further\s+notice/i.test(text);
+	const seasonal = SEASONAL.test(text);
+	// a pool closed for the season is shut until it reopens, whenever that is
+	const indefinite = /until\s+further\s+notice/i.test(text) || (seasonal && !endDate);
 
 	// without an end date or an explicit "indefinitely", we can't say how long
 	// the pool is shut — not enough to hide a schedule over
@@ -237,6 +284,8 @@ export function detectClosure(text: string, opts: DetectClosureOptions): Closure
 		startDate,
 		endDate: indefinite ? null : endDate,
 		indefinite,
+		seasonal,
+		reopens: indefinite ? readReopening(text, opts.referenceDate) : null,
 		sourceUrl: opts.sourceUrl ?? null,
 		reason: null,
 		scope: "whole-pool",
@@ -303,6 +352,23 @@ export function hasClosureEnded(closure: Closure, today: string): boolean {
 export function pacificToday(now: Date = new Date()): string {
 	// en-CA formats as YYYY-MM-DD
 	return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(now);
+}
+
+/**
+ * What follows "Closed" in a line about the closure: "for the season", "Aug 14
+ * – Sep 7 for maintenance", "until further notice".
+ */
+export function describeClosure(closure: Closure): string {
+	if (closure.seasonal && !closure.endDate) return "for the season";
+	return [formatClosurePeriod(closure), closure.reason ? `for ${closure.reason}` : ""].filter(Boolean).join(" ");
+}
+
+/** "Schedules resume after September 7.", "Reopens mid-May 2027." */
+export function reopeningLine(closure: Closure): string {
+	if (closure.endDate) {
+		return `Schedules resume after ${formatScheduleDate(closure.endDate, { month: "long", day: "numeric" })}.`;
+	}
+	return closure.reopens ? `Reopens ${closure.reopens}.` : "No reopening date has been announced.";
 }
 
 /** "Aug 14 – Sep 7" / "through Sep 7" / "until further notice" */
@@ -405,6 +471,8 @@ export function mergeClosure(
 		startDate: enrichment.startDate,
 		endDate: enrichment.indefinite ? null : enrichment.endDate,
 		indefinite: enrichment.indefinite,
+		seasonal: SEASONAL.test(opts.rawText),
+		reopens: enrichment.indefinite ? readReopening(opts.rawText, opts.today) : null,
 		sourceUrl: opts.sourceUrl ?? null,
 		reason: enrichment.reason,
 		scope: "whole-pool",

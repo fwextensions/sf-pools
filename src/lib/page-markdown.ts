@@ -9,10 +9,10 @@
 // closures that have already ended are dropped, as on the page.
 
 import { passPrices, type AdmissionFeesData } from "./admission-fees";
-import type { PoolPage } from "./pool-pages";
+import { endedNotice, pageListing, type PoolPage } from "./pool-pages";
 import type { PoolAlert } from "./site-data";
 import type { PoolSchedule, ProgramEntry } from "./schedule-schema";
-import { formatClosurePeriod, formatScheduledClosure } from "./closures";
+import { describeClosure, formatScheduledClosure, reopeningLine, type Closure } from "./closures";
 import { formatGridQuery } from "./grid/url";
 import { describeProgram } from "./program-display";
 import { toTitleCase } from "./program-taxonomy";
@@ -59,10 +59,21 @@ function poolLabel(page: PoolPage, schedule: PoolSchedule, token: PoolPage["pool
 		: `${token?.name.match(/\((\w+)\)/)?.[1] ?? schedule.shortName} pool weekly schedule`;
 }
 
+function closureLine(closure: Closure): string {
+	const clause = describeClosure(closure);
+	return `**Closed${clause ? ` ${escapeMarkdown(clause)}` : ""}.** ${reopeningLine(closure)}` +
+		(closure.sourceUrl ? ` [Read the notice](${closure.sourceUrl})` : "");
+}
+
 function scheduleSection(page: PoolPage, entry: PoolPage["pools"][number], today: string): string[] {
-	const { schedule, token } = entry;
+	const { schedule, token, standing } = entry;
 	const programs = schedule.programs || [];
 	const out = [`## ${poolLabel(page, schedule, token)}`, ""];
+
+	// a pool closed with no end in sight, or whose schedule has run out, has
+	// no week to list, as on the page
+	if (standing.kind === "closed") return [...out, closureLine(standing.closure), ""];
+	if (standing.kind === "ended") return [...out, endedNotice(schedule, standing), ""];
 
 	const dates = [schedule.scheduleStartDate, schedule.scheduleEndDate]
 		.filter(Boolean)
@@ -76,18 +87,7 @@ function scheduleSection(page: PoolPage, entry: PoolPage["pools"][number], today
 	out.push(`${programs.length} session${programs.length === 1 ? "" : "s"} a week` +
 		(schedule.lanes ? `, ${schedule.lanes} lanes` : "") + ".", "");
 
-	if (schedule.closure) {
-		const { closure } = schedule;
-		const span = formatClosurePeriod(closure);
-		out.push(
-			`**Closed${span ? ` ${span}` : ""}${closure.reason ? ` for ${escapeMarkdown(closure.reason)}` : ""}.** ` +
-				(closure.endDate
-					? `Schedules resume after ${formatScheduleDate(closure.endDate, { month: "long", day: "numeric" })}.`
-					: "No reopening date has been announced.") +
-				(closure.sourceUrl ? ` [Read the notice](${closure.sourceUrl})` : ""),
-			""
-		);
-	}
+	if (schedule.closure) out.push(closureLine(schedule.closure), "");
 
 	const closed = (schedule.scheduledClosures ?? [])
 		.filter((c) => c.endDate >= today)
@@ -133,8 +133,9 @@ export function poolPageMarkdown(page: PoolPage, { siteUrl, alerts, today, other
 		`- Address: [${escapeMarkdown(page.address)}, San Francisco](https://www.google.com/maps/search/?api=1&query=${mapsQuery})`,
 	];
 	if (page.phone) out.push(`- Phone: ${page.phone}`);
-	for (const { schedule, token } of page.pools) {
-		if (!schedule.pdfScheduleUrl) continue;
+	for (const { schedule, token, standing } of page.pools) {
+		// a closed pool's last PDF is a schedule it isn't running
+		if (!schedule.pdfScheduleUrl || standing.kind === "closed") continue;
 		out.push(`- ${single ? "Schedule PDF" : `${token?.name ?? schedule.shortName} schedule PDF`}: ${schedule.pdfScheduleUrl}`);
 	}
 	if (page.pageUrl) out.push(`- SF Rec & Parks page: ${page.pageUrl}`);
@@ -160,9 +161,12 @@ export function poolPageMarkdown(page: PoolPage, { siteUrl, alerts, today, other
 }
 
 function poolLink(page: PoolPage, site: string): string {
-	const sessions = page.pools.reduce((n, { schedule }) => n + schedule.programs.length, 0);
+	const listing = pageListing(page);
 	return `- [${escapeMarkdown(page.facilityName)}](${site}${markdownPath(`/pools/${page.slug}`)}): ` +
-		`${escapeMarkdown(page.address)}, ${sessions} session${sessions === 1 ? "" : "s"} a week`;
+		`${escapeMarkdown(page.address)}, ` +
+		("note" in listing
+			? listing.note.toLowerCase()
+			: `${listing.sessions} session${listing.sessions === 1 ? "" : "s"} a week`);
 }
 
 const dollars = (price: number) => `$${price.toLocaleString("en-US")}`;

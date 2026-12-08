@@ -5,6 +5,7 @@ import {
 	type ChangeRow,
 	type ChangelogDetail,
 	type ChangelogSummary,
+	type ClosureRow,
 	type PoolChanges,
 } from "@/lib/changelog-data";
 import PoolChip from "./PoolChip";
@@ -154,6 +155,40 @@ function PoolSection({ pool }: { pool: PoolChanges }) {
 	);
 }
 
+const CLOSURE_TAGS: Record<ClosureRow["kind"], { label: string; className: string }> = {
+	closed: { label: "CLOSED", className: "bg-alert-tint text-alert" },
+	reopened: { label: "REOPENED", className: "bg-added-tint text-added" },
+};
+
+// a pool that closed or reopened: its programs didn't change, so there are no
+// rows, just what happened
+function ClosureSection({ closure }: { closure: ClosureRow }) {
+	const tag = CLOSURE_TAGS[closure.kind];
+	return (
+		<section
+			className="flex flex-col border-t-[3px] pt-2.5"
+			style={{ borderColor: closure.token?.color ?? "var(--color-ink)" }}
+		>
+			<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-line pb-2.5">
+				{closure.token && <PoolChip token={closure.token} />}
+				<h3 className="flex-1 whitespace-nowrap text-body font-semibold">{closure.name}</h3>
+				<span className={`tag ${tag.className}`}>{tag.label}</span>
+			</div>
+			<p className="border-b border-line py-2 text-body">
+				{closure.text}
+				{closure.sourceUrl && (
+					<>
+						{" "}
+						<a href={closure.sourceUrl} target="_blank" rel="noreferrer" className="link-inline whitespace-nowrap">
+							Read the notice<ExternalLinkIcon />
+						</a>
+					</>
+				)}
+			</p>
+		</section>
+	);
+}
+
 function UpdateList({ updates, current }: { updates: ChangelogSummary[]; current: string }) {
 	return (
 		<nav aria-label="Updates" className="flex flex-col border-t-2 border-ink min-[900px]:sticky min-[900px]:top-[calc(var(--site-sticky-h)+1rem)]">
@@ -243,6 +278,10 @@ export default function ChangelogView({
 								))}
 							</div>
 						</section>
+
+						{detail.closures.map((closure) => (
+							<ClosureSection key={`${closure.name}|${closure.kind}`} closure={closure} />
+						))}
 
 						{detail.pools.map((pool) => (
 							<PoolSection key={`${pool.name}|${pool.effectiveDate ?? ""}`} pool={pool} />

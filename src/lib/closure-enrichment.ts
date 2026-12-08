@@ -88,6 +88,9 @@ Rules:
   fall nearest to today, without inventing a year the notice does not imply.
 - scope is "whole-pool" only when swimmers cannot use the pool at all. A closed
   locker room, sauna, slide, diving board or community room is "partial".
+- A pool "closed for the season" is a whole-pool closure. Unless the notice
+  gives the exact day it reopens, it is indefinite with no endDate, even when
+  it names a month ("reopens in mid-May").
 - A single-day holiday or observance closure is a closure, but set scope to
   "partial" — it should not blank out a weekly schedule.
 - If the text announces a schedule, a program or an event rather than a closure,

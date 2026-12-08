@@ -1,7 +1,8 @@
 // tests for computeRunChangelog in scripts/changelog.ts: listing a posted
 // schedule's changes when it's first found, not when it takes over
 import { describe, it, expect } from "@jest/globals";
-import { computeRunChangelog, mergeChangelogs } from "../../scripts/changelog";
+import { computeClosureChanges, computeRunChangelog, mergeChangelogs } from "../../scripts/changelog";
+import type { Closure } from "./closures";
 import type { PoolSchedule } from "./schedule-schema";
 
 const schedule = (pdf: string, start: string | null, lapEnd: string) =>
@@ -71,5 +72,66 @@ describe("mergeChangelogs with posted schedules", () => {
 			[null, 1],
 		]);
 		expect([merged.poolsChanged, merged.totalChanges]).toEqual([1, 2]);
+	});
+});
+
+const seasonal: Closure = {
+	summary: "Sava Pool is closed for the season.",
+	rawText: "Sava Pool is closed for the season.",
+	startDate: null,
+	endDate: null,
+	indefinite: true,
+	seasonal: true,
+	reopens: "mid-May 2027",
+	sourceUrl: null,
+	reason: null,
+	scope: "whole-pool",
+	source: "pattern",
+	suppressPrograms: true,
+	confidence: null,
+	disagreement: null,
+};
+
+describe("computeClosureChanges", () => {
+	const closed = { ...fall2, closure: seasonal } as PoolSchedule;
+
+	it("lists a pool that closed, though its programs didn't change", () => {
+		const entry = computeRunChangelog({ previous: [fall2], previousUpcoming: [], current: [closed], upcoming: [] });
+		expect(entry.closures).toEqual([
+			{ poolName: "Sava Pool", kind: "closed", text: "Closed for the season. Reopens mid-May 2027." },
+		]);
+		expect([entry.totalChanges, entry.poolsChanged]).toEqual([0, 1]);
+	});
+
+	it("says nothing more while the pool stays closed", () => {
+		expect(computeClosureChanges([closed], [closed])).toEqual([]);
+	});
+
+	it("lists a pool whose closure went away", () => {
+		expect(computeClosureChanges([closed], [fall2])).toEqual([
+			{ poolName: "Sava Pool", kind: "reopened", text: "Was closed for the season." },
+		]);
+	});
+
+	it("lists a closure whose dates moved", () => {
+		const dated = { ...seasonal, seasonal: false, indefinite: false, startDate: "2026-12-01", endDate: "2026-12-19", reason: "maintenance" };
+		const moved = { ...dated, endDate: "2026-12-21" };
+		const changes = computeClosureChanges([{ ...fall2, closure: dated } as PoolSchedule], [{ ...fall2, closure: moved } as PoolSchedule]);
+		expect(changes).toEqual([
+			{ poolName: "Sava Pool", kind: "closed", text: "Closed Dec 1 – Dec 21 for maintenance. Schedules resume after December 21." },
+		]);
+	});
+
+	it("ignores a closure not trusted to hide sessions", () => {
+		const shaky = { ...fall2, closure: { ...seasonal, suppressPrograms: false } } as PoolSchedule;
+		expect(computeClosureChanges([fall2], [shaky])).toEqual([]);
+	});
+
+	it("cancels a closure a same-day rerun saw lifted", () => {
+		const first = computeRunChangelog({ previous: [fall2], previousUpcoming: [], current: [closed], upcoming: [] });
+		const rerun = computeRunChangelog({ previous: [closed], previousUpcoming: [], current: [fall2], upcoming: [] });
+		const merged = mergeChangelogs(first, rerun);
+		expect(merged.closures).toBeUndefined();
+		expect(merged.poolsChanged).toBe(0);
 	});
 });
