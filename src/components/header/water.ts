@@ -425,9 +425,13 @@ export function mountWater(
 		// simulate until it comes back.
 		if (!width || !height) return;
 
+		// texels SIM_TEXEL_CSS_PX unzoomed px across, so a page zoomed to
+		// enlarge its text (page-zoom.ts) gets the sim it would have unzoomed:
+		// counted in CSS px, its narrower page fell under SIM_MIN_WIDTH, each
+		// texel shrank on screen and the ripples crawled
 		const simWidth = Math.min(
 			SIM_MAX_WIDTH,
-			Math.max(SIM_MIN_WIDTH, Math.round(width / SIM_TEXEL_CSS_PX))
+			Math.max(SIM_MIN_WIDTH, Math.round((width * pageZoom()) / SIM_TEXEL_CSS_PX))
 		);
 		// derive height from the clamped width so texels stay square on
 		// screen even when the width clamp changes the effective texel size
@@ -756,8 +760,9 @@ export function mountWater(
 		simShader.set1f("u_lineOffset", lineOffset);
 		simShader.set1f("u_lineRadius", js.SWELL_RADIUS);
 		simShader.set1f("u_time", shaderTime);
-		// wave speed in tiles per second, not CSS px: see u_speedScale
-		const tileScale = tilePx() / TILE_MAX_PX;
+		// wave speed in tiles per second, not CSS px: see u_speedScale. The
+		// sim's texels are a fixed size in unzoomed px, so the tile is too.
+		const tileScale = (tilePx() * pageZoom()) / TILE_MAX_PX;
 		simShader.set1f("u_speedScale", tileScale * tileScale);
 		const steps = takeSimSteps(simClock, js.SIM_SUBSTEPS * 60, impulseAmp !== 0.0 || lineAmp !== 0.0);
 		for (let step = 0; step < steps; step++) {
