@@ -2,6 +2,8 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Chivo, Chivo_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site-url";
+import { HEADER_TARGET_HEIGHT_PX, TILE_MAX_PX } from "@/components/header/HeaderPlaceholder";
+import { fitHeaderToPageZoom } from "@/components/header/page-zoom";
 
 const chivo = Chivo({
 	subsets: ["latin"],
@@ -26,6 +28,10 @@ export const metadata: Metadata = {
 	},
 	description: "Centralized, searchable schedules for San Francisco public swimming pools.",
 };
+
+// shrinks the header back to its usual size on screen when the page is zoomed
+// to enlarge the text; inline so it runs before the header first paints
+const headerZoomScript = `(${fitHeaderToPageZoom.toString()})(window, ${HEADER_TARGET_HEIGHT_PX}, ${TILE_MAX_PX});`;
 
 // the page color for the browser's own UI around the page (the status bar
 // tint, and in some iOS web views the area past the ends of the page), in
@@ -53,8 +59,13 @@ export default function RootLayout({
 			<link rel="manifest" href="/site.webmanifest" />
 			{/* where agents find the site described for them, as llmstxt.org proposes */}
 			<link rel="describedby" href="/llms.txt" />
+			{/* Android Chrome applies the system text size by scaling the root font
+			    size, which the rem-sized text follows, instead of zooming the whole
+			    page, which made the px-sized header grow with the text */}
+			<meta name="text-scale" content="scale" />
 		</head>
 		<body className={`${chivo.variable} ${chivoMono.variable} min-h-screen bg-page text-ink antialiased`}>
+			<script dangerouslySetInnerHTML={{ __html: headerZoomScript }} />
 			{children}
 		</body>
 		</html>

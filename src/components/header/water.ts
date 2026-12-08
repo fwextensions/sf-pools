@@ -1,6 +1,7 @@
 import displayFragShader from "./header-shader.frag";
 import simFragShader from "./water-sim.frag";
 import { headerHeightPx, TILE_MAX_PX, tileCssPx } from "./HeaderPlaceholder";
+import { pageZoom, zoomedHeaderHeightPx } from "./page-zoom";
 import { daylight, PRESET_ALTITUDES, sunAltitudeDeg } from "./sun";
 import {
 	advanceSimClock,
@@ -306,7 +307,9 @@ export function mountWater(
 	canvas.style.touchAction = "none";
 	host.appendChild(canvas);
 
-	const density = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_DENSITY);
+	// device px per CSS px, capped; set by setSize(), since a zoomed page
+	// (page-zoom.ts) scales each CSS px up and the canvas with it
+	let density = 1;
 	let width = 0; // CSS px
 	let height = 0;
 
@@ -422,9 +425,13 @@ export function mountWater(
 		// simulate until it comes back.
 		if (!width || !height) return;
 
+		// texels SIM_TEXEL_CSS_PX unzoomed px across, so a page zoomed to
+		// enlarge its text (page-zoom.ts) gets the sim it would have unzoomed:
+		// counted in CSS px, its narrower page fell under SIM_MIN_WIDTH, each
+		// texel shrank on screen and the ripples crawled
 		const simWidth = Math.min(
 			SIM_MAX_WIDTH,
-			Math.max(SIM_MIN_WIDTH, Math.round(width / SIM_TEXEL_CSS_PX))
+			Math.max(SIM_MIN_WIDTH, Math.round((width * pageZoom()) / SIM_TEXEL_CSS_PX))
 		);
 		// derive height from the clamped width so texels stay square on
 		// screen even when the width clamp changes the effective texel size
@@ -473,7 +480,10 @@ export function mountWater(
 
 	function setSize(w: number) {
 		width = w;
-		height = opts.getHeight ? opts.getHeight() : headerHeightPx(w);
+		density = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_DENSITY) * pageZoom();
+		// the zoomed-in height from page-zoom.ts when there is one, so the canvas
+		// stays the height of the header it fills
+		height = opts.getHeight ? opts.getHeight() : zoomedHeaderHeightPx() || headerHeightPx(w);
 		canvas.width = Math.round(width * density);
 		canvas.height = Math.round(height * density);
 		canvas.style.width = `${width}px`;
@@ -750,8 +760,9 @@ export function mountWater(
 		simShader.set1f("u_lineOffset", lineOffset);
 		simShader.set1f("u_lineRadius", js.SWELL_RADIUS);
 		simShader.set1f("u_time", shaderTime);
-		// wave speed in tiles per second, not CSS px: see u_speedScale
-		const tileScale = tilePx() / TILE_MAX_PX;
+		// wave speed in tiles per second, not CSS px: see u_speedScale. The
+		// sim's texels are a fixed size in unzoomed px, so the tile is too.
+		const tileScale = (tilePx() * pageZoom()) / TILE_MAX_PX;
 		simShader.set1f("u_speedScale", tileScale * tileScale);
 		const steps = takeSimSteps(simClock, js.SIM_SUBSTEPS * 60, impulseAmp !== 0.0 || lineAmp !== 0.0);
 		for (let step = 0; step < steps; step++) {
@@ -889,6 +900,7 @@ export function mountWater(
 		if (rafId) cancelAnimationFrame(rafId);
 		rafId = 0;
 		window.removeEventListener("resize", resize);
+		probeObserver?.disconnect();
 		window.removeEventListener("popstate", handleNavigation);
 		document.removeEventListener("click", handleNavigation, true);
 		if (ownInput) {
@@ -909,6 +921,11 @@ export function mountWater(
 	setSize(canvasWidth());
 	lastScrollY = window.scrollY;
 	window.addEventListener("resize", resize);
+	// a text size change in iOS Safari narrows the page without a resize
+	// event, so the probe's own width change resizes the canvas too, in the
+	// same frame as the header. Safari before 13.1 has no ResizeObserver.
+	const probeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => resize()) : null;
+	probeObserver?.observe(widthProbe);
 	window.addEventListener("popstate", handleNavigation);
 	document.addEventListener("click", handleNavigation, true);
 	canvas.addEventListener("webglcontextlost", handleContextLost);
