@@ -8,7 +8,7 @@
 // schedules' own "h:mm[a|p]". Answers name things the way CONTEXT.md does.
 import type { PoolSchedule } from "@/lib/schedule-schema";
 import type { CityHoliday } from "@/lib/city-holidays";
-import { describeClosure, type Closure } from "@/lib/closures";
+import { closuresNotSuperseded, describeClosure, type Closure } from "@/lib/closures";
 import { formatGridQuery } from "@/lib/grid/url";
 import { addDays, createPoolCalendar, isAllDay, weekdayOf, type ClosedReason } from "@/lib/pool-calendar";
 import { poolPageHref, poolPageSlug } from "@/lib/pool-pages";
@@ -725,7 +725,7 @@ export function createSwimAnswers(
 			const alert = pool.closure && (pool.closure.indefinite || !pool.closure.endDate || pool.closure.endDate >= now.date)
 				? alertNotice(pool)
 				: null;
-			const scheduled = [...(pool.scheduledClosures ?? []), ...(next?.scheduledClosures ?? [])]
+			const scheduled = [...closuresNotSuperseded(pool.scheduledClosures, pool.closure), ...(next?.scheduledClosures ?? [])]
 				.filter((c) => c.endDate >= now.date)
 				.sort((a, b) => a.startDate.localeCompare(b.startDate))
 				.map((closure) => reasonOf({ kind: "scheduled", closure }));

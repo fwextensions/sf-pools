@@ -118,7 +118,7 @@ describe("computeClosureChanges", () => {
 		const moved = { ...dated, endDate: "2026-12-21" };
 		const changes = computeClosureChanges([{ ...fall2, closure: dated } as PoolSchedule], [{ ...fall2, closure: moved } as PoolSchedule]);
 		expect(changes).toEqual([
-			{ poolName: "Sava Pool", kind: "closed", text: "Closed Dec 1 – Dec 21 for maintenance. Schedules resume after December 21." },
+			{ poolName: "Sava Pool", kind: "closed", text: "Closed Dec 1 – 21 for maintenance. Reopens Tuesday, December 22." },
 		]);
 	});
 

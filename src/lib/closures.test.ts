@@ -14,6 +14,7 @@ import {
 	scheduledClosuresOn,
 	readReopening,
 	describeClosure,
+	closuresNotSuperseded,
 	reopeningLine,
 	type ClosureEnrichment,
 	type ScheduledClosure,
@@ -457,5 +458,26 @@ describe("readReopening", () => {
 
 	it("is null when the notice doesn't say", () => {
 		expect(readReopening("Closed for the season. Thanks for swimming!", "2026-11-28")).toBeNull();
+	});
+});
+
+describe("dated closures", () => {
+	// Sava's facility page, December 2026
+	const sava = detectClosure("Sava Pool is closed for Annual Maintenance Dec 2 and reopening on Dec 22.", {
+		referenceDate: "2026-12-05",
+	})!;
+
+	it("says the day the pool reopens, as the notice does", () => {
+		expect(formatClosurePeriod(sava)).toBe("Dec 2 – 21");
+		expect(reopeningLine(sava)).toBe("Reopens Tuesday, December 22.");
+	});
+
+	it("drops the PDF's all-day closures the facility page's closure overlaps", () => {
+		const pdf: ScheduledClosure = { startDate: "2026-12-01", endDate: "2026-12-19", startTime: null, endTime: null, reason: "annual maintenance" };
+		const later: ScheduledClosure = { ...pdf, startDate: "2026-12-25", endDate: "2026-12-25", reason: "Christmas" };
+		const training: ScheduledClosure = { ...pdf, startDate: "2026-12-03", endDate: "2026-12-03", startTime: "12:00p", endTime: "2:00p" };
+		expect(closuresNotSuperseded([pdf, later, training], sava)).toEqual([later, training]);
+		expect(closuresNotSuperseded([pdf], { ...sava, suppressPrograms: false })).toEqual([pdf]);
+		expect(closuresNotSuperseded([pdf], null)).toEqual([pdf]);
 	});
 });

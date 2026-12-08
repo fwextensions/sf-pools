@@ -211,6 +211,28 @@ describe("printed schedule dates", () => {
 		const closed = { ...mission, closure } as PoolSchedule;
 		expect(createPoolCalendar([closed]).scheduleGaps("2026-11-19", "2026-11-25")).toEqual([]);
 	});
+
+	it("leaves out a schedule that runs out during a dated closure, until the closure ends", () => {
+		const dated: Closure = {
+			summary: "",
+			rawText: "Mission Pool is closed Nov 15 - 30.",
+			startDate: "2026-11-15",
+			endDate: "2026-11-30",
+			indefinite: false,
+			sourceUrl: null,
+			reason: null,
+			scope: "whole-pool",
+			source: "pattern",
+			suppressPrograms: true,
+			confidence: null,
+			disagreement: null,
+		};
+		const calendar = createPoolCalendar([{ ...mission, closure: dated } as PoolSchedule]);
+		expect(calendar.scheduleGaps("2026-11-19", "2026-11-25")).toEqual([]);
+		expect(calendar.scheduleGaps("2026-12-01", "2026-12-07")).toEqual([
+			{ kind: "ends", date: "2026-11-21", poolIds: ["mission"] },
+		]);
+	});
 });
 
 describe("upcoming schedules", () => {
