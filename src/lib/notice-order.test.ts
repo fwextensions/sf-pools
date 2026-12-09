@@ -41,9 +41,9 @@ describe("notice order", () => {
 		expect(alertRank(closure({ indefinite: true, startDate: "2026-12-01" }), today).tier).toBe(NoticeTier.longTerm);
 	});
 
-	it("puts a notice with no dates read from it among the planned ones, after those with dates", () => {
+	it("puts a notice with no dates read from it ahead of the planned closures, in case it's about today", () => {
 		const ranks = [alertRank(null, today), sharedClosureRank(training, today), alertRank(later, today)].sort(compareNotices);
-		expect(ranks.map((r) => r.date)).toEqual(["2026-12-10", "2026-12-11", "9999-12-31"]);
+		expect(ranks.map((r) => r.date)).toEqual(["", "2026-12-10", "2026-12-11"]);
 	});
 
 	it("sorts by tier first, then by date", () => {

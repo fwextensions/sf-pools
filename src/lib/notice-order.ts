@@ -9,7 +9,10 @@ export const NoticeTier = {
 	emergency: 0,
 	/** a closure covering today, all day or for some hours */
 	today: 1,
-	/** a closure later in the week, or a notice we couldn't read dates from */
+	/**
+	 * a facility page's notice we couldn't read dates from, which might be
+	 * about today, then the closures later in the week
+	 */
 	planned: 2,
 	/** a printed schedule that ends, starts or changes with no closure to explain it */
 	schedule: 3,
@@ -19,8 +22,8 @@ export const NoticeTier = {
 
 export type NoticeRank = { tier: number; date: string };
 
-// a notice with no date sorts after the dated ones in its tier
-const UNDATED = "9999-12-31";
+// a notice with no date sorts before the dated ones in its tier
+const UNDATED = "";
 
 /** a facility page's notice, with or without a closure read from it */
 export function alertRank(closure: Closure | null | undefined, today: string): NoticeRank {
