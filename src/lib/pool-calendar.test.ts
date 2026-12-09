@@ -211,6 +211,28 @@ describe("printed schedule dates", () => {
 		const closed = { ...mission, closure } as PoolSchedule;
 		expect(createPoolCalendar([closed]).scheduleGaps("2026-11-19", "2026-11-25")).toEqual([]);
 	});
+
+	it("leaves out a schedule that runs out during a dated closure, until the closure ends", () => {
+		const dated: Closure = {
+			summary: "",
+			rawText: "Mission Pool is closed Nov 15 - 30.",
+			startDate: "2026-11-15",
+			endDate: "2026-11-30",
+			indefinite: false,
+			sourceUrl: null,
+			reason: null,
+			scope: "whole-pool",
+			source: "pattern",
+			suppressPrograms: true,
+			confidence: null,
+			disagreement: null,
+		};
+		const calendar = createPoolCalendar([{ ...mission, closure: dated } as PoolSchedule]);
+		expect(calendar.scheduleGaps("2026-11-19", "2026-11-25")).toEqual([]);
+		expect(calendar.scheduleGaps("2026-12-01", "2026-12-07")).toEqual([
+			{ kind: "ends", date: "2026-11-21", poolIds: ["mission"] },
+		]);
+	});
 });
 
 describe("upcoming schedules", () => {
@@ -348,6 +370,26 @@ describe("closures", () => {
 					{ startTime: "11:00a", endTime: "2:00p", poolIds: ["garfield"] },
 					{ startTime: "11:30a", endTime: "2:00p", poolIds: ["balboa"] },
 					{ startTime: "12:00p", endTime: "2:00p", poolIds: ["rossi", "sava"] },
+				],
+			},
+		]);
+	});
+
+	it("treats a hyphenated reason as the same word run together, and joins one sharing a word with any", () => {
+		// the Dec 12, 2026 in-service day, as four PDFs word it
+		const all = [
+			withClosures("balboa", [day("2026-12-12", "Inservice training")]),
+			withClosures("coffman", [day("2026-12-12", "In-Service", { startTime: "9:00a", endTime: "2:00p" })]),
+			withClosures("mlk", [day("2026-12-12", "Training Closures")]),
+		];
+		expect(closures(all, "2026-12-08")).toEqual([
+			{
+				startDate: "2026-12-12",
+				endDate: "2026-12-12",
+				reason: "In-Service",
+				windows: [
+					{ startTime: null, endTime: null, poolIds: ["balboa", "mlk"] },
+					{ startTime: "9:00a", endTime: "2:00p", poolIds: ["coffman"] },
 				],
 			},
 		]);

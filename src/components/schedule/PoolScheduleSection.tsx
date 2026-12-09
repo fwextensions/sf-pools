@@ -1,6 +1,7 @@
 import type { PoolSchedule, ProgramEntry } from "@/lib/schedule-schema";
 import ClosureNotice from "@/components/ClosureNotice";
 import ScheduledClosures from "@/components/ScheduledClosures";
+import { closuresNotSuperseded } from "@/lib/closures";
 import SessionBlock from "@/components/schedule/SessionBlock";
 import TimelineBlock from "@/components/schedule/TimelineBlock";
 import { describeProgram } from "@/lib/program-display";
@@ -316,6 +317,8 @@ export default function PoolScheduleSection({ pool, token, label, standing = { k
 
 	const color = token?.color ?? "var(--color-ink-2)";
 	const all = pool.programs || [];
+	// the closure notice below gives the dates the facility page settled on
+	const scheduledClosures = closuresNotSuperseded(pool.scheduledClosures, pool.closure);
 	const byDay = DAYS.map((day) => ({
 		day,
 		programs: all.filter((p) => p.dayOfWeek === day).sort(byStartTime),
@@ -336,8 +339,8 @@ export default function PoolScheduleSection({ pool, token, label, standing = { k
 		<section id={`pool-${pool.id}`} className="mt-6 border-t border-line pt-2.5 [&+&]:mt-12">
 			<h2 className="font-mono text-label font-semibold tracking-[.08em] text-ink-2 uppercase">{label}</h2>
 			{period ? <p className="mt-0.5 text-body text-ink">{period}</p> : null}
-			{pool.scheduledClosures?.length ? (
-				<ScheduledClosures closures={pool.scheduledClosures} className="mt-0.5 text-body text-ink-2" />
+			{scheduledClosures.length ? (
+				<ScheduledClosures closures={scheduledClosures} className="mt-0.5 text-body text-ink-2" />
 			) : null}
 			<p className="mt-0.5 text-body text-ink">
 				{all.length} session{all.length === 1 ? "" : "s"}

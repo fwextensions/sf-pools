@@ -55,7 +55,7 @@ export type PoolPage = {
  * in for it: a closure with no end date, such as a pool closed for the season,
  * or a printed schedule that has run out with no newer one in force. A dated
  * closure leaves the schedule showing, since it comes back when the closure
- * ends.
+ * ends, unless the schedule has run out too.
  */
 export type ScheduleStanding =
 	| { kind: "open" }
@@ -71,6 +71,9 @@ export function scheduleStanding(schedule: PoolSchedule, upcoming: PoolSchedule[
 		return { kind: "closed", closure };
 	}
 	if (schedule.scheduleEndDate && date > schedule.scheduleEndDate) {
+		// a schedule that ran out during a dated closure: the closure says
+		// when the pool reopens, which says more than that the schedule ended
+		if (closure?.suppressPrograms && isClosureActive(closure, date)) return { kind: "closed", closure };
 		const next = upcoming.find((u) => u.id === schedule.id && u.scheduleStartDate && u.scheduleStartDate > date);
 		return { kind: "ended", endDate: schedule.scheduleEndDate, nextStart: next?.scheduleStartDate ?? null };
 	}
@@ -83,7 +86,10 @@ export function standingNote(standing: ScheduleStanding): string | null {
 		case "open":
 			return null;
 		case "closed":
-			return standing.closure.seasonal ? "Closed for the season" : "Closed until further notice";
+			if (standing.closure.seasonal && !standing.closure.endDate) return "Closed for the season";
+			return standing.closure.endDate
+				? `Closed through ${formatScheduleDate(standing.closure.endDate, { month: "short", day: "numeric" })}`
+				: "Closed until further notice";
 		case "ended":
 			return "No current schedule";
 	}

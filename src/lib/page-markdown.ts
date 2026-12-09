@@ -12,7 +12,7 @@ import { passPrices, type AdmissionFeesData } from "./admission-fees";
 import { endedNotice, pageListing, type PoolPage } from "./pool-pages";
 import type { PoolAlert } from "./site-data";
 import type { PoolSchedule, ProgramEntry } from "./schedule-schema";
-import { describeClosure, formatScheduledClosure, reopeningLine, type Closure } from "./closures";
+import { closuresNotSuperseded, describeClosure, formatScheduledClosure, reopeningLine, type Closure } from "./closures";
 import { formatGridQuery } from "./grid/url";
 import { describeProgram } from "./program-display";
 import { toTitleCase } from "./program-taxonomy";
@@ -89,7 +89,7 @@ function scheduleSection(page: PoolPage, entry: PoolPage["pools"][number], today
 
 	if (schedule.closure) out.push(closureLine(schedule.closure), "");
 
-	const closed = (schedule.scheduledClosures ?? [])
+	const closed = closuresNotSuperseded(schedule.scheduledClosures, schedule.closure)
 		.filter((c) => c.endDate >= today)
 		.sort((a, b) => a.startDate.localeCompare(b.startDate));
 	if (closed.length) {

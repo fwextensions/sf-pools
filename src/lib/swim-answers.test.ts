@@ -146,7 +146,7 @@ describe("findSessions now", () => {
 		expect(quiet.rossi!.next).toEqual({ date: FRIDAY, day: "Friday", startTime: "2:00p", programs: ["Lap Swim"] });
 		expect(quiet.rossi!.reasons).toEqual([]);
 		expect(quiet.northBeachCool!.reasons.map((r) => [r.kind, r.text, r.endDate])).toEqual([
-			["alert", "Closed Oct 5 – Oct 20 for annual maintenance", "2026-10-20"],
+			["alert", "Closed Oct 5 – 20 for annual maintenance", "2026-10-20"],
 		]);
 		expect(quiet.northBeachCool!.next).toBeNull();
 	});
@@ -265,7 +265,7 @@ describe("getPool", () => {
 	it("gives both North Beach pools for the facility, with the notice", () => {
 		const detail = answers.getPool("North Beach", at(9, 0));
 		expect(detail.map((d) => d.poolId)).toEqual(["northBeachCool", "northBeachWarm"]);
-		expect(detail[0]!.alert).toMatchObject({ text: "Closed Oct 5 – Oct 20 for annual maintenance", hidesSessions: true });
+		expect(detail[0]!.alert).toMatchObject({ text: "Closed Oct 5 – 20 for annual maintenance", hidesSessions: true });
 		expect(answers.getPool("North Beach", at(9, 0, "2026-10-21", "Wednesday"))[0]!.alert).toBeNull();
 	});
 });

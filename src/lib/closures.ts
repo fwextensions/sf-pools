@@ -98,6 +98,12 @@ function monthFromName(name: string): number | null {
 	return MONTHS[name.slice(0, 4).toLowerCase()] ?? MONTHS[name.slice(0, 3).toLowerCase()] ?? null;
 }
 
+function dayAfter(date: string): string {
+	const d = new Date(`${date}T00:00:00Z`);
+	d.setUTCDate(d.getUTCDate() + 1);
+	return d.toISOString().slice(0, 10);
+}
+
 function dayBefore(date: string): string {
 	const d = new Date(`${date}T00:00:00Z`);
 	d.setUTCDate(d.getUTCDate() - 1);
@@ -187,10 +193,10 @@ export function parseDateRange(text: string, referenceYear: number): DateRange {
 		}
 	}
 
-	// "closed from October 13 and reopen on November 2", or "from 11/2 and
-	// reopen on 11/22" — the reopening day is the first open one, so the
+	// "closed from October 13 and reopen on November 2", "from 11/2 and
+	// reopen on 11/22", or "closed ... Dec 2 and reopening on Dec 22" — the reopening day is the first open one, so the
 	// closure ends the day before it
-	const fromReopen = new RegExp(`\\bfrom\\s+${DAY}[^.]*?\\breopen(?:s|ing)?(?:\\s+on)?\\s+${DAY}`, "i").exec(text);
+	const fromReopen = new RegExp(`\\b(?:from\\s+)?${DAY}[^.]*?\\breopen(?:s|ing)?(?:\\s+on)?\\s+${DAY}`, "i").exec(text);
 	if (fromReopen) {
 		const start = monthDay(fromReopen, 1);
 		const end = monthDay(fromReopen, 5);
@@ -363,10 +369,15 @@ export function describeClosure(closure: Closure): string {
 	return [formatClosurePeriod(closure), closure.reason ? `for ${closure.reason}` : ""].filter(Boolean).join(" ");
 }
 
-/** "Schedules resume after September 7.", "Reopens mid-May 2027." */
+/**
+ * "Reopens Tuesday, December 22.", the day after the closure's last, as the
+ * city's notices put it; "Reopens mid-May 2027." when there's only a rough
+ * reopening
+ */
 export function reopeningLine(closure: Closure): string {
 	if (closure.endDate) {
-		return `Schedules resume after ${formatScheduleDate(closure.endDate, { month: "long", day: "numeric" })}.`;
+		const reopens = formatScheduleDate(dayAfter(closure.endDate), { weekday: "long", month: "long", day: "numeric" });
+		return `Reopens ${reopens}.`;
 	}
 	return closure.reopens ? `Reopens ${closure.reopens}.` : "No reopening date has been announced.";
 }
@@ -378,7 +389,9 @@ export function formatClosurePeriod(closure: Closure): string {
 	const fmt = (d: string) => formatScheduleDate(d, { month: "short", day: "numeric" });
 
 	if (closure.startDate && closure.endDate) {
-		return `${fmt(closure.startDate)} – ${fmt(closure.endDate)}`;
+		// "Dec 2 – 21" when the month repeats, "Nov 30 – Dec 21" when it doesn't
+		const sameMonth = closure.startDate.slice(0, 7) === closure.endDate.slice(0, 7);
+		return `${fmt(closure.startDate)} – ${sameMonth ? String(Number(closure.endDate.slice(8))) : fmt(closure.endDate)}`;
 	}
 	if (closure.endDate) return `through ${fmt(closure.endDate)}`;
 	return "";
@@ -537,6 +550,25 @@ export function checkScheduledClosure(
 function ymd(date: string): [number, number, number] {
 	const [y, m, d] = date.split("-").map(Number);
 	return [y!, m!, d!];
+}
+
+/**
+ * A schedule's closures, less the all-day ones its facility page's closure
+ * overlaps. Those are the same closure announced before its dates settled, and
+ * the facility page is the later word: Sava's PDF and the maintenance list
+ * said Dec 1 – 19, its page Dec 2, reopening Dec 22.
+ */
+export function closuresNotSuperseded(
+	scheduled: ScheduledClosure[] | null | undefined,
+	closure: Closure | null | undefined
+): ScheduledClosure[] {
+	const list = scheduled ?? [];
+	// a notice the release rules don't trust to hide sessions doesn't speak
+	// over the PDF either
+	if (!closure?.suppressPrograms) return list;
+	const start = closure.startDate ?? "";
+	const end = closure.indefinite || !closure.endDate ? "9999-12-31" : closure.endDate;
+	return list.filter((c) => !(c.startTime == null && c.startDate <= end && start <= c.endDate));
 }
 
 /** the scheduled closures covering `date`, all-day and partial alike */

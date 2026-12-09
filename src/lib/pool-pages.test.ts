@@ -11,6 +11,7 @@ import {
 	poolSessionHref,
 	scheduleStanding,
 	sessionParam,
+	standingNote,
 } from "./pool-pages";
 import { POOL_TOKENS } from "./pool-tokens";
 
@@ -141,6 +142,13 @@ describe("scheduleStanding", () => {
 		const next = fall({ scheduleStartDate: "2027-01-05", scheduleEndDate: null });
 		expect(scheduleStanding(fall(), [], "2026-12-06")).toEqual({ kind: "ended", endDate: "2026-11-21", nextStart: null });
 		expect(scheduleStanding(fall(), [next], "2026-12-06")).toEqual({ kind: "ended", endDate: "2026-11-21", nextStart: "2027-01-05" });
+	});
+
+	it("is closed when the schedule runs out during a dated closure", () => {
+		const dated = { ...seasonal, seasonal: false, indefinite: false, reopens: null, startDate: "2026-11-15", endDate: "2026-12-21" };
+		const standing = scheduleStanding(fall({ closure: dated }), [], "2026-12-06");
+		expect(standing).toEqual({ kind: "closed", closure: dated });
+		expect(standingNote(standing)).toBe("Closed through Dec 21");
 	});
 
 	it("says which schedule ran out and what comes next", () => {

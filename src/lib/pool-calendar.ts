@@ -10,7 +10,7 @@
 import type { PoolSchedule } from "@/lib/schedule-schema";
 import { describeProgram } from "@/lib/program-display";
 import { parseTimeToMinutes } from "@/lib/time";
-import { isClosureActive, scheduledClosuresOn, type Closure, type ScheduledClosure } from "@/lib/closures";
+import { closuresNotSuperseded, isClosureActive, scheduledClosuresOn, type Closure, type ScheduledClosure } from "@/lib/closures";
 import { programMinutes, type Day, type Session } from "@/lib/sessions";
 import { holidayClosures, type CityHoliday } from "@/lib/city-holidays";
 
@@ -136,10 +136,11 @@ export function createPoolCalendar(
 			(!schedule.scheduleStartDate || schedule.scheduleStartDate <= date) &&
 			(!schedule.scheduleEndDate || date <= schedule.scheduleEndDate);
 		const own = schedule.scheduledClosures ?? [];
-		const closures = [
-			...own,
-			...holidayClosures(holidays, own).filter((c) => datesBetween(c.startDate, c.endDate).some(runs)),
-		];
+		// the facility page's closure has the last word on the dates it covers
+		const closures = closuresNotSuperseded(
+			[...own, ...holidayClosures(holidays, own).filter((c) => datesBetween(c.startDate, c.endDate).some(runs))],
+			schedule.closure
+		);
 		list.push({ schedule, weekly, closures });
 		periods.set(schedule.id, list);
 	}
@@ -251,10 +252,12 @@ export function createPoolCalendar(
 			list.forEach(({ schedule }, i) => {
 				const end = schedule.scheduleEndDate;
 				const next = list[i + 1]?.schedule.scheduleStartDate;
-				// a pool closed with no end date has its closure's own notice,
-				// which says more than that its schedule ran out
+				// a pool its facility page closes from the first of these days on
+				// has the closure's own notice, which says when it reopens rather
+				// than only that its schedule ran out
 				const closure = schedule.closure;
-				const closedFor = closure?.suppressPrograms && closure.indefinite;
+				const firstMissing = end && addDays(end, 1) > from ? addDays(end, 1) : from;
+				const closedFor = !!closure?.suppressPrograms && isClosureActive(closure, firstMissing);
 				if (!next) {
 					if (end && end < to && !closedFor) add("ends", end, poolId);
 				} else if (end && addDays(end, 1) < next) {
@@ -316,22 +319,25 @@ function windowStart(w: { startTime: string | null }): number {
 // differently ("Training", "staff training", "Aquatics division training").
 
 // words that don't tell one closure from another
-const FILLER = new Set(["a", "the", "for", "of", "and", "all", "day", "days", "pool", "closed", "closure"]);
+const FILLER = new Set(["a", "the", "for", "of", "and", "all", "day", "days", "pool", "closed", "closure", "closures"]);
 
 function reasonWords(reason: string): Set<string> {
 	return new Set(
-		reason.toLowerCase().replace(/['’]/g, "").split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w))
+		// "In-Service" and "Inservice" are one word, written two ways
+		reason.toLowerCase().replace(/['’\-‐]/g, "").split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w))
 	);
 }
 
 /**
- * whether PDFs closing on the same dates mean the same thing: their wordings
- * share a word, or one gives no reason
+ * whether PDFs closing on the same dates mean the same thing: the wording
+ * shares a word with one the closure already has, or gives no reason. Any one
+ * will do, so "Training Closures" joins "Inservice training" whichever PDF
+ * came first, though it shares nothing with "In-Service"
  */
 function sameReason(reasons: string[], reason: string | null): boolean {
 	if (!reason || !reasons.length) return true;
 	const words = reasonWords(reason);
-	return reasons.every((r) => [...reasonWords(r)].some((w) => words.has(w)));
+	return reasons.some((r) => [...reasonWords(r)].some((w) => words.has(w)));
 }
 
 /**
