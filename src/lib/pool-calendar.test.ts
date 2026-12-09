@@ -375,6 +375,26 @@ describe("closures", () => {
 		]);
 	});
 
+	it("treats a hyphenated reason as the same word run together, and joins one sharing a word with any", () => {
+		// the Dec 12, 2026 in-service day, as four PDFs word it
+		const all = [
+			withClosures("balboa", [day("2026-12-12", "Inservice training")]),
+			withClosures("coffman", [day("2026-12-12", "In-Service", { startTime: "9:00a", endTime: "2:00p" })]),
+			withClosures("mlk", [day("2026-12-12", "Training Closures")]),
+		];
+		expect(closures(all, "2026-12-08")).toEqual([
+			{
+				startDate: "2026-12-12",
+				endDate: "2026-12-12",
+				reason: "In-Service",
+				windows: [
+					{ startTime: null, endTime: null, poolIds: ["balboa", "mlk"] },
+					{ startTime: "9:00a", endTime: "2:00p", poolIds: ["coffman"] },
+				],
+			},
+		]);
+	});
+
 	it("keeps unrelated closures on the same day apart, the one with an all-day closure first", () => {
 		const all = [
 			withClosures("rossi", [day("2026-11-11", "staff training", { startTime: "12:00p", endTime: "2:00p" })]),

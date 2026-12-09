@@ -319,22 +319,25 @@ function windowStart(w: { startTime: string | null }): number {
 // differently ("Training", "staff training", "Aquatics division training").
 
 // words that don't tell one closure from another
-const FILLER = new Set(["a", "the", "for", "of", "and", "all", "day", "days", "pool", "closed", "closure"]);
+const FILLER = new Set(["a", "the", "for", "of", "and", "all", "day", "days", "pool", "closed", "closure", "closures"]);
 
 function reasonWords(reason: string): Set<string> {
 	return new Set(
-		reason.toLowerCase().replace(/['’]/g, "").split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w))
+		// "In-Service" and "Inservice" are one word, written two ways
+		reason.toLowerCase().replace(/['’\-‐]/g, "").split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w))
 	);
 }
 
 /**
- * whether PDFs closing on the same dates mean the same thing: their wordings
- * share a word, or one gives no reason
+ * whether PDFs closing on the same dates mean the same thing: the wording
+ * shares a word with one the closure already has, or gives no reason. Any one
+ * will do, so "Training Closures" joins "Inservice training" whichever PDF
+ * came first, though it shares nothing with "In-Service"
  */
 function sameReason(reasons: string[], reason: string | null): boolean {
 	if (!reason || !reasons.length) return true;
 	const words = reasonWords(reason);
-	return reasons.every((r) => [...reasonWords(r)].some((w) => words.has(w)));
+	return reasons.some((r) => [...reasonWords(r)].some((w) => words.has(w)));
 }
 
 /**
