@@ -1,9 +1,9 @@
 {
 	"balboa": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29796",
-		"pdfHash": "d6f21871037274cc7b8817ab17a92eb7fec8b8d9dfa915d1cb72182b9526dda9",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30649",
+		"pdfHash": "90260d50f85cb1a2feb0c571fab420758675ffa5d488a68fc5f8ff9784a2aa25",
 		"filename": "balboa.pdf",
-		"lastDownloaded": "2026-10-02T23:19:39.611Z"
+		"lastDownloaded": "2026-12-12T10:20:34.245Z"
 	},
 	"coffman": {
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29798",
@@ -12,10 +12,10 @@
 		"lastDownloaded": "2026-10-02T23:19:40.187Z"
 	},
 	"garfield": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29799",
-		"pdfHash": "7f5c0074e8ddf2428c38ce3870d36d73521e7ae17f863839c5db20893e26573b",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30659",
+		"pdfHash": "23d705152c8015ab3bb254fade48908c5576dd3262746ef13d2d60d43c49ba6c",
 		"filename": "garfield.pdf",
-		"lastDownloaded": "2026-10-02T23:19:40.747Z"
+		"lastDownloaded": "2026-12-12T10:20:36.256Z"
 	},
 	"hamilton": {
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29800",
@@ -36,16 +36,16 @@
 		"lastDownloaded": "2026-07-06T01:17:06.764Z"
 	},
 	"rossi": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29804",
-		"pdfHash": "cb8abdbbedda075c85b1a8f1400345efb2d9b022eee6f452bf6b21d4876d80bc",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30663",
+		"pdfHash": "ecd93796d1003869dac333dacc66c65ead691f743da8e883c82d85a18d509600",
 		"filename": "rossi.pdf",
-		"lastDownloaded": "2026-10-02T23:19:44.226Z"
+		"lastDownloaded": "2026-12-12T10:20:43.529Z"
 	},
 	"sava": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30037",
-		"pdfHash": "4b1055669e1df46512c16b051b02b8de52d1b935f7cbfde2f27bfe38ff03009c",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30664",
+		"pdfHash": "39efe532dcd77ecb6cc8607b7f75255cc95a9e6cf81ad059c96345cc47e6985d",
 		"filename": "sava.pdf",
-		"lastDownloaded": "2026-12-05T02:07:58.883Z"
+		"lastDownloaded": "2026-12-12T10:20:44.193Z"
 	},
 	"mission": {
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/19018/Facility--deck-rules-in-English",
@@ -64,5 +64,35 @@
 		"pdfHash": "ac196df42a14a71cd86fbb13972706e22b5e5cf8dcc5820f660d57882bfd25c8",
 		"filename": "northbeachwarm.pdf",
 		"lastDownloaded": "2026-10-02T23:19:43.688Z"
+	},
+	"coffman.upcoming": {
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
+		"pdfHash": "263aceb6f1abb9ebaa7f6515d259e50ecfad555dd2dbec935ff673afbfb097fb",
+		"filename": "coffman.upcoming.pdf",
+		"lastDownloaded": "2026-12-12T10:20:35.580Z"
+	},
+	"hamilton.upcoming": {
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30660",
+		"pdfHash": "09ac2fb78af5993163929f7ccab65d238446710ae0faf54ed7b6055a57738f95",
+		"filename": "hamilton.upcoming.pdf",
+		"lastDownloaded": "2026-12-12T10:20:37.592Z"
+	},
+	"mlk.upcoming": {
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
+		"pdfHash": "7747eed45a0abe39eaa184a09ea5da3a57378079129d1bb6581c4e36889d0127",
+		"filename": "mlk.upcoming.pdf",
+		"lastDownloaded": "2026-12-12T10:20:38.988Z"
+	},
+	"northbeachcool.upcoming": {
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
+		"pdfHash": "84812786cbd62c6e1e90db4e825d191e2bf22d2e7e25715fc51d4dcb028f0f11",
+		"filename": "northbeachcool.upcoming.pdf",
+		"lastDownloaded": "2026-12-12T10:20:41.476Z"
+	},
+	"northbeachwarm.upcoming": {
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30662",
+		"pdfHash": "385c66e0819fed31353f43001896588f7d5442ad94ed51fc4b575c4db7e7c25e",
+		"filename": "northbeachwarm.upcoming.pdf",
+		"lastDownloaded": "2026-12-12T10:20:42.865Z"
 	}
 }

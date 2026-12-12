@@ -1,33 +1,33 @@
 [
 	{
 		"poolId": "balboa",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29796",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30649",
 		"upcomingPdfUrl": null,
 		"upcomingStartDate": null
 	},
 	{
 		"poolId": "coffman",
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29798",
-		"upcomingPdfUrl": null,
-		"upcomingStartDate": null
+		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
+		"upcomingStartDate": "2026-12-15"
 	},
 	{
 		"poolId": "garfield",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29799",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30659",
 		"upcomingPdfUrl": null,
 		"upcomingStartDate": null
 	},
 	{
 		"poolId": "hamilton",
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29800",
-		"upcomingPdfUrl": null,
-		"upcomingStartDate": null
+		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30660",
+		"upcomingStartDate": "2026-12-15"
 	},
 	{
 		"poolId": "mlk",
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30210",
-		"upcomingPdfUrl": null,
-		"upcomingStartDate": null
+		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
+		"upcomingStartDate": "2026-12-15"
 	},
 	{
 		"poolId": "mission",
@@ -38,24 +38,24 @@
 	{
 		"poolId": "northBeachCool",
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29953",
-		"upcomingPdfUrl": null,
-		"upcomingStartDate": null
+		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
+		"upcomingStartDate": "2026-12-15"
 	},
 	{
 		"poolId": "northBeachWarm",
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29954",
-		"upcomingPdfUrl": null,
-		"upcomingStartDate": null
+		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30662",
+		"upcomingStartDate": "2026-12-15"
 	},
 	{
 		"poolId": "rossi",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29804",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30663",
 		"upcomingPdfUrl": null,
 		"upcomingStartDate": null
 	},
 	{
 		"poolId": "sava",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30037",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30664",
 		"upcomingPdfUrl": null,
 		"upcomingStartDate": null
 	}

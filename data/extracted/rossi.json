@@ -6,76 +6,54 @@
 		"shortName": "Rossi",
 		"address": "600 Arguello Blvd, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Rossi-Pool-219",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29804",
-		"scheduleLastUpdated": null,
-		"scheduleSeason": "FALL 2026",
-		"scheduleStartDate": "2026-08-16",
-		"scheduleEndDate": "2026-12-10",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30663",
+		"scheduleSeason": "Winter Holiday 2026",
+		"scheduleStartDate": "2026-12-13",
+		"scheduleEndDate": "2026-12-31",
 		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2026-09-07",
-				"endDate": "2026-09-07",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Labor Day"
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "Christmas Eve early closure"
 			},
 			{
-				"startDate": "2026-10-12",
-				"endDate": "2026-10-12",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Indigenous Peoples Day"
+				"startDate": "2026-12-31",
+				"endDate": "2026-12-31",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "New Year's Eve early closure"
 			},
 			{
-				"startDate": "2026-11-11",
-				"endDate": "2026-11-11",
+				"startDate": "2026-12-25",
+				"endDate": "2026-12-25",
 				"startTime": null,
 				"endTime": null,
-				"reason": "Veterans Day"
+				"reason": "Christmas Day"
 			},
 			{
-				"startDate": "2026-11-26",
-				"endDate": "2026-11-26",
+				"startDate": "2027-01-01",
+				"endDate": "2027-01-01",
 				"startTime": null,
 				"endTime": null,
-				"reason": "Thanksgiving"
+				"reason": "New Year's Day"
 			},
 			{
-				"startDate": "2026-11-27",
-				"endDate": "2026-11-27",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Holiday"
-			},
-			{
-				"startDate": "2026-08-27",
-				"endDate": "2026-08-27",
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
 				"startTime": "12:00p",
 				"endTime": "2:00p",
-				"reason": "training"
+				"reason": "staff training"
 			},
 			{
-				"startDate": "2026-09-24",
-				"endDate": "2026-09-24",
-				"startTime": "12:00p",
-				"endTime": "2:00p",
+				"startDate": "2026-12-13",
+				"endDate": "2026-12-13",
+				"startTime": "9:00a",
+				"endTime": "9:30a",
 				"reason": "training"
-			},
-			{
-				"startDate": "2026-10-22",
-				"endDate": "2026-10-22",
-				"startTime": "12:00p",
-				"endTime": "2:00p",
-				"reason": "training"
-			},
-			{
-				"startDate": "2026-11-02",
-				"endDate": "2026-11-21",
-				"startTime": null,
-				"endTime": null,
-				"reason": "annual maintenance"
 			}
 		],
 		"programs": [
@@ -83,34 +61,10 @@
 				"programName": "Lap Swim",
 				"dayOfWeek": "Sunday",
 				"startTime": "7:30a",
-				"endTime": "8:30a",
+				"endTime": "9:30a",
 				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Learn to Swim",
-				"dayOfWeek": "Sunday",
-				"startTime": "9:00a",
-				"endTime": "10:30a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn to Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Sunday",
-				"startTime": "10:30a",
-				"endTime": "11:00a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -164,25 +118,25 @@
 				"tags": null
 			},
 			{
-				"programName": "Learn to Swim",
+				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "10:15a",
 				"endTime": "11:30a",
-				"lanes": null,
+				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Learn to Swim",
+				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
 			},
 			{
-				"programName": "Adult Swim Lessons",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "10:15a",
 				"endTime": "11:30a",
-				"lanes": null,
+				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
+				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -212,18 +166,6 @@
 				"tags": null
 			},
 			{
-				"programName": "Learn to Swim",
-				"dayOfWeek": "Monday",
-				"startTime": "4:00p",
-				"endTime": "5:30p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn to Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
 				"programName": "Rentals (Club)",
 				"dayOfWeek": "Monday",
 				"startTime": "4:00p",
@@ -231,18 +173,6 @@
 				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Rentals (Club)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Monday",
-				"startTime": "5:30p",
-				"endTime": "6:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -272,13 +202,13 @@
 				"tags": null
 			},
 			{
-				"programName": "Senior/ Therapy Swim",
+				"programName": "Senior / Therapy Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "10:15a",
 				"endTime": "12:00p",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
+				"programNameOriginal": "Senior / Therapy Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -314,7 +244,7 @@
 				"endTime": "7:30p",
 				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Lap Swim (3)",
+				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -326,19 +256,19 @@
 				"endTime": "7:30p",
 				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Rec/Family Swim (3)",
+				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
 			},
 			{
-				"programName": "Senior/Therapy Swim",
+				"programName": "Senior / Therapy Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/Therapy Swim",
+				"programNameOriginal": "Senior / Therapy Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -362,7 +292,7 @@
 				"endTime": "3:30p",
 				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Rec/Family Swim (3)",
+				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -374,19 +304,7 @@
 				"endTime": "3:30p",
 				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Lap Swim (3)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Learn to Swim",
-				"dayOfWeek": "Wednesday",
-				"startTime": "4:00p",
-				"endTime": "5:30p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn to Swim",
+				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -404,18 +322,6 @@
 				"tags": null
 			},
 			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Wednesday",
-				"startTime": "5:30p",
-				"endTime": "6:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "7:30a",
@@ -428,13 +334,13 @@
 				"tags": null
 			},
 			{
-				"programName": "Senior/ Therapy Swim",
+				"programName": "Senior/Therapy Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "10:15a",
 				"endTime": "12:00p",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
+				"programNameOriginal": "Senior/Therapy Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -482,7 +388,7 @@
 				"endTime": "7:30p",
 				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Lap Swim (3)",
+				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null
@@ -494,7 +400,7 @@
 				"endTime": "7:30p",
 				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Rec/Family Swim (3)",
+				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": null,
 				"title": null,
 				"tags": null

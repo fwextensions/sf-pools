@@ -1,0 +1,839 @@
+{
+	"date": "2026-12-12",
+	"timestamp": "2026-12-12T10:23:47.537Z",
+	"poolsChanged": 8,
+	"totalProgramsAdded": 20,
+	"totalProgramsRemoved": 58,
+	"totalProgramsModified": 39,
+	"totalChanges": 117,
+	"changeSeverity": "wholesale",
+	"scheduleStartDate": "2025-12-15",
+	"scheduleEndDate": "2026-12-31",
+	"scheduleSeason": "Winter Holiday 2026",
+	"seasonChanged": true,
+	"quarantinedPools": [],
+	"pools": [
+		{
+			"poolName": "Balboa Aquatics Center",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30649",
+			"programsAdded": 2,
+			"programsRemoved": 9,
+			"programsModified": 6,
+			"changes": [
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"oldTime": "7:00a–8:00a",
+					"newTime": "7:00a–10:00a"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"oldTime": "2:30p–3:30p",
+					"newTime": "2:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Thursday",
+					"oldTime": "7:00a–8:00a",
+					"newTime": "7:00a–10:00a"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Thursday",
+					"oldTime": "5:30p–7:30p",
+					"newTime": "6:00p–7:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Friday",
+					"oldTime": "1:30p–3:00p",
+					"newTime": "9:00a–10:15a"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Friday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Saturday",
+					"oldTime": "9:00a–10:30a",
+					"newTime": "9:00a–11:00a"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Tuesday",
+					"oldTime": "8:30a–10:00a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Tuesday",
+					"oldTime": "10:30a–11:00a"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Tuesday",
+					"oldTime": "3:30p–4:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"oldTime": "4:00p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "3:30p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Thursday",
+					"oldTime": "8:30a–10:00a"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Friday",
+					"oldTime": "8:30a–10:00a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "3:30p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:00a–11:00a"
+				}
+			]
+		},
+		{
+			"poolName": "Garfield Aquatic Center",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30659",
+			"programsAdded": 4,
+			"programsRemoved": 6,
+			"programsModified": 9,
+			"changes": [
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Sunday",
+					"oldTime": "8:30a–10:30a",
+					"newTime": "8:30a–11:00a"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Sunday",
+					"oldTime": "12:30p–2:00p",
+					"newTime": "8:30a–11:00a"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Monday",
+					"oldTime": "2:00p–3:45p",
+					"newTime": "2:00p–3:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Monday",
+					"oldTime": "2:00p–3:45p",
+					"newTime": "2:00p–3:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Monday",
+					"oldTime": "5:30p–7:00p",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Monday",
+					"oldTime": "5:30p–7:00p",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Tuesday",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"oldTime": "2:00p–3:45p",
+					"newTime": "2:00p–3:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"oldTime": "5:30p–7:00p",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"oldTime": "5:30p–7:00p",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Thursday",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Thursday",
+					"newTime": "3:45p–5:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Sunday",
+					"oldTime": "9:00a–11:00a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Monday",
+					"oldTime": "9:30a–10:45a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Monday",
+					"oldTime": "4:00p–5:15p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Tuesday",
+					"oldTime": "3:45p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "4:00p–5:15p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Thursday",
+					"oldTime": "3:45p–5:30p"
+				}
+			]
+		},
+		{
+			"poolName": "Rossi Pool",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30663",
+			"programsAdded": 1,
+			"programsRemoved": 8,
+			"programsModified": 2,
+			"changes": [
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Sunday",
+					"oldTime": "7:30a–8:30a",
+					"newTime": "7:30a–9:30a"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Monday",
+					"newTime": "10:15a–11:30a"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Monday",
+					"oldTime": "1:45p–3:45p",
+					"newTime": "10:15a–11:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Sunday",
+					"oldTime": "9:00a–10:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Sunday",
+					"oldTime": "10:30a–11:00a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Monday",
+					"oldTime": "10:15a–11:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Monday",
+					"oldTime": "10:15a–11:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Monday",
+					"oldTime": "4:00p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Monday",
+					"oldTime": "5:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "4:00p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Wednesday",
+					"oldTime": "5:30p–6:00p"
+				}
+			]
+		},
+		{
+			"poolName": "Sava Pool",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30664",
+			"programsAdded": 2,
+			"programsRemoved": 7,
+			"programsModified": 6,
+			"changes": [
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"oldTime": "12:00p–2:30p",
+					"newTime": "7:30a–9:00a"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"oldTime": "2:30p–3:30p",
+					"newTime": "2:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"oldTime": "2:30p–3:30p",
+					"newTime": "2:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Thursday",
+					"oldTime": "12:30p–3:00p",
+					"newTime": "7:30a–9:30a"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Friday",
+					"oldTime": "12:00p–3:30p",
+					"newTime": "12:00p–3:00p"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Friday",
+					"newTime": "3:30p–5:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Friday",
+					"oldTime": "6:00p–7:30p",
+					"newTime": "3:30p–5:00p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Friday",
+					"newTime": "5:30p–7:30p"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Tuesday",
+					"oldTime": "7:30a–9:00a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "4:00p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Wednesday",
+					"oldTime": "5:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Thursday",
+					"oldTime": "7:30a–9:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "11:30a–12:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "4:00p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:00a–11:00a"
+				}
+			]
+		},
+		{
+			"poolName": "Coffman Aquatics Center",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
+			"programsAdded": 2,
+			"programsRemoved": 6,
+			"programsModified": 2,
+			"changes": [
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"oldTime": "6:00p–7:00p",
+					"newTime": "1:30p–2:30p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Friday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Saturday",
+					"oldTime": "1:00p–2:00p",
+					"newTime": "9:00a–11:00a"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Wednesday",
+					"oldTime": "1:30p–2:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "3:30p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Wednesday",
+					"oldTime": "5:00p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "3:30p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Friday",
+					"oldTime": "5:00p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:00a–11:00a"
+				}
+			],
+			"effectiveDate": "2026-12-15"
+		},
+		{
+			"poolName": "Hamilton Aquatic Center",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30660",
+			"programsAdded": 2,
+			"programsRemoved": 6,
+			"programsModified": 3,
+			"changes": [
+				{
+					"type": "added",
+					"program": "Parent & Child Swim",
+					"day": "Tuesday",
+					"newTime": "4:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Parent & Child Swim",
+					"day": "Wednesday",
+					"oldTime": "6:30p–8:00p",
+					"newTime": "4:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Parent & Child Swim",
+					"day": "Thursday",
+					"newTime": "4:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Saturday",
+					"oldTime": "9:00a–10:30a",
+					"newTime": "9:00a–12:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Parent & Child Swim",
+					"day": "Saturday",
+					"oldTime": "4:00p–5:00p",
+					"newTime": "9:00a–12:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"oldTime": "1:00p–3:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Tuesday",
+					"oldTime": "3:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"oldTime": "1:00p–3:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Thursday",
+					"oldTime": "3:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:00a–10:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "10:30a–12:00p"
+				}
+			],
+			"effectiveDate": "2026-12-15"
+		},
+		{
+			"poolName": "Martin Luther King Jr. Swimming Pool",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
+			"programsAdded": 6,
+			"programsRemoved": 7,
+			"programsModified": 2,
+			"changes": [
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Tuesday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"oldTime": "6:00p–7:00p",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Thursday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Thursday",
+					"oldTime": "6:00p–7:00p",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Friday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Friday",
+					"newTime": "3:30p–5:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Bayview Safety Swim & Splash",
+					"day": "Tuesday",
+					"oldTime": "3:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "10:30a–12:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Bayview Safety Swim & Splash",
+					"day": "Wednesday",
+					"oldTime": "3:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Bayview Safety Swim & Splash",
+					"day": "Thursday",
+					"oldTime": "3:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "10:30a–12:30p"
+				},
+				{
+					"type": "removed",
+					"program": "Bayview Safety Swim & Splash",
+					"day": "Friday",
+					"oldTime": "3:30p–6:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:00a–12:00p"
+				}
+			],
+			"effectiveDate": "2026-12-15"
+		},
+		{
+			"poolName": "North Beach Aquatics Center - Warm Pool",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30662",
+			"programsAdded": 1,
+			"programsRemoved": 9,
+			"programsModified": 9,
+			"changes": [
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Tuesday",
+					"oldTime": "3:30p–5:30p",
+					"newTime": "10:30a–12:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Senior Swim / Therapy Swim",
+					"day": "Tuesday",
+					"oldTime": "12:00p–3:00p",
+					"newTime": "12:30p–3:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"oldTime": "5:30p–6:30p",
+					"newTime": "10:30a–11:30a"
+				},
+				{
+					"type": "modified",
+					"program": "Senior Swim / Therapy Swim",
+					"day": "Wednesday",
+					"oldTime": "12:50p–3:15p",
+					"newTime": "12:50p–3:30p"
+				},
+				{
+					"type": "added",
+					"program": "Family Swim",
+					"day": "Wednesday",
+					"newTime": "4:00p–6:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Thursday",
+					"oldTime": "2:15p–3:15p",
+					"newTime": "2:15p–3:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Thursday",
+					"oldTime": "4:00p–5:30p",
+					"newTime": "3:45p–5:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Senior Swim / Therapy Swim",
+					"day": "Friday",
+					"oldTime": "12:50p–3:15p",
+					"newTime": "12:50p–3:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Friday",
+					"oldTime": "5:30p–7:00p",
+					"newTime": "4:00p–7:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Family Swim",
+					"day": "Saturday",
+					"oldTime": "12:00p–1:15p",
+					"newTime": "9:00a–11:00a"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Tuesday",
+					"oldTime": "10:30a–11:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "3:45p–4:15p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "4:30p–5:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Thursday",
+					"oldTime": "3:20p–3:50p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "3:45p–4:15p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "4:30p–5:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:00a–9:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:45a–10:15a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "10:30a–11:00a"
+				}
+			],
+			"effectiveDate": "2026-12-15"
+		}
+	],
+	"warnings": [
+		"ignored closure: Garfield: 2027-01-01–2027-01-01 (New Year's Day) starts after the season ends (2026-12-31)",
+		"ignored closure: Rossi: 2027-01-01–2027-01-01 (New Year's Day) starts after the season ends (2026-12-31)",
+		"grounding: Mission: no schedule table found in the PDF's text, so its sessions weren't checked"
+	]
+}

@@ -1,7 +1,7 @@
 {
 	"balboa": {
-		"pdfHash": "d6f21871037274cc7b8817ab17a92eb7fec8b8d9dfa915d1cb72182b9526dda9",
-		"extractedAt": "2026-10-12T22:08:52.621Z",
+		"pdfHash": "90260d50f85cb1a2feb0c571fab420758675ffa5d488a68fc5f8ff9784a2aa25",
+		"extractedAt": "2026-12-12T10:21:38.682Z",
 		"grounding": 2
 	},
 	"coffman": {
@@ -10,8 +10,8 @@
 		"grounding": 2
 	},
 	"garfield": {
-		"pdfHash": "7f5c0074e8ddf2428c38ce3870d36d73521e7ae17f863839c5db20893e26573b",
-		"extractedAt": "2026-10-12T22:09:13.539Z",
+		"pdfHash": "23d705152c8015ab3bb254fade48908c5576dd3262746ef13d2d60d43c49ba6c",
+		"extractedAt": "2026-12-12T10:22:19.888Z",
 		"grounding": 2
 	},
 	"hamilton": {
@@ -35,18 +35,43 @@
 		"grounding": 2
 	},
 	"rossi": {
-		"pdfHash": "cb8abdbbedda075c85b1a8f1400345efb2d9b022eee6f452bf6b21d4876d80bc",
-		"extractedAt": "2026-10-12T22:10:02.930Z",
+		"pdfHash": "ecd93796d1003869dac333dacc66c65ead691f743da8e883c82d85a18d509600",
+		"extractedAt": "2026-12-12T10:23:29.873Z",
 		"grounding": 2
 	},
 	"sava": {
-		"pdfHash": "4b1055669e1df46512c16b051b02b8de52d1b935f7cbfde2f27bfe38ff03009c",
-		"extractedAt": "2026-12-05T02:08:30.137Z",
+		"pdfHash": "39efe532dcd77ecb6cc8607b7f75255cc95a9e6cf81ad059c96345cc47e6985d",
+		"extractedAt": "2026-12-12T10:23:47.514Z",
 		"grounding": 2
 	},
 	"sava.upcoming": {
 		"pdfHash": "eb848200d8e2426c44e499731ccfa050dd3042cabf2dea3735447655cc97f1aa",
 		"extractedAt": "2026-10-30T23:19:16.509Z",
+		"grounding": 2
+	},
+	"coffman.upcoming": {
+		"pdfHash": "263aceb6f1abb9ebaa7f6515d259e50ecfad555dd2dbec935ff673afbfb097fb",
+		"extractedAt": "2026-12-12T10:22:04.126Z",
+		"grounding": 2
+	},
+	"hamilton.upcoming": {
+		"pdfHash": "09ac2fb78af5993163929f7ccab65d238446710ae0faf54ed7b6055a57738f95",
+		"extractedAt": "2026-12-12T10:22:29.521Z",
+		"grounding": 2
+	},
+	"mlk.upcoming": {
+		"pdfHash": "7747eed45a0abe39eaa184a09ea5da3a57378079129d1bb6581c4e36889d0127",
+		"extractedAt": "2026-12-12T10:22:39.389Z",
+		"grounding": 2
+	},
+	"mission": {
+		"pdfHash": "8c74735ba686720e2807b2748d6b71e73f3f7c05d727c13442c3cf8195992d51",
+		"extractedAt": "2026-12-12T10:22:41.134Z",
+		"grounding": 2
+	},
+	"northbeachwarm.upcoming": {
+		"pdfHash": "385c66e0819fed31353f43001896588f7d5442ad94ed51fc4b575c4db7e7c25e",
+		"extractedAt": "2026-12-12T10:23:22.369Z",
 		"grounding": 2
 	}
 }

@@ -6,28 +6,20 @@
 		"shortName": "Balboa",
 		"address": "51 Havelock St, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Balboa-Pool-212",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29796",
-		"scheduleLastUpdated": "2026-12-05",
-		"scheduleSeason": "FALL 2026",
-		"scheduleStartDate": "2026-09-01",
-		"scheduleEndDate": "2026-12-12",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30649",
+		"scheduleLastUpdated": "2026-12-12",
+		"scheduleSeason": "Winter Holiday 2026",
+		"scheduleStartDate": "2025-12-15",
+		"scheduleEndDate": "2026-01-02",
 		"lanes": null,
 		"closure": null,
-		"scheduledClosures": [
-			{
-				"startDate": "2026-12-12",
-				"endDate": "2026-12-12",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Inservice training"
-			}
-		],
+		"scheduledClosures": [],
 		"programs": [
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "7:00a",
-				"endTime": "8:00a",
+				"endTime": "10:00a",
 				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Lap Swim",
@@ -40,28 +32,12 @@
 				]
 			},
 			{
-				"programName": "High School Swim Programs",
-				"dayOfWeek": "Tuesday",
-				"startTime": "8:30a",
-				"endTime": "10:00a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "SFUSD Class",
-				"programNameCanonical": "High School Swim Programs",
-				"title": "SFUSD Class",
-				"tags": [
-					"access:school-group",
-					"activity:school",
-					"program:school"
-				]
-			},
-			{
 				"programName": "Senior Swim / Therapy Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "10:30a",
 				"endTime": "12:00p",
 				"lanes": null,
-				"notes": "main pool",
+				"notes": null,
 				"programNameOriginal": "Senior/Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
@@ -71,25 +47,6 @@
 					"activity:therapy",
 					"audience:senior",
 					"program:senior"
-				]
-			},
-			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Tuesday",
-				"startTime": "10:30a",
-				"endTime": "11:00a",
-				"lanes": null,
-				"notes": "small pool",
-				"programNameOriginal": "Parent/Tot Lesson",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Parent/Tot Lesson",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"activity:parent-tot",
-					"audience:parent-child",
-					"audience:youth",
-					"program:kids-lessons"
 				]
 			},
 			{
@@ -112,44 +69,9 @@
 				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "2:30p",
-				"endTime": "3:30p",
-				"lanes": null,
-				"notes": "small/main; Lap swim until 4pm",
-				"programNameOriginal": "Family/Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": "Family/Lap Swim",
-				"tags": [
-					"access:drop-in",
-					"activity:family",
-					"activity:lap",
-					"program:family",
-					"program:lap"
-				]
-			},
-			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Tuesday",
-				"startTime": "3:30p",
-				"endTime": "4:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
-				"programNameCanonical": "Adult Swim Lessons",
-				"title": "Adult Swim Lessons",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"audience:adult",
-					"program:adult-lessons"
-				]
-			},
-			{
-				"programName": "Lap Swim",
-				"dayOfWeek": "Tuesday",
-				"startTime": "4:00p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": "small/main",
+				"notes": "Small/Main",
 				"programNameOriginal": "Family/Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Family/Lap Swim",
@@ -218,7 +140,7 @@
 				"startTime": "12:30p",
 				"endTime": "3:00p",
 				"lanes": null,
-				"notes": "main pool",
+				"notes": "Main pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -245,19 +167,21 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "3:30p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn To Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
+				"notes": "Small/Main",
+				"programNameOriginal": "Family/Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Family/Lap Swim",
 				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
+					"access:drop-in",
+					"activity:family",
+					"activity:lap",
+					"program:family",
+					"program:lap"
 				]
 			},
 			{
@@ -281,7 +205,7 @@
 				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "7:00a",
-				"endTime": "8:00a",
+				"endTime": "10:00a",
 				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Lap Swim",
@@ -294,29 +218,13 @@
 				]
 			},
 			{
-				"programName": "High School Swim Programs",
-				"dayOfWeek": "Thursday",
-				"startTime": "8:30a",
-				"endTime": "10:00a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "SFUSD Class",
-				"programNameCanonical": "High School Swim Programs",
-				"title": "SFUSD Class",
-				"tags": [
-					"access:school-group",
-					"activity:school",
-					"program:school"
-				]
-			},
-			{
 				"programName": "Senior Swim / Therapy Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "10:00a",
 				"endTime": "11:00a",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/Therapy swim",
+				"programNameOriginal": "Senior/Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
 				"tags": [
@@ -362,7 +270,7 @@
 			{
 				"programName": "Family Swim",
 				"dayOfWeek": "Thursday",
-				"startTime": "5:30p",
+				"startTime": "6:00p",
 				"endTime": "7:30p",
 				"lanes": null,
 				"notes": null,
@@ -376,19 +284,19 @@
 				]
 			},
 			{
-				"programName": "High School Swim Programs",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Friday",
-				"startTime": "8:30a",
-				"endTime": "10:00a",
+				"startTime": "9:00a",
+				"endTime": "10:15a",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "SFUSD Class",
-				"programNameCanonical": "High School Swim Programs",
-				"title": "SFUSD Class",
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Lap Swim",
 				"tags": [
-					"access:school-group",
-					"activity:school",
-					"program:school"
+					"access:drop-in",
+					"activity:lap",
+					"program:lap"
 				]
 			},
 			{
@@ -398,7 +306,7 @@
 				"endTime": "12:00p",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/Therapy/ Access Swim",
+				"programNameOriginal": "Senior/Therapy/Access Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy/Access Swim",
 				"tags": [
@@ -442,19 +350,21 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Friday",
 				"startTime": "3:30p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn To Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
+				"notes": "Small/Main",
+				"programNameOriginal": "Family/Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Family/Lap Swim",
 				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
+					"access:drop-in",
+					"activity:family",
+					"activity:lap",
+					"program:family",
+					"program:lap"
 				]
 			},
 			{
@@ -478,9 +388,9 @@
 				"programName": "Lap Swim",
 				"dayOfWeek": "Saturday",
 				"startTime": "9:00a",
-				"endTime": "10:30a",
+				"endTime": "11:00a",
 				"lanes": null,
-				"notes": "main pool only",
+				"notes": null,
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -488,22 +398,6 @@
 					"access:drop-in",
 					"activity:lap",
 					"program:lap"
-				]
-			},
-			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Saturday",
-				"startTime": "9:00a",
-				"endTime": "11:00a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn To Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
 				]
 			},
 			{
@@ -564,7 +458,7 @@
 		"address": "1701 Visitacion Ave, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Coffman-Pool-213",
 		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29798",
-		"scheduleLastUpdated": "2026-12-05",
+		"scheduleLastUpdated": "2026-12-12",
 		"scheduleSeason": "Fall 2026",
 		"scheduleStartDate": "2026-08-18",
 		"scheduleEndDate": "2026-12-12",
@@ -1106,22 +1000,44 @@
 		"shortName": "Garfield",
 		"address": "1271 Treat Ave, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Garfield-Pool-214",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29799",
-		"scheduleLastUpdated": "2026-12-05",
-		"scheduleSeason": "Fall 2026",
-		"scheduleStartDate": "2026-09-08",
-		"scheduleEndDate": "2026-12-10",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30659",
+		"scheduleLastUpdated": "2026-12-12",
+		"scheduleSeason": "Winter Holiday 2026",
+		"scheduleStartDate": "2026-12-13",
+		"scheduleEndDate": "2026-12-31",
 		"lanes": null,
 		"closure": null,
-		"scheduledClosures": [],
+		"scheduledClosures": [
+			{
+				"startDate": "2026-12-13",
+				"endDate": "2026-12-13",
+				"startTime": "8:30a",
+				"endTime": "11:00a",
+				"reason": "inservice training"
+			},
+			{
+				"startDate": "2026-12-25",
+				"endDate": "2026-12-25",
+				"startTime": null,
+				"endTime": null,
+				"reason": "Christmas Day"
+			},
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "11:00a",
+				"endTime": "2:00p",
+				"reason": "staff meeting"
+			}
+		],
 		"programs": [
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Sunday",
 				"startTime": "8:30a",
-				"endTime": "10:30a",
+				"endTime": "11:00a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1132,19 +1048,20 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Family Swim",
 				"dayOfWeek": "Sunday",
-				"startTime": "9:00a",
+				"startTime": "8:30a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": "(Small Pool)",
-				"programNameOriginal": "Swim Lessons",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Swim Lessons",
+				"notes": "Small Pool",
+				"programNameOriginal": "Rec/Family Swim",
+				"programNameCanonical": "Family Swim",
+				"title": "Rec/Family Swim",
 				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
+					"access:drop-in",
+					"activity:family",
+					"activity:rec",
+					"program:family"
 				]
 			},
 			{
@@ -1153,7 +1070,7 @@
 				"startTime": "12:30p",
 				"endTime": "2:00p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1169,7 +1086,7 @@
 				"startTime": "12:30p",
 				"endTime": "2:00p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1203,7 +1120,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1219,7 +1136,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1236,7 +1153,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Senior /Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
@@ -1249,19 +1166,19 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Senior Swim / Therapy Swim",
 				"dayOfWeek": "Monday",
-				"startTime": "9:30a",
+				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "(Small Pool)",
-				"programNameOriginal": "Swim Lessons",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Swim Lessons",
+				"notes": "Small Pool",
+				"programNameOriginal": "Self-Guided Exercise",
+				"programNameCanonical": "Senior Swim / Therapy Swim",
+				"title": "Self-Guided Exercise",
 				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
+					"access:drop-in",
+					"activity:self-guided",
+					"program:self-guided"
 				]
 			},
 			{
@@ -1270,7 +1187,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1286,7 +1203,7 @@
 				"startTime": "11:30a",
 				"endTime": "12:30p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Water Exercise-Instructor Led",
 				"programNameCanonical": "Water Exercise",
 				"title": "Water Exercise-Instructor Led",
@@ -1300,9 +1217,9 @@
 				"programName": "Lap Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "2:00p",
-				"endTime": "3:45p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1316,9 +1233,9 @@
 				"programName": "Family Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "2:00p",
-				"endTime": "3:45p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1330,20 +1247,37 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Monday",
-				"startTime": "4:00p",
-				"endTime": "5:15p",
+				"startTime": "3:45p",
+				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Youth Lessons/Swim Team",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Youth Lessons/Swim Team",
+				"notes": "Main Pool",
+				"programNameOriginal": "Youth Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Youth Lap Swim",
 				"tags": [
-					"activity:lessons",
-					"activity:swim-team",
+					"access:drop-in",
+					"activity:lap",
 					"audience:youth",
-					"program:swim-team"
+					"program:lap"
+				]
+			},
+			{
+				"programName": "Family Swim",
+				"dayOfWeek": "Monday",
+				"startTime": "3:45p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": "Small Pool",
+				"programNameOriginal": "Rec/Family Swim",
+				"programNameCanonical": "Family Swim",
+				"title": "Rec/Family Swim",
+				"tags": [
+					"access:drop-in",
+					"activity:family",
+					"activity:rec",
+					"program:family"
 				]
 			},
 			{
@@ -1352,7 +1286,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1368,7 +1302,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1385,7 +1319,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1401,7 +1335,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1418,7 +1352,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Senior /Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
@@ -1436,7 +1370,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1453,7 +1387,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1469,7 +1403,7 @@
 				"startTime": "11:15a",
 				"endTime": "12:15p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Water Exercise-Instructor Led",
 				"programNameCanonical": "Water Exercise",
 				"title": "Water Exercise-Instructor Led",
@@ -1485,7 +1419,7 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1501,7 +1435,7 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1513,20 +1447,37 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "3:45p",
-				"endTime": "5:30p",
+				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Youth Lessons/Swim Team",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Youth Lessons/Swim Team",
+				"notes": "Main Pool",
+				"programNameOriginal": "Youth Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Youth Lap Swim",
 				"tags": [
-					"activity:lessons",
-					"activity:swim-team",
+					"access:drop-in",
+					"activity:lap",
 					"audience:youth",
-					"program:swim-team"
+					"program:lap"
+				]
+			},
+			{
+				"programName": "Family Swim",
+				"dayOfWeek": "Tuesday",
+				"startTime": "3:45p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": "Small Pool",
+				"programNameOriginal": "Rec/Family Swim",
+				"programNameCanonical": "Family Swim",
+				"title": "Rec/Family Swim",
+				"tags": [
+					"access:drop-in",
+					"activity:family",
+					"activity:rec",
+					"program:family"
 				]
 			},
 			{
@@ -1552,7 +1503,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1568,7 +1519,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1585,7 +1536,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Senior /Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
@@ -1603,7 +1554,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Self-Guided Exercise",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Self-Guided Exercise",
@@ -1619,7 +1570,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1635,7 +1586,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1650,35 +1601,51 @@
 				"programName": "Family Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "2:00p",
-				"endTime": "3:45p",
+				"endTime": "3:30p",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Rec/Family Swim School Groups",
+				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
-				"title": "Rec/Family Swim School Groups",
+				"title": "Rec/Family Swim",
 				"tags": [
-					"access:school-group",
+					"access:drop-in",
 					"activity:family",
 					"activity:rec",
-					"activity:school",
-					"program:school"
+					"program:family"
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Wednesday",
-				"startTime": "4:00p",
-				"endTime": "5:15p",
+				"startTime": "3:45p",
+				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Youth Lessons/Swim Team",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Youth Lessons/Swim Team",
+				"notes": "Main Pool",
+				"programNameOriginal": "Youth Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Youth Lap Swim",
 				"tags": [
-					"activity:lessons",
-					"activity:swim-team",
+					"access:drop-in",
+					"activity:lap",
 					"audience:youth",
-					"program:swim-team"
+					"program:lap"
+				]
+			},
+			{
+				"programName": "Family Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "3:45p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": "Small Pool",
+				"programNameOriginal": "Rec/Family Swim",
+				"programNameCanonical": "Family Swim",
+				"title": "Rec/Family Swim",
+				"tags": [
+					"access:drop-in",
+					"activity:family",
+					"activity:rec",
+					"program:family"
 				]
 			},
 			{
@@ -1687,7 +1654,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1703,7 +1670,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1720,7 +1687,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1736,7 +1703,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1752,8 +1719,8 @@
 				"dayOfWeek": "Thursday",
 				"startTime": "9:00a",
 				"endTime": "10:45a",
-				"lanes": 2,
-				"notes": "(Main Pool)",
+				"lanes": null,
+				"notes": null,
 				"programNameOriginal": "Senior /Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
@@ -1771,8 +1738,8 @@
 				"startTime": "9:30a",
 				"endTime": "10:30a",
 				"lanes": 1,
-				"notes": "(Main Pool)",
-				"programNameOriginal": "Deep Water Exercise-",
+				"notes": "Main Pool",
+				"programNameOriginal": "Deep Water Exercise",
 				"programNameCanonical": "Water Exercise",
 				"title": "Deep Water Exercise",
 				"tags": [
@@ -1787,7 +1754,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1803,7 +1770,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1820,7 +1787,7 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "(Main Pool)",
+				"notes": "Main Pool",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -1836,7 +1803,7 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "(Small Pool)",
+				"notes": "Small Pool",
 				"programNameOriginal": "Rec/Family Swim",
 				"programNameCanonical": "Family Swim",
 				"title": "Rec/Family Swim",
@@ -1848,20 +1815,37 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "3:45p",
-				"endTime": "5:30p",
+				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Youth Lessons/Swim Team",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Youth Lessons/Swim Team",
+				"notes": "Main Pool",
+				"programNameOriginal": "Youth Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Youth Lap Swim",
 				"tags": [
-					"activity:lessons",
-					"activity:swim-team",
+					"access:drop-in",
+					"activity:lap",
 					"audience:youth",
-					"program:swim-team"
+					"program:lap"
+				]
+			},
+			{
+				"programName": "Family Swim",
+				"dayOfWeek": "Thursday",
+				"startTime": "3:45p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": "Small Pool",
+				"programNameOriginal": "Rec/Family Swim",
+				"programNameCanonical": "Family Swim",
+				"title": "Rec/Family Swim",
+				"tags": [
+					"access:drop-in",
+					"activity:family",
+					"activity:rec",
+					"program:family"
 				]
 			},
 			{
@@ -1891,7 +1875,7 @@
 		"address": "1900 Geary Blvd, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Hamilton-Pool-215",
 		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29800",
-		"scheduleLastUpdated": "2026-12-05",
+		"scheduleLastUpdated": "2026-12-12",
 		"scheduleSeason": "FALL 2026",
 		"scheduleStartDate": "2026-08-18",
 		"scheduleEndDate": "2026-12-12",
@@ -2564,7 +2548,7 @@
 		"address": "5701 3rd St, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Martin-Luther-King-Jr-Pool-216",
 		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30210",
-		"scheduleLastUpdated": "2026-12-05",
+		"scheduleLastUpdated": "2026-12-12",
 		"scheduleSeason": "Fall 2026 pt.2",
 		"scheduleStartDate": "2026-09-29",
 		"scheduleEndDate": "2026-12-12",
@@ -3202,14 +3186,14 @@
 		"shortName": "Mission",
 		"address": "101 Linda St, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Mission-Community-Pool-217",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30319",
-		"scheduleLastUpdated": "2026-11-21",
-		"scheduleSeason": "Fall 2026",
-		"scheduleStartDate": "2026-10-20",
-		"scheduleEndDate": "2026-11-21",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/19018/Facility--deck-rules-in-English",
+		"scheduleLastUpdated": "2026-12-12",
+		"scheduleSeason": null,
+		"scheduleStartDate": null,
+		"scheduleEndDate": null,
 		"lanes": null,
 		"closure": {
-			"summary": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
+			"summary": "Mission Pool is closed for the season and is expected to reopen in mid-May 2027.",
 			"rawText": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
 			"startDate": null,
 			"endDate": null,
@@ -3217,11 +3201,11 @@
 			"seasonal": true,
 			"reopens": "mid-May 2027",
 			"sourceUrl": null,
-			"reason": null,
+			"reason": "seasonal closure",
 			"scope": "whole-pool",
-			"source": "pattern",
+			"source": "pattern+model",
 			"suppressPrograms": true,
-			"confidence": null,
+			"confidence": 1,
 			"disagreement": null
 		},
 		"scheduledClosures": [],
@@ -3486,7 +3470,7 @@
 		"address": "661 Lombard St, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/North-Beach-Pool-218",
 		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29953",
-		"scheduleLastUpdated": "2026-12-05",
+		"scheduleLastUpdated": "2026-12-12",
 		"scheduleSeason": "FALL 2026",
 		"scheduleStartDate": "2026-09-01",
 		"scheduleEndDate": "2026-12-12",
@@ -3882,7 +3866,7 @@
 		"address": "661 Lombard St, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/North-Beach-Pool-218",
 		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29954",
-		"scheduleLastUpdated": "2026-12-05",
+		"scheduleLastUpdated": "2026-12-12",
 		"scheduleSeason": "Fall 2026",
 		"scheduleStartDate": "2026-09-01",
 		"scheduleEndDate": "2026-12-12",
@@ -4477,20 +4461,56 @@
 		"shortName": "Rossi",
 		"address": "600 Arguello Blvd, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Rossi-Pool-219",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/29804",
-		"scheduleLastUpdated": "2026-12-05",
-		"scheduleSeason": "FALL 2026",
-		"scheduleStartDate": "2026-08-16",
-		"scheduleEndDate": "2026-12-10",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30663",
+		"scheduleSeason": "Winter Holiday 2026",
+		"scheduleStartDate": "2026-12-13",
+		"scheduleEndDate": "2026-12-31",
 		"lanes": null,
 		"closure": null,
-		"scheduledClosures": [],
+		"scheduledClosures": [
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "Christmas Eve early closure"
+			},
+			{
+				"startDate": "2026-12-31",
+				"endDate": "2026-12-31",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "New Year's Eve early closure"
+			},
+			{
+				"startDate": "2026-12-25",
+				"endDate": "2026-12-25",
+				"startTime": null,
+				"endTime": null,
+				"reason": "Christmas Day"
+			},
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "12:00p",
+				"endTime": "2:00p",
+				"reason": "staff training"
+			},
+			{
+				"startDate": "2026-12-13",
+				"endDate": "2026-12-13",
+				"startTime": "9:00a",
+				"endTime": "9:30a",
+				"reason": "training"
+			}
+		],
+		"scheduleLastUpdated": "2026-12-12",
 		"programs": [
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Sunday",
 				"startTime": "7:30a",
-				"endTime": "8:30a",
+				"endTime": "9:30a",
 				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Lap Swim",
@@ -4500,39 +4520,6 @@
 					"access:drop-in",
 					"activity:lap",
 					"program:lap"
-				]
-			},
-			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Sunday",
-				"startTime": "9:00a",
-				"endTime": "10:30a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn to Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
-				]
-			},
-			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Sunday",
-				"startTime": "10:30a",
-				"endTime": "11:00a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
-				"programNameCanonical": "Adult Swim Lessons",
-				"title": "Adult Swim Lessons",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"audience:adult",
-					"program:adult-lessons"
 				]
 			},
 			{
@@ -4604,36 +4591,36 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Family Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "10:15a",
 				"endTime": "11:30a",
-				"lanes": null,
+				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Learn to Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
+				"programNameOriginal": "Rec/Family Swim",
+				"programNameCanonical": "Family Swim",
+				"title": "Rec/Family Swim",
 				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
+					"access:drop-in",
+					"activity:family",
+					"activity:rec",
+					"program:family"
 				]
 			},
 			{
-				"programName": "Adult Swim Lessons",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "10:15a",
 				"endTime": "11:30a",
-				"lanes": null,
+				"lanes": 3,
 				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
-				"programNameCanonical": "Adult Swim Lessons",
-				"title": "Adult Swim Lessons",
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Lap Swim",
 				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"audience:adult",
-					"program:adult-lessons"
+					"access:drop-in",
+					"activity:lap",
+					"program:lap"
 				]
 			},
 			{
@@ -4671,22 +4658,6 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Monday",
-				"startTime": "4:00p",
-				"endTime": "5:30p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn to Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
-				]
-			},
-			{
 				"programName": "Rentals / Private Use",
 				"dayOfWeek": "Monday",
 				"startTime": "4:00p",
@@ -4700,23 +4671,6 @@
 					"access:rental",
 					"activity:rental",
 					"program:rentals"
-				]
-			},
-			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Monday",
-				"startTime": "5:30p",
-				"endTime": "6:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
-				"programNameCanonical": "Adult Swim Lessons",
-				"title": "Adult Swim Lessons",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"audience:adult",
-					"program:adult-lessons"
 				]
 			},
 			{
@@ -4758,7 +4712,7 @@
 				"endTime": "12:00p",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
+				"programNameOriginal": "Senior / Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
 				"tags": [
@@ -4841,7 +4795,7 @@
 				"endTime": "10:45a",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/Therapy Swim",
+				"programNameOriginal": "Senior / Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
 				"tags": [
@@ -4902,22 +4856,6 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Wednesday",
-				"startTime": "4:00p",
-				"endTime": "5:30p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn to Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
-				]
-			},
-			{
 				"programName": "Rentals / Private Use",
 				"dayOfWeek": "Wednesday",
 				"startTime": "4:00p",
@@ -4931,23 +4869,6 @@
 					"access:rental",
 					"activity:rental",
 					"program:rentals"
-				]
-			},
-			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Wednesday",
-				"startTime": "5:30p",
-				"endTime": "6:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
-				"programNameCanonical": "Adult Swim Lessons",
-				"title": "Adult Swim Lessons",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"audience:adult",
-					"program:adult-lessons"
 				]
 			},
 			{
@@ -4973,7 +4894,7 @@
 				"endTime": "12:00p",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
+				"programNameOriginal": "Senior/Therapy Swim",
 				"programNameCanonical": "Senior Swim / Therapy Swim",
 				"title": "Senior/Therapy Swim",
 				"tags": [
@@ -5074,10 +4995,10 @@
 		"shortName": "Sava",
 		"address": "2695 19th Ave, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Sava-Pool-220",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30037",
-		"scheduleSeason": "Fall 2026",
-		"scheduleStartDate": "2026-08-29",
-		"scheduleEndDate": "2026-12-12",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30664",
+		"scheduleSeason": "Winter Holiday 2026",
+		"scheduleStartDate": "2025-12-22",
+		"scheduleEndDate": "2026-01-02",
 		"lanes": null,
 		"closure": {
 			"summary": "Sava Pool is closed for annual maintenance from December 2 through December 21.",
@@ -5085,39 +5006,33 @@
 			"startDate": "2026-12-02",
 			"endDate": "2026-12-21",
 			"indefinite": false,
+			"seasonal": false,
+			"reopens": null,
 			"sourceUrl": null,
-			"reason": "annual maintenance",
+			"reason": "maintenance",
 			"scope": "whole-pool",
 			"source": "pattern+model",
 			"suppressPrograms": true,
 			"confidence": 1,
 			"disagreement": null
 		},
-		"scheduledClosures": [
-			{
-				"startDate": "2026-12-01",
-				"endDate": "2026-12-19",
-				"startTime": null,
-				"endTime": null,
-				"reason": "annual maintenance"
-			}
-		],
-		"scheduleLastUpdated": "2026-12-05",
+		"scheduledClosures": [],
+		"scheduleLastUpdated": "2026-12-12",
 		"programs": [
 			{
-				"programName": "High School Swim Programs",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "7:30a",
 				"endTime": "9:00a",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "SFUSD",
-				"programNameCanonical": "High School Swim Programs",
-				"title": "SFUSD",
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Lap Swim",
 				"tags": [
-					"access:school-group",
-					"activity:school",
-					"program:school"
+					"access:drop-in",
+					"activity:lap",
+					"program:lap"
 				]
 			},
 			{
@@ -5257,7 +5172,7 @@
 				"programName": "Lap Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "2:30p",
-				"endTime": "3:30p",
+				"endTime": "5:30p",
 				"lanes": 4,
 				"notes": null,
 				"programNameOriginal": "Lap Swim",
@@ -5273,7 +5188,7 @@
 				"programName": "Family Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "2:30p",
-				"endTime": "3:30p",
+				"endTime": "5:30p",
 				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Family Swim",
@@ -5283,39 +5198,6 @@
 					"access:drop-in",
 					"activity:family",
 					"program:family"
-				]
-			},
-			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Wednesday",
-				"startTime": "4:00p",
-				"endTime": "5:30p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Swim Lesson",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Swim Lesson",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
-				]
-			},
-			{
-				"programName": "Adult Swim Lessons",
-				"dayOfWeek": "Wednesday",
-				"startTime": "5:30p",
-				"endTime": "6:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Adult Swim Lessons",
-				"programNameCanonical": "Adult Swim Lessons",
-				"title": "Adult Swim Lessons",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"audience:adult",
-					"program:adult-lessons"
 				]
 			},
 			{
@@ -5352,19 +5234,19 @@
 				]
 			},
 			{
-				"programName": "High School Swim Programs",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "7:30a",
 				"endTime": "9:30a",
 				"lanes": null,
 				"notes": null,
-				"programNameOriginal": "SFUSD",
-				"programNameCanonical": "High School Swim Programs",
-				"title": "SFUSD",
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Lap Swim",
 				"tags": [
-					"access:school-group",
-					"activity:school",
-					"program:school"
+					"access:drop-in",
+					"activity:lap",
+					"program:lap"
 				]
 			},
 			{
@@ -5391,7 +5273,7 @@
 				"startTime": "12:30p",
 				"endTime": "3:00p",
 				"lanes": null,
-				"notes": null,
+				"notes": "CLOSED12/24 FOR STAFF TRAINING",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -5407,7 +5289,7 @@
 				"startTime": "3:30p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": null,
+				"notes": "Starts at 2:30 p.m. on the 4th Thursday of the month after staff training",
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
 				"title": "Lap Swim",
@@ -5470,27 +5352,10 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Friday",
-				"startTime": "11:30a",
-				"endTime": "12:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Preschool Swim Lessons",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Preschool Swim Lessons",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"audience:preschool",
-					"program:kids-lessons"
-				]
-			},
-			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Friday",
 				"startTime": "12:00p",
-				"endTime": "3:30p",
+				"endTime": "3:00p",
 				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Lap Swim",
@@ -5503,25 +5368,41 @@
 				]
 			},
 			{
-				"programName": "Swim Lessons (General/Youth/Community)",
+				"programName": "Lap Swim",
 				"dayOfWeek": "Friday",
-				"startTime": "4:00p",
-				"endTime": "5:30p",
-				"lanes": null,
+				"startTime": "3:30p",
+				"endTime": "5:00p",
+				"lanes": 4,
 				"notes": null,
-				"programNameOriginal": "Swim Lessons",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Swim Lessons",
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": "Lap Swim",
+				"title": "Lap Swim",
 				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
+					"access:drop-in",
+					"activity:lap",
+					"program:lap"
 				]
 			},
 			{
 				"programName": "Family Swim",
 				"dayOfWeek": "Friday",
-				"startTime": "6:00p",
+				"startTime": "3:30p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Family Swim",
+				"programNameCanonical": "Family Swim",
+				"title": "Family Swim",
+				"tags": [
+					"access:drop-in",
+					"activity:family",
+					"program:family"
+				]
+			},
+			{
+				"programName": "Family Swim",
+				"dayOfWeek": "Friday",
+				"startTime": "5:30p",
 				"endTime": "7:30p",
 				"lanes": null,
 				"notes": null,
@@ -5539,7 +5420,7 @@
 				"dayOfWeek": "Saturday",
 				"startTime": "9:00a",
 				"endTime": "11:00a",
-				"lanes": 4,
+				"lanes": null,
 				"notes": null,
 				"programNameOriginal": "Lap Swim",
 				"programNameCanonical": "Lap Swim",
@@ -5548,22 +5429,6 @@
 					"access:drop-in",
 					"activity:lap",
 					"program:lap"
-				]
-			},
-			{
-				"programName": "Swim Lessons (General/Youth/Community)",
-				"dayOfWeek": "Saturday",
-				"startTime": "9:00a",
-				"endTime": "11:00a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Learn To Swim",
-				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
-				"title": "Learn to Swim",
-				"tags": [
-					"access:registration",
-					"activity:lessons",
-					"program:kids-lessons"
 				]
 			},
 			{
