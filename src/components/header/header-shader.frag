@@ -1,3 +1,12 @@
+// This source is compiled twice on WebGL 2. PROJECT_LIGHT uses the
+// surface functions in a vertex shader. The display pass also runs on
+// WebGL 1 and uses the analytic determinant when no light map is available.
+#ifdef PROJECT_LIGHT
+#define texture2D texture
+#else
+uniform highp vec2 u_lightTexel; // zero for the single-pass lens
+uniform sampler2D u_light;
+#endif
 precision highp float;
 
 // ============================================================================
@@ -9,6 +18,7 @@ uniform float u_time;
 uniform sampler2D u_water;  // simulated heightfield, r = height
 uniform vec2 u_waterTexel;  // 1.0 / simulation resolution
 uniform float u_tilePx;     // tile edge in device px (integer CSS px * density)
+uniform float u_ambientFrequency;
 uniform vec2 u_bandFade;    // antialias fade for ambient wave groups B and C
 // 1.0 normally; 0.0 where the GPU cannot linearly filter a float texture, in
 // which case the sim's second derivative is garbage (see createSimBuffers) and
@@ -60,7 +70,8 @@ const float SIM_SLOPE_GAIN = 12.0;
 // drips make; it still applies to a hard click, which is why CLICK_AMP and the
 // pointer dent depths are held low.
 const float SIM_CURV_GAIN = 0.600;
-// Ceiling on the curvature the SIMULATION alone may put into the caustic lens.
+// Limit the slope of new dents during projection. In the analytic fallback
+// this limits curvature instead, as described below.
 //
 // A settled ripple sits in the tens; a drip in the frame it lands contributes
 // ~580 after the gain above. That is far enough past the first fold that the
@@ -115,53 +126,26 @@ const float GUST_DEPTH = 0.60;
 const float GUST_RATE = 0.05;
 
 // --- Caustics ---
-// THE master dial: how far below the surface the floor sits, times the
-// refractive bend. Measured against the 12-wave spectrum, this trades "are
-// there caustic folds at all" against "how much of the frame is past the first
-// fold", where this single-branch model wrongly renders a dark core:
-//   0.020 -> no folds anywhere, just smooth shimmer
-//   0.030 -> 0.07% folded, almost no filaments
-//   0.048 -> ~3% folded, ~6% bright filaments   <- here
-//   0.065 -> 12% folded
-//   0.090 -> 25% folded, dark cores everywhere
-// Raise it for a denser, hotter caustic web; lower it for soft dapple.
+// Scales the lateral travel of a ray in header heights. Overlapping
+// triangles add their light in the projected pass. The single-pass
+// fallback needs a smaller gain to avoid dark cores past a fold.
 const float CAUSTIC_DEPTH = 0.048;
-// Width of the Lorentzian core that keeps 1/|det| finite. NOT a safety clamp —
-// it sets both the peak brightness (~1/CAUSTIC_SOFT, measured 8.14 at this
-// value) and the on-screen width of a filament. Lower for thinner, hotter
-// lines; RAISE THIS FIRST if the caustics crawl or sparkle as they move,
-// because a sub-pixel-wide bright line aliases.
+// Widens the solar-disc filter. Also softens the reciprocal of the
+// determinant in the analytic fallback.
 const float CAUSTIC_SOFT = 0.14;
 // Where the highlight reaches half brightness, in units of focus excess.
 // Lower = more of the frame lights up; higher = only the hottest cores.
 const float CAUSTIC_KNEE = 1.2;
-// Fractional spread of CAUSTIC_DEPTH across R/G/B. Blue refracts more than
-// red, so each channel focuses at a slightly different depth. Water's real
-// dispersion is ~3%; 7% exaggerates it to stay visible at 8-bit. This replaces
-// the old per-channel pow() fake and puts the fringe on the correct side.
+// Weight of the colour fringe. The fallback uses a fractional spread
+// of CAUSTIC_DEPTH across R/G/B.
 const float CAUSTIC_DISPERSION = 0.07;
-// Overall highlight brightness and shadow depth. The shadow is larger than the
-// old 0.25 because the physical shadow is gentler than the independently
-// generated one it replaces.
-const float CAUSTIC_STRENGTH = 0.6;
-const float CAUSTIC_SHADOW = 0.45;
+// Keep the floor light quieter than the reflections on moving ripples.
+const float CAUSTIC_STRENGTH = 0.32;
+const float CAUSTIC_SHADOW = 0.26;
 
 // --- Refraction ---
-// How far the tiles are displaced by the surface slope, as a multiple of what
-// the caustic lens implies. The caustics come from the map q = p + c*grad(h)
-// with c = CAUSTIC_DEPTH: a downward ray through the surface at p lands on the
-// floor at q. A viewing ray refracts by the same law, so the floor point SEEN at
-// p is the same q — the tile refraction and the caustics are one map, and the
-// bright filaments must land where the tiles look most compressed. At 1.0 they
-// do. The old code used an unrelated constant that worked out to ~1/300 of the
-// lens, so the ambient swell bent light hard and moved the tiles not at all.
-//
-// Shipped at 0.3, not 1.0. At 1.0 the grid turns to jelly and the logo warps
-// enough to be distracting on a page whose point is the schedule below — the
-// honest reading of which is that the ambient slopes are ~10x steeper than a
-// real pool's, and the caustic web was tuned to those slopes. Reducing the
-// swell instead would be the physically consistent fix, but it would also
-// dismantle that web, so the departure is taken here, openly, on one dial.
+// Keep the refraction seen by the viewer gentler than the light
+// projection so the white letter tiles stay readable.
 const float REFRACT_SCALE = 0.3;
 // --- Glint ---
 // Converts the wave slope into the normal's tilt for the specular highlight.
@@ -304,8 +288,11 @@ void addWave(vec2 p, float t, vec2 k, float amp, float omega, float phase,
 	hess -= (amp * s) * vec3(k.x * k.x, k.y * k.y, k.x * k.y); // (xx, yy, xy)
 }
 
-void ambientSpectrum(vec2 p, float t, out float h, out vec2 grad,
+void ambientSpectrum(vec2 pos, out float h, out vec2 grad,
                      out vec2 coarseGrad, out vec3 hess) {
+	// Slow just the background. Pointer wakes and drops keep their own clock.
+	float t = u_time * 0.44;
+	vec2 p = pos * u_ambientFrequency;
 	h = 0.0;
 	grad = vec2(0.0);
 	hess = vec3(0.0);
@@ -359,6 +346,12 @@ void ambientSpectrum(vec2 p, float t, out float h, out vec2 grad,
 	addWave(p, t, vec2(-34.167, 14.103), 0.00586 * fadeC, -2.55, 4.6,  9.0, h, grad, hess);
 	addWave(p, t, vec2(-12.309, 26.303), 0.00949 * fadeC,  2.26, 3.1, 10.0, h, grad, hess);
 	addWave(p, t, vec2( 12.853, 40.978), 0.00434 * fadeC, -2.75, 1.2, 11.0, h, grad, hess);
+
+	// Shrink wave heights with wavelength squared so curvature (and thus
+	// focusing strength) stays constant as the pattern gets finer.
+	h /= u_ambientFrequency * u_ambientFrequency;
+	grad /= u_ambientFrequency;
+	coarseGrad /= u_ambientFrequency;
 }
 
 // ============================================================================
@@ -392,10 +385,6 @@ void sampleWater(vec2 screenUV, out float height, out vec2 grad, out vec3 hess) 
 	float hW  = texture2D(u_water, uv + vec2(-d.x, 0.0)).r;
 	float hN  = texture2D(u_water, uv + vec2( 0.0, d.y)).r;
 	float hS  = texture2D(u_water, uv + vec2( 0.0,-d.y)).r;
-	float hNE = texture2D(u_water, uv + vec2( d.x, d.y)).r;
-	float hNW = texture2D(u_water, uv + vec2(-d.x, d.y)).r;
-	float hSE = texture2D(u_water, uv + vec2( d.x,-d.y)).r;
-	float hSW = texture2D(u_water, uv + vec2(-d.x,-d.y)).r;
 
 	// The sim texture is sized to the canvas aspect, so its texels are square
 	// on screen and one texel spans u_waterTexel.y in uv units on BOTH axes.
@@ -413,9 +402,22 @@ void sampleWater(vec2 screenUV, out float height, out vec2 grad, out vec3 hess) 
 	// The slope is returned UNSCALED — the same units as the Hessian below before
 	// its gain — because it feeds two things that want different gains: the
 	// tile refraction, which must use SIM_CURV_GAIN so that it is the gradient of
-	// the very field whose curvature drives the caustics, and the glint, which
+	// the field used by the single-pass lens, and the glint, which
 	// keeps its own SIM_SLOPE_GAIN. main() applies each.
 	grad   = vec2(hE - hW, hN - hS) * inv2s;
+	// Only the single-pass fallback needs the four diagonal taps. The
+	// projected triangles measure compression directly from their area.
+#ifdef PROJECT_LIGHT
+	hess = vec3(0.0);
+#else
+	if (u_lightTexel.x > 0.0) {
+		hess = vec3(0.0);
+		return;
+	}
+	float hNE = texture2D(u_water, uv + vec2( d.x, d.y)).r;
+	float hNW = texture2D(u_water, uv + vec2(-d.x, d.y)).r;
+	float hSE = texture2D(u_water, uv + vec2( d.x,-d.y)).r;
+	float hSW = texture2D(u_water, uv + vec2(-d.x,-d.y)).r;
 	hess   = vec3(
 		(hE + hW - 2.0 * hC) * invss,
 		(hN + hS - 2.0 * hC) * invss,
@@ -444,6 +446,7 @@ void sampleWater(vec2 screenUV, out float height, out vec2 grad, out vec3 hess) 
 	// refraction is not.)
 	float lapMag = abs(hess.x + hess.y);
 	hess *= inversesqrt(1.0 + (lapMag * lapMag) / (SIM_CURV_MAX * SIM_CURV_MAX));
+#endif
 }
 
 // ============================================================================
@@ -509,6 +512,56 @@ float poolLights(vec2 p, float aspect) {
 	return sum;
 }
 
+#ifdef PROJECT_LIGHT
+// Project a patch of water onto the pool floor. The straight-down camera
+// needs only a scale along x to convert header heights back to screen UV.
+uniform vec2 u_grid; // row stride and padding, in vertices
+uniform vec2 u_lightSize;
+out vec2 vSource;
+
+void main() {
+	// The index already identifies a grid point, so there is no need to
+	// upload its coordinates or bind a vertex buffer.
+	int stride = int(u_grid.x);
+	vec2 cell = vec2(gl_VertexID % stride, gl_VertexID / stride) - u_grid.y;
+	vec2 aPosition = cell * 2.0 / u_lightSize;
+	vec2 aspect = vec2(u_resolution.x / u_resolution.y, 1.0);
+	float h; vec2 ambient, coarse, ripple; vec3 unused;
+	ambientSpectrum(aPosition * aspect, h, ambient, coarse, unused);
+	sampleWater(aPosition, h, ripple, unused);
+
+	// A fresh dent can be much steeper than a travelling ring. Bound its
+	// reach so a single tap can't pull light across the entire wordmark.
+	vec2 dent = ripple * (SIM_CURV_GAIN * u_simLens);
+	float limit = SIM_CURV_MAX / 42.0;
+	dent *= inversesqrt(1.0 + dot(dent, dent) / (limit * limit));
+	// Boost the broad waves for the light pass alone. The analytic lens
+	// could not tolerate folds, but here several rays can land together.
+	vec2 shift = CAUSTIC_DEPTH * ((ambient + 0.28 * coarse) * AMBIENT_WEIGHT * 3.25 + dent);
+	// Keep the maximum travel within the grid's 12% overscan.
+	shift *= inversesqrt(1.0 + dot(shift, shift) * 72.0);
+	vSource = aPosition * u_lightSize;
+	gl_Position = vec4(2.0 * (aPosition + shift / aspect) - 1.0, 0.0, 1.0);
+}
+#else
+
+vec3 projectedGain(vec2 p) {
+	// Integrate over the solar disc. Opposite weights for red and blue
+	// give a subtle fringe without extra taps.
+	vec2 dx = vec2(u_lightTexel.x, 0.0) * (0.72 + 2.0 * CAUSTIC_SOFT);
+	vec2 dy = vec2(0.0, u_lightTexel.y) * (0.72 + 2.0 * CAUSTIC_SOFT);
+	float center = texture2D(u_light, p).r;
+	float l = texture2D(u_light, p - dx).r;
+	float r = texture2D(u_light, p + dx).r;
+	float b = texture2D(u_light, p - dy).r;
+	float t = texture2D(u_light, p + dy).r;
+	float corners = texture2D(u_light, p - dx - dy).r + texture2D(u_light, p + dx - dy).r
+	              + texture2D(u_light, p - dx + dy).r + texture2D(u_light, p + dx + dy).r;
+	float gain = 1.6 * center + l + r + b + t + 0.6 * corners;
+	float fringe = (r - l + b - t) * CAUSTIC_DISPERSION * 3.0;
+	return vec3(gain + fringe, gain, gain - fringe);
+}
+
 // ============================================================================
 // MAIN
 // ============================================================================
@@ -520,29 +573,25 @@ void main() {
 	float aspect = u_resolution.x / u_resolution.y;
 	uv.x *= aspect;
 
-	float tSurface = u_time * 0.8;  // ambient wave animation speed
-	float tCaustic = u_time * 0.12; // slow drift for the tile shimmer
+	float tCaustic = u_time * 0.066; // slow drift for the tile shimmer
 
 	// --- Wave Field ---
-	// Ambient swell stays analytic; interactive ripples come from the simulated
-	// heightfield, where they expand, interfere, and reflect off the edges on
-	// their own. Both now contribute a Hessian as well as a gradient, and the
-	// caustics are derived from their sum — so a user-made ripple bends light
-	// through the same lens equation the ambient swell does.
+	// Use the same surface as the projection pass. Only the single-pass
+	// lens needs the Hessians to estimate compression.
 	float ambH; vec2 ambGrad, coarseGrad; vec3 ambHess;
-	ambientSpectrum(uv, tSurface, ambH, ambGrad, coarseGrad, ambHess);
+	ambientSpectrum(uv, ambH, ambGrad, coarseGrad, ambHess);
 
 	float simH; vec2 simGrad; vec3 simHess;
 	sampleWater(screenUV, simH, simGrad, simHess);
 
-	// Two slope fields from the same taps. `grad` is the gradient of exactly the
-	// field whose Hessian goes into the caustic determinant below (same weights,
-	// same gains), so the refraction it drives is the caustics' own map. The
-	// glint keeps a separately tuned slope, since it is a lighting effect, not a
-	// geometric one.
+	// The glint only sees the coarser waves to avoid sparkling pixels.
 	vec2 grad      = ambGrad * AMBIENT_WEIGHT + simGrad * SIM_CURV_GAIN;
 	vec3 hess      = ambHess * AMBIENT_WEIGHT + simHess;
-	vec2 glintGrad = coarseGrad * AMBIENT_WEIGHT + simGrad * SIM_SLOPE_GAIN;
+	// Steep ripple flanks used to tilt past the light and go dark. Ease
+	// their slope towards the specular angle, preserving the direction.
+	vec2 tilt = simGrad * SIM_SLOPE_GAIN;
+	float tilt2 = dot(tilt, tilt);
+	vec2 glintGrad = coarseGrad * AMBIENT_WEIGHT + tilt * inversesqrt(1.0 + 0.42 * tilt2);
 
 	// --- Tile UV Distortion ---
 	// The floor point seen through the surface at p is q = p + c*grad(h), the
@@ -551,34 +600,37 @@ void main() {
 	// axes, which is what the gradient is taken in, so no per-axis correction
 	// is needed. The two tiny sin/cos terms are the old independent shimmer,
 	// kept so dead-calm water isn't static.
-	vec2 tileUV = uv + grad * (CAUSTIC_DEPTH * REFRACT_SCALE);
+	// Limit displacement in tile units, especially on narrow screens. A
+	// fresh tap should bend the letters without tearing them apart.
+	vec2 shift = grad * (CAUSTIC_DEPTH * REFRACT_SCALE);
+	vec2 tilesMoved = shift * (u_resolution.y / u_tilePx);
+	vec2 tileUV = uv + shift * inversesqrt(1.0 + 7.0 * dot(tilesMoved, tilesMoved));
 	tileUV.x += sin(uv.y * 6.0 + tCaustic * 10.0) * 0.005;
 	tileUV.y += cos(uv.x * 3.0 + tCaustic * 11.0) * 0.005;
 
 	// --- Caustics ---
-	float lap  = hess.x + hess.y;
-	float detH = hess.x * hess.y - hess.z * hess.z;
-
-	// Blue refracts more than red, so each channel focuses at a slightly
-	// different depth. Three determinants are cheaper than the three pow()
-	// calls the old fake dispersion used, and the fringes land on the right
-	// side of the filament.
-	vec3 gain = vec3(
-		focusGain(lap, detH, CAUSTIC_DEPTH * (1.0 - CAUSTIC_DISPERSION)),
-		focusGain(lap, detH, CAUSTIC_DEPTH),
-		focusGain(lap, detH, CAUSTIC_DEPTH * (1.0 + CAUSTIC_DISPERSION))
-	);
+	vec3 gain;
+	if (u_lightTexel.x > 0.0) {
+		gain = projectedGain(tileUV / vec2(aspect, 1.0));
+	} else {
+		// Single-branch approximation on devices without projection.
+		float lap = hess.x + hess.y;
+		float detH = hess.x * hess.y - hess.z * hess.z;
+		gain = vec3(
+			focusGain(lap, detH, CAUSTIC_DEPTH * (1.0 - CAUSTIC_DISPERSION)),
+			focusGain(lap, detH, CAUSTIC_DEPTH),
+			focusGain(lap, detH, CAUSTIC_DEPTH * (1.0 + CAUSTIC_DISPERSION))
+		);
+	}
 
 	// Above 1.0 the surface converges light, below it spreads light.
 	// x/(x+knee) maps the unbounded excess into 0..1; squaring thins it into
 	// filaments rather than a general glow.
 	vec3 hi = max(gain - 1.0, 0.0);
-	vec3 causticRGB = hi / (hi + CAUSTIC_KNEE);
+	vec3 causticRGB = hi / (hi + CAUSTIC_KNEE * (u_lightTexel.x > 0.0 ? 0.50 : 1.0));
 	causticRGB *= causticRGB;
 
-	// The same determinant gives the shadow for free: where the light left, it
-	// is darker. No second pattern and no decorrelation offsets — highlight and
-	// shadow are two halves of one conserved quantity.
+	// Where the rays spread out, the same light field gives us the shadow.
 	float causticShadow = max(1.0 - gain.g, 0.0);
 	causticShadow *= causticShadow;
 
@@ -619,6 +671,10 @@ void main() {
 	vec3 textTile = vec3(0.95, 0.95, 1.0);
 	vec3 color = mix(grout, mix(tileBase, textTile, isText), tileMask);
 
+	// Give the caustics room to brighten the blue tiles while keeping the
+	// white letter tiles legible.
+	color *= mix(vec3(0.77, 0.95, 0.98), vec3(1.0), isText * tileMask);
+
 	// --- Tile Bevel ---
 	// Fake a pillowed edge: near each tile border, tilt the surface outward
 	// (sign(bg) picks the direction, the smoothstep ramps the tilt in over the
@@ -644,13 +700,17 @@ void main() {
 		color += vec3(0.04, 0.22, 0.30) * lamps * (1.0 - u_daylight) * 0.35;
 	}
 
+	// Let the lettering hold its contrast even between the lamps at night.
+	float letter = tileMask * isText;
+	causticShadow *= 1.0 - 0.9 * letter;
+	causticRGB *= mix(0.72, 1.0, u_daylight) * (1.0 - 0.5 * letter);
+	color += vec3(0.08, 0.11, 0.12) * letter * (1.0 - u_daylight);
+
 	// --- Caustic Lighting ---
 	// Caustics are focused direct sunlight, so they fade with it at twilight
 	// and are gone at night.
 	vec3 shadowColor = vec3(0.2, 0.35, 0.45);
 	color = mix(color, color * shadowColor, causticShadow * CAUSTIC_SHADOW * u_daylight);
-	// causticRGB already carries physical dispersion, so the old per-channel
-	// pow() fringing is gone; only the tint survives.
 	color += vec3(0.85, 0.95, 0.98) * causticRGB * CAUSTIC_STRENGTH * u_daylight;
 	// the lamps' own caustics, aqua, strongest near the lamps; the 0.35 floor
 	// is light bounced around the whole pool, so the web never dies out
@@ -678,27 +738,23 @@ void main() {
 	color = mix(color, color * rippleShadow, 0.3 * trough / (1.0 + trough));
 
 	// --- Specular Glint ---
-	// Blinn-Phong: a facet reflects the light into the eye when its normal lies
-	// along the HALF-VECTOR between the light and view directions, not along the
-	// light itself. The viewer looks straight down, so with the light at ~41
-	// degrees off vertical the half-vector sits at ~20 — and the old dot(N, L)
-	// form peaked at a 41-degree tilt, which no ripple here reaches, so the
-	// glint only ever saw the shoulder of its own lobe. Flat water still
-	// reflects nothing: dot(up, H)^64 is ~0.01. Reads glintGrad (wave groups
-	// A+B only) so the finest ripples cannot turn pow 64 into crawling speckle,
-	// and fades with the local ripple strength so the ambient swell alone does
-	// not sparkle. lightDir points toward the off-screen upper-left light; 64
-	// is the glint tightness (higher = smaller, sharper sparkles); 0.05 sets how
-	// much sim slope counts as "full-strength" ripple; 0.4 is the brightness.
-	// At night it is a streetlight's warm glint.
+	// Blinn-Phong glint from the upper-left. Give the rest of the ring
+	// a softer sky reflection, independent of the light on the tiles.
 	vec3 surfN = normalize(vec3(-glintGrad * GLINT_SLOPE, 1.0));
 	vec3 lightDir = normalize(vec3(-0.35, 0.55, 0.75));
 	vec3 halfVec = normalize(lightDir + vec3(0.0, 0.0, 1.0));
 	float spec = pow(max(dot(surfN, halfVec), 0.0), 64.0);
-	float rippleEnergy = min(length(simGrad * SIM_SLOPE_GAIN) * 0.05, 1.0);
+	// Height divided by slope approximates the distance to the steep
+	// face of a passing ripple. A highlight along that face stays narrow
+	// as the ring expands. Flat water contributes nothing.
+	float rippleEnergy = tilt2 / (tilt2 + 28.0);
+	float rim = dot(simGrad, simGrad);
+	float rise = simH * 100.0;
+	rim /= rim + rise * rise + 0.3;
 	vec3 glintCol = mix(vec3(1.0, 0.82, 0.55) * NIGHT_GLINT, vec3(1.0, 0.98, 0.92), u_daylight);
-	color += glintCol * spec * rippleEnergy * 0.4;
+	color += glintCol * rippleEnergy * (0.07 + 0.32 * spec + 0.29 * rim);
 
 	// --- Output ---
 	gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }
+#endif
