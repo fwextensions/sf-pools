@@ -3,6 +3,7 @@ import { headerHeightPx } from "./HeaderPlaceholder";
 import { mountWater, type WaterOptions } from "./water";
 import { QuadRenderer } from "./webgl";
 
+jest.mock("./caustic.frag", () => "focus");
 jest.mock("./header-shader.frag", () => "display");
 jest.mock("./water-sim.frag", () => "simulation");
 jest.mock("./webgl", () => ({ QuadRenderer: { create: jest.fn() } }));
@@ -12,7 +13,7 @@ jest.mock("./webgl", () => ({ QuadRenderer: { create: jest.fn() } }));
  * animation frames, so a test can play out any frame rate and count the passes
  * that actually reach the GPU.
  */
-function setup(opts: WaterOptions = {}, filtering = "native") {
+function setup(opts: WaterOptions = {}, filtering = "native", project = true) {
 	let now = 0;
 	let nextId = 1;
 	let viewportWidth = 1440;
@@ -37,8 +38,18 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 	});
 	const display = program();
 	const sim = program();
+	const rays = program();
+	const makeLight = (cols: number, rows: number) => ({
+		width: cols * 2, height: rows * 2,
+		target: { tex: { light: true }, fbo: {} },
+		draw: jest.fn(), dispose: jest.fn(),
+	});
+	const projection = jest.fn((_prog: unknown, cols: number, rows: number): ReturnType<typeof makeLight> | null =>
+		makeLight(cols, rows));
 	const renderer = {
 		filtering,
+		projectionProgram: jest.fn(() => project ? rays : null),
+		projection,
 		program: jest.fn().mockReturnValueOnce(display).mockReturnValueOnce(sim),
 		createTarget: jest.fn(() => ({ tex: {}, fbo: {} })),
 		createViewTarget: jest.fn(() => filtering === "copy" ? { tex: { view: true }, fbo: {} } : null),
@@ -92,7 +103,7 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 		viewportWidth = w;
 	}
 
-	return { water, frame, frames, move, passes, sim, display, canvas, renderer, setViewportWidth };
+	return { water, frame, frames, move, passes, sim, display, rays, canvas, renderer, setViewportWidth };
 }
 
 beforeEach(() => {
@@ -245,12 +256,57 @@ describe("failure", () => {
 	});
 });
 
+describe("projected caustics", () => {
+	it("projects the filtered water once per display frame, including a still", () => {
+		const s = setup({ getUniforms: () => ({ CAUSTIC_DEPTH: 0.07 }) }, "copy");
+		s.frame(0);
+		const result = s.renderer.projection.mock.results[0];
+		if (result.type !== "return" || !result.value) throw new Error("Missing light map");
+		const light = result.value;
+		expect(light.draw).toHaveBeenCalledTimes(1);
+		expect(s.rays.setTexture).toHaveBeenCalledWith("u_water", { view: true }, 0);
+		expect(s.rays.set1f).toHaveBeenCalledWith("CAUSTIC_DEPTH", 0.07);
+		expect(s.display.setTexture).toHaveBeenCalledWith("u_light", light.target.tex, 1);
+		expect(s.display.set2f).toHaveBeenCalledWith("u_lightTexel", 1 / light.width, 1 / light.height);
+		expect(s.frames.size).toBe(0);
+		s.water.remove();
+		expect(light.dispose).toHaveBeenCalledTimes(1);
+		expect(s.rays.dispose).toHaveBeenCalledTimes(1);
+	});
+
+	it("releases the old grid and falls back if the new target cannot be allocated", () => {
+		const s = setup();
+		s.frame(0);
+		const result = s.renderer.projection.mock.results[0];
+		if (result.type !== "return" || !result.value) throw new Error("Missing light map");
+		const light = result.value;
+		s.renderer.projection.mockReturnValueOnce(null);
+		s.setViewportWidth(390);
+		s.water.resize();
+		s.frame(100);
+		expect(light.dispose).toHaveBeenCalledTimes(1);
+		expect(light.draw).toHaveBeenCalledTimes(1);
+		expect(s.display.set2f).toHaveBeenCalledWith("u_lightTexel", 0, 0);
+		expect(s.passes(s.display)).toBe(2);
+		s.water.remove();
+	});
+
+	it("keeps the single-pass lens on WebGL 1", () => {
+		const s = setup({}, "native", false);
+		s.frame(0);
+		expect(s.renderer.projection).not.toHaveBeenCalled();
+		expect(s.display.set2f).toHaveBeenCalledWith("u_lightTexel", 0, 0);
+		expect(s.passes(s.display)).toBe(1);
+		s.water.remove();
+	});
+});
+
 describe("filtered view of the sim", () => {
 	function lens(s: ReturnType<typeof setup>) {
 		return s.display.set1f.mock.calls.find(([name]) => name === "u_simLens")?.[1];
 	}
 	function waterTexture(s: ReturnType<typeof setup>) {
-		return s.display.setTexture.mock.calls.at(-1)?.[1];
+		return s.display.setTexture.mock.calls.find(([name]) => name === "u_water")?.[1];
 	}
 
 	it("samples the sim itself where it filters", () => {

@@ -1,3 +1,4 @@
+import causticFragShader from "./caustic.frag";
 import displayFragShader from "./header-shader.frag";
 import simFragShader from "./water-sim.frag";
 import { headerHeightPx, TILE_MAX_PX, tileCssPx } from "./HeaderPlaceholder";
@@ -12,7 +13,7 @@ import {
 	dueBucket,
 	hash01,
 } from "./wave-schedule";
-import { QuadRenderer, type Filtering, type Program, type Target } from "./webgl";
+import { QuadRenderer, type Filtering, type Program, type Projection, type Target } from "./webgl";
 
 // Size the simulation by CSS pixels, not a fixed texel count, so ripples
 // have the same on-screen wavelength, dent size, and speed on every device.
@@ -325,6 +326,19 @@ export function mountWater(
 		return null;
 	}
 
+	// The display shader doubles as the grid vertex shader so both use
+	// exactly the same surface, including the lab's live overrides. Retain
+	// the single-pass lens if a driver can't run the projection.
+	let projectShader: Program | null = null;
+	let light: Projection | null = null;
+	try {
+		projectShader = renderer.projectionProgram(
+			"#version 300 es\n#define PROJECT_LIGHT\n" + (opts.displaySrc ?? displayFragShader), causticFragShader
+		);
+	} catch (error) {
+		console.warn("Using the single-pass header lens:", error);
+	}
+
 	let simRead: Target | null = null;
 	let simWrite: Target | null = null;
 	// A filtered copy of simRead, made each frame for the display pass where
@@ -418,6 +432,8 @@ export function mountWater(
 		renderer.deleteTarget(simRead);
 		renderer.deleteTarget(simWrite);
 		renderer.deleteTarget(simView);
+		light?.dispose();
+		light = null;
 		simRead = null;
 		simWrite = null;
 		simView = null;
@@ -441,6 +457,12 @@ export function mountWater(
 		if (needsView) simView = renderer.createViewTarget(simWidth, simHeight);
 		simTexel = [1 / simWidth, 1 / simHeight];
 		simDims = [simWidth, simHeight];
+		if (projectShader) {
+			// A large preview (the social card) needs fewer vertices than sim
+			// texels. Keep both axes at the same scale and the grid bounded.
+			const scale = Math.min(1, 72 / simHeight);
+			light = renderer.projection(projectShader, Math.round(simWidth * scale), Math.round(simHeight * scale));
+		}
 
 		// One uv unit spans u_resolution.y device px, so a wave of magnitude k
 		// has wavelength TAU * height / k. Fade a band out below AA_CUTOFF_PX
@@ -572,6 +594,19 @@ export function mountWater(
 	}
 
 	// --- the frame -----------------------------------------------------------
+
+	function setSurface(shader: Program, water: WebGLTexture, time: number, tunables: Record<string, number> | null) {
+		shader.use();
+		if (tunables) {
+			for (const k in tunables) shader.set1f(k, tunables[k]);
+		}
+		shader.set2f("u_resolution", width * density, height * density);
+		shader.set1f("u_time", time);
+		shader.setTexture("u_water", water, 0);
+		shader.set2f("u_waterTexel", simTexel[0], simTexel[1]);
+		shader.set2f("u_bandFade", bandFade[0], bandFade[1]);
+		shader.set1f("u_simLens", simLens);
+	}
 
 	function draw() {
 		if (!width || !height) return;
@@ -779,17 +814,20 @@ export function mountWater(
 			waterTex = simView;
 		}
 
-		// --- render the pool ---
-		displayShader.use();
-		if (tunables) {
-			for (const k in tunables) displayShader.set1f(k, tunables[k]);
+		// Project light from the same simulation step that refracts the tiles.
+		if (light && projectShader) {
+			setSurface(projectShader, waterTex.tex, shaderTime, tunables);
+			light.draw();
 		}
-		displayShader.set2f("u_resolution", width * d, height * d);
-		displayShader.set1f("u_time", shaderTime);
-		displayShader.setTexture("u_water", waterTex.tex, 0);
-		displayShader.set2f("u_waterTexel", simTexel[0], simTexel[1]);
-		displayShader.set2f("u_bandFade", bandFade[0], bandFade[1]);
-		displayShader.set1f("u_simLens", simLens);
+
+		setSurface(displayShader, waterTex.tex, shaderTime, tunables);
+		// Keep the sampler complete if allocation failed after a resize.
+		displayShader.setTexture("u_light", light ? light.target.tex : waterTex.tex, light ? 1 : 0);
+		if (light) {
+			displayShader.set2f("u_lightTexel", 1 / light.width, 1 / light.height);
+		} else {
+			displayShader.set2f("u_lightTexel", 0, 0);
+		}
 		displayShader.set1f("u_daylight", sun);
 		// integer-CSS-px tile edge, in device px; the CSS placeholder computes
 		// the identical value as min(22px, round(down, 100vw / 33, 1px))
@@ -911,6 +949,9 @@ export function mountWater(
 		renderer.deleteTarget(simRead);
 		renderer.deleteTarget(simWrite);
 		renderer.deleteTarget(simView);
+		light?.dispose();
+		light = null;
+		projectShader?.dispose();
 		displayShader.dispose();
 		simShader.dispose();
 		renderer.dispose();
