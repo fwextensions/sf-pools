@@ -18,6 +18,7 @@ uniform float u_time;
 uniform sampler2D u_water;  // simulated heightfield, r = height
 uniform vec2 u_waterTexel;  // 1.0 / simulation resolution
 uniform float u_tilePx;     // tile edge in device px (integer CSS px * density)
+uniform float u_ambientFrequency;
 uniform vec2 u_bandFade;    // antialias fade for ambient wave groups B and C
 // 1.0 normally; 0.0 where the GPU cannot linearly filter a float texture, in
 // which case the sim's second derivative is garbage (see createSimBuffers) and
@@ -138,11 +139,9 @@ const float CAUSTIC_KNEE = 1.2;
 // Weight of the colour fringe. The fallback uses a fractional spread
 // of CAUSTIC_DEPTH across R/G/B.
 const float CAUSTIC_DISPERSION = 0.07;
-// Overall highlight brightness and shadow depth. The shadow is larger than the
-// old 0.25 because the physical shadow is gentler than the independently
-// generated one it replaces.
-const float CAUSTIC_STRENGTH = 0.6;
-const float CAUSTIC_SHADOW = 0.45;
+// Keep the floor light quieter than the reflections on moving ripples.
+const float CAUSTIC_STRENGTH = 0.32;
+const float CAUSTIC_SHADOW = 0.26;
 
 // --- Refraction ---
 // Keep the refraction seen by the viewer gentler than the light
@@ -289,8 +288,11 @@ void addWave(vec2 p, float t, vec2 k, float amp, float omega, float phase,
 	hess -= (amp * s) * vec3(k.x * k.x, k.y * k.y, k.x * k.y); // (xx, yy, xy)
 }
 
-void ambientSpectrum(vec2 p, float t, out float h, out vec2 grad,
+void ambientSpectrum(vec2 pos, out float h, out vec2 grad,
                      out vec2 coarseGrad, out vec3 hess) {
+	// Slow just the background. Pointer wakes and drops keep their own clock.
+	float t = u_time * 0.44;
+	vec2 p = pos * u_ambientFrequency;
 	h = 0.0;
 	grad = vec2(0.0);
 	hess = vec3(0.0);
@@ -344,6 +346,12 @@ void ambientSpectrum(vec2 p, float t, out float h, out vec2 grad,
 	addWave(p, t, vec2(-34.167, 14.103), 0.00586 * fadeC, -2.55, 4.6,  9.0, h, grad, hess);
 	addWave(p, t, vec2(-12.309, 26.303), 0.00949 * fadeC,  2.26, 3.1, 10.0, h, grad, hess);
 	addWave(p, t, vec2( 12.853, 40.978), 0.00434 * fadeC, -2.75, 1.2, 11.0, h, grad, hess);
+
+	// Shrink wave heights with wavelength squared so curvature (and thus
+	// focusing strength) stays constant as the pattern gets finer.
+	h /= u_ambientFrequency * u_ambientFrequency;
+	grad /= u_ambientFrequency;
+	coarseGrad /= u_ambientFrequency;
 }
 
 // ============================================================================
@@ -519,7 +527,7 @@ void main() {
 	vec2 aPosition = cell * 2.0 / u_lightSize;
 	vec2 aspect = vec2(u_resolution.x / u_resolution.y, 1.0);
 	float h; vec2 ambient, coarse, ripple; vec3 unused;
-	ambientSpectrum(aPosition * aspect, u_time * 0.8, h, ambient, coarse, unused);
+	ambientSpectrum(aPosition * aspect, h, ambient, coarse, unused);
 	sampleWater(aPosition, h, ripple, unused);
 
 	// A fresh dent can be much steeper than a travelling ring. Bound its
@@ -540,8 +548,8 @@ void main() {
 vec3 projectedGain(vec2 p) {
 	// Integrate over the solar disc. Opposite weights for red and blue
 	// give a subtle fringe without extra taps.
-	vec2 dx = vec2(u_lightTexel.x, 0.0) * (1.0 + 2.0 * CAUSTIC_SOFT);
-	vec2 dy = vec2(0.0, u_lightTexel.y) * (1.0 + 2.0 * CAUSTIC_SOFT);
+	vec2 dx = vec2(u_lightTexel.x, 0.0) * (0.72 + 2.0 * CAUSTIC_SOFT);
+	vec2 dy = vec2(0.0, u_lightTexel.y) * (0.72 + 2.0 * CAUSTIC_SOFT);
 	float center = texture2D(u_light, p).r;
 	float l = texture2D(u_light, p - dx).r;
 	float r = texture2D(u_light, p + dx).r;
@@ -565,14 +573,13 @@ void main() {
 	float aspect = u_resolution.x / u_resolution.y;
 	uv.x *= aspect;
 
-	float tSurface = u_time * 0.8;  // ambient wave animation speed
-	float tCaustic = u_time * 0.12; // slow drift for the tile shimmer
+	float tCaustic = u_time * 0.066; // slow drift for the tile shimmer
 
 	// --- Wave Field ---
 	// Use the same surface as the projection pass. Only the single-pass
 	// lens needs the Hessians to estimate compression.
 	float ambH; vec2 ambGrad, coarseGrad; vec3 ambHess;
-	ambientSpectrum(uv, tSurface, ambH, ambGrad, coarseGrad, ambHess);
+	ambientSpectrum(uv, ambH, ambGrad, coarseGrad, ambHess);
 
 	float simH; vec2 simGrad; vec3 simHess;
 	sampleWater(screenUV, simH, simGrad, simHess);
@@ -580,7 +587,11 @@ void main() {
 	// The glint only sees the coarser waves to avoid sparkling pixels.
 	vec2 grad      = ambGrad * AMBIENT_WEIGHT + simGrad * SIM_CURV_GAIN;
 	vec3 hess      = ambHess * AMBIENT_WEIGHT + simHess;
-	vec2 glintGrad = coarseGrad * AMBIENT_WEIGHT + simGrad * SIM_SLOPE_GAIN;
+	// Steep ripple flanks used to tilt past the light and go dark. Ease
+	// their slope towards the specular angle, preserving the direction.
+	vec2 tilt = simGrad * SIM_SLOPE_GAIN;
+	float tilt2 = dot(tilt, tilt);
+	vec2 glintGrad = coarseGrad * AMBIENT_WEIGHT + tilt * inversesqrt(1.0 + 0.42 * tilt2);
 
 	// --- Tile UV Distortion ---
 	// The floor point seen through the surface at p is q = p + c*grad(h), the
@@ -662,7 +673,7 @@ void main() {
 
 	// Give the caustics room to brighten the blue tiles while keeping the
 	// white letter tiles legible.
-	color *= mix(vec3(0.64, 0.91, 0.96), vec3(1.0), isText * tileMask);
+	color *= mix(vec3(0.77, 0.95, 0.98), vec3(1.0), isText * tileMask);
 
 	// --- Tile Bevel ---
 	// Fake a pillowed edge: near each tile border, tilt the surface outward
@@ -727,26 +738,21 @@ void main() {
 	color = mix(color, color * rippleShadow, 0.3 * trough / (1.0 + trough));
 
 	// --- Specular Glint ---
-	// Blinn-Phong: a facet reflects the light into the eye when its normal lies
-	// along the HALF-VECTOR between the light and view directions, not along the
-	// light itself. The viewer looks straight down, so with the light at ~41
-	// degrees off vertical the half-vector sits at ~20 — and the old dot(N, L)
-	// form peaked at a 41-degree tilt, which no ripple here reaches, so the
-	// glint only ever saw the shoulder of its own lobe. Flat water still
-	// reflects nothing: dot(up, H)^64 is ~0.01. Reads glintGrad (wave groups
-	// A+B only) so the finest ripples cannot turn pow 64 into crawling speckle,
-	// and fades with the local ripple strength so the ambient swell alone does
-	// not sparkle. lightDir points toward the off-screen upper-left light; 64
-	// is the glint tightness (higher = smaller, sharper sparkles); 0.05 sets how
-	// much sim slope counts as "full-strength" ripple; 0.4 is the brightness.
-	// At night it is a streetlight's warm glint.
+	// Blinn-Phong glint from the upper-left. Give the rest of the ring
+	// a softer sky reflection, independent of the light on the tiles.
 	vec3 surfN = normalize(vec3(-glintGrad * GLINT_SLOPE, 1.0));
 	vec3 lightDir = normalize(vec3(-0.35, 0.55, 0.75));
 	vec3 halfVec = normalize(lightDir + vec3(0.0, 0.0, 1.0));
 	float spec = pow(max(dot(surfN, halfVec), 0.0), 64.0);
-	float rippleEnergy = min(length(simGrad * SIM_SLOPE_GAIN) * 0.05, 1.0);
+	// Height divided by slope approximates the distance to the steep
+	// face of a passing ripple. A highlight along that face stays narrow
+	// as the ring expands. Flat water contributes nothing.
+	float rippleEnergy = tilt2 / (tilt2 + 28.0);
+	float rim = dot(simGrad, simGrad);
+	float rise = simH * 100.0;
+	rim /= rim + rise * rise + 0.3;
 	vec3 glintCol = mix(vec3(1.0, 0.82, 0.55) * NIGHT_GLINT, vec3(1.0, 0.98, 0.92), u_daylight);
-	color += glintCol * spec * rippleEnergy * 0.4;
+	color += glintCol * rippleEnergy * (0.07 + 0.32 * spec + 0.29 * rim);
 
 	// --- Output ---
 	gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);

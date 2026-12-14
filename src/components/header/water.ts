@@ -39,6 +39,9 @@ const IMPULSE_BASE = 0.08;
 const IMPULSE_PER_PX = 0.005;
 const IMPULSE_MAX = 0.5;
 const CLICK_AMP = 0.7; // clicks still splash harder than moves (was 1.2)
+// Fit more caustic cells across a phone. Use the same scale for the
+// spectrum and its antialiasing thresholds.
+const AMBIENT_FREQUENCY = 1.85;
 const MAX_PIXEL_DENSITY = 1.5; // retina resolution is invisible on blurry water
 
 // Scroll-driven swell: inertia responds to acceleration, not velocity, so
@@ -471,7 +474,7 @@ export function mountWater(
 		const AA_CUTOFF_PX = 8.0;
 		const heightPx = height * density;
 		const fade = (k: number) => {
-			const lambdaPx = (Math.PI * 2 * heightPx) / k;
+			const lambdaPx = (Math.PI * 2 * heightPx) / (k * AMBIENT_FREQUENCY);
 			const t = Math.min(Math.max((lambdaPx - AA_CUTOFF_PX) / AA_CUTOFF_PX, 0), 1);
 			return t * t * (3 - 2 * t); // smoothstep
 		};
@@ -604,6 +607,7 @@ export function mountWater(
 		shader.set1f("u_time", time);
 		shader.setTexture("u_water", water, 0);
 		shader.set2f("u_waterTexel", simTexel[0], simTexel[1]);
+		shader.set1f("u_ambientFrequency", AMBIENT_FREQUENCY);
 		shader.set2f("u_bandFade", bandFade[0], bandFade[1]);
 		shader.set1f("u_simLens", simLens);
 	}
