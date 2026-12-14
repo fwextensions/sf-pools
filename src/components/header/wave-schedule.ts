@@ -63,7 +63,7 @@ export function createSimClock(): SimClock {
  * against wall clock (scroll position, most obviously) as stale rather than as
  * a real change, since it accumulated while nothing was being drawn.
  */
-export function advanceSimClock(clock: SimClock, realTime: number): {
+export function advanceSimClock(clock: SimClock, realTime: number, pacedIdle = false): {
 	simTime: number;
 	stalled: boolean;
 } {
@@ -75,7 +75,10 @@ export function advanceSimClock(clock: SimClock, realTime: number): {
 	const stalled = !first && realDelta > STALL_THRESHOLD;
 
 	clock.lastRealTime = realTime;
-	clock.frameDt = Math.min(realDelta, MAX_FRAME_DT);
+	// At the idle rate the pacer has already counted out one full tick.
+	// On e.g. 75Hz displays these land 2 then 3 refreshes apart. Clamping
+	// only the long intervals would slow the water by 10%.
+	clock.frameDt = pacedIdle && realDelta > 0 ? MAX_FRAME_DT : Math.min(realDelta, MAX_FRAME_DT);
 	clock.simTime += clock.frameDt;
 
 	return { simTime: clock.simTime, stalled };
@@ -115,7 +118,7 @@ export function takeSimSteps(
 export const MAX_DRAW_RATE = 60;
 
 export type FramePacer = {
-	/** frames owed, in units of 1/MAX_DRAW_RATE */
+	/** frames owed at the current draw rate */
 	budget: number;
 	/** real time at the previous call, or -1 before the first */
 	lastRealTime: number;
@@ -127,7 +130,7 @@ export function createFramePacer(): FramePacer {
 
 /**
  * Whether the animation frame at `realTime` should be drawn, or skipped to
- * hold the draw rate to MAX_DRAW_RATE. A 60Hz display draws every frame, 120Hz
+ * hold the requested rate. At full speed 60Hz draws every frame, 120Hz
  * every other one, and 90Hz or 144Hz a 2-3 mix that averages 60.
  *
  * The 0.9 threshold absorbs timestamp jitter, which would otherwise make a
@@ -135,12 +138,12 @@ export function createFramePacer(): FramePacer {
  * keeps a long gap from banking frames it can never spend: at most one frame
  * draws per callback anyway.
  */
-export function frameDue(pacer: FramePacer, realTime: number): boolean {
+export function frameDue(pacer: FramePacer, realTime: number, drawRate = MAX_DRAW_RATE): boolean {
 	const realDelta = pacer.lastRealTime < 0
 		? 0
 		: Math.max(realTime - pacer.lastRealTime, 0);
 	pacer.lastRealTime = realTime;
-	pacer.budget = Math.min(pacer.budget + realDelta * MAX_DRAW_RATE, 2);
+	pacer.budget = Math.min(pacer.budget + realDelta * drawRate, 2);
 	if (pacer.budget < 0.9) return false;
 	pacer.budget -= 1;
 	return true;

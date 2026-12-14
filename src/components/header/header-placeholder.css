@@ -7,14 +7,10 @@
    uses and the canvas sizing mirrors. */
 
 .header-placeholder {
-	/* The shader's base colors from header-shader.frag, seen through its
-	   water: WATER_TINT multiplies everything under the surface by
-	   (0.86, 0.97, 1.0), and on screen the result measures about
-	   (0.86, 0.96, 0.98) of the untinted render, so each base color here is
-	   scaled by that. */
-	--grout: #3d7591; /* vec3(0.28, 0.48, 0.58) tinted */
-	--tile-blue: #65bedf; /* vec3(0.459, 0.776, 0.894) tinted */
-	--text-tile: #d0e8fa; /* vec3(0.95, 0.95, 1.0) tinted */
+	/* Approximate the shallow and deep ends of the animated floor. */
+	--grout: #307fa8;
+	--tile-blue: #43a1cf;
+	--text-tile: #cceafa;
 
 	/* Two grout-line gradients form the grid. The grout is 12% of a tile, with
 	   half at each end of a pattern cell, so the lines straddle the cell
@@ -33,7 +29,7 @@
 	background-image:
 		var(--grout-lines),
 		/* The shader's pillowed bevel: `color += color * dot(slope, light) *
-		   0.14`, with the light from the upper left, so the top and left
+		   0.095`, with the light from the upper left, so the top and left
 		   edges brighten and the bottom and right darken
 		   (normalize(-0.35, 0.55) weights up and down over across about
 		   1.6:1). The across band runs 270deg, right to left, so its stops
@@ -74,7 +70,8 @@
 		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(255, 255, 255, 0.05) 0 90deg, transparent 90deg),
 		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(0, 0, 0, 0.045) 0 90deg, transparent 90deg),
 		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(255, 255, 255, 0.06) 0 90deg, transparent 90deg),
-		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(0, 0, 0, 0.04) 0 90deg, transparent 90deg);
+		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(0, 0, 0, 0.04) 0 90deg, transparent 90deg),
+		linear-gradient(#48abd6, #3d99c9);
 	background-size:
 		/* grout and bevel */
 		var(--tile) var(--tile),
@@ -95,7 +92,8 @@
 		calc(2 * var(--tile)) calc(7 * var(--tile)),
 		calc(11 * var(--tile)) calc(3 * var(--tile)),
 		calc(13 * var(--tile)) calc(5 * var(--tile)),
-		calc(17 * var(--tile)) calc(2 * var(--tile));
+		calc(17 * var(--tile)) calc(2 * var(--tile)),
+		100% 100%;
 	/* The shader's grid origin is gl_FragCoord (0,0) = bottom-left, so anchor
 	   there; when the height isn't a whole number of tiles, the partial row
 	   lands at the top like the canvas. The variation markers sit x, y tiles
@@ -163,17 +161,16 @@
 	}
 }
 
-/* Night, when HeaderAnimation sets data-night on the placeholder's host. The
-   shader multiplies the pool by a dim blue after dark and lights it from the
-   walls; this multiplies the day placeholder by the ratio of the night
-   water's average color to the day placeholder's (#3587bc over #68b6d7 in
-   a 390px wide render), which leaves out the lamps but gets the overall
-   brightness right. */
+/* Darken the floor and the white mosaic together at night. The soft pools of
+   light near the two walls stand in for the shader's submerged lamps. */
 .header-placeholder-night {
 	position: absolute;
 	inset: 0;
 	display: none;
-	background-color: #82bdde;
+	background:
+		radial-gradient(ellipse 160px 130px at 50% 0, #e6faff, transparent 100%) 0 0 / 460px 100% repeat-x,
+		radial-gradient(ellipse 160px 130px at 50% 100%, #e6faff, transparent 100%) 230px 0 / 460px 100% repeat-x,
+		#88a4c8;
 	mix-blend-mode: multiply;
 }
 
