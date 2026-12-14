@@ -310,6 +310,46 @@ export type Projection = {
 	dispose: () => void;
 };
 
+/**
+ * A multisampled byte buffer the projection draws into before it is resolved
+ * into the light map. A focused triangle can be thinner than a light-map
+ * pixel. Sampled once per pixel, it lights the pixels whose centres it
+ * happens to cover at many times the average brightness and misses the rest,
+ * so a filament breaks into beads that crawl along it as the water moves.
+ * Coverage samples spread its light over the pixels it actually crosses.
+ * Null where the driver offers no multisampling, which only costs the
+ * smoothing.
+ */
+// iPhones and most phones stop at 4. Desktop GPUs take 8, which smooths the
+// thinnest filaments a little further. MAX_SAMPLES caps it either way.
+const PROJECTION_SAMPLES = 8;
+
+function multisampleTarget(gl: WebGL2RenderingContext, width: number, height: number) {
+	const max = gl.getParameter(gl.MAX_SAMPLES) as number;
+	const count = Math.min(PROJECTION_SAMPLES, max || 0);
+	if (count < 2) return null;
+	const rbo = gl.createRenderbuffer();
+	const fbo = gl.createFramebuffer();
+	if (!rbo || !fbo) {
+		gl.deleteRenderbuffer(rbo);
+		gl.deleteFramebuffer(fbo);
+		return null;
+	}
+	gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
+	gl.renderbufferStorageMultisample(gl.RENDERBUFFER, count, gl.R8, width, height);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+	gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rbo);
+	const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+	if (!ok) {
+		gl.deleteRenderbuffer(rbo);
+		gl.deleteFramebuffer(fbo);
+		return null;
+	}
+	return { rbo, fbo };
+}
+
 function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: number, rows: number): Projection | null {
 	const pad = Math.ceil(rows * 0.12);
 	const nx = cols + 2 * pad;
@@ -327,6 +367,7 @@ function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: numbe
 		gl.deleteTexture(target.tex);
 		return null;
 	}
+	const samples = multisampleTarget(gl, width, height);
 
 	const indices = new Uint16Array(nx * ny * 6);
 	let i = 0;
@@ -349,7 +390,7 @@ function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: numbe
 	return {
 		target, width, height,
 		draw() {
-			gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, samples ? samples.fbo : target.fbo);
 			gl.viewport(0, 0, width, height);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 			prog.set2f("u_grid", nx + 1, pad);
@@ -359,8 +400,21 @@ function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: numbe
 			gl.blendFunc(gl.ONE, gl.ONE);
 			gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
 			gl.disable(gl.BLEND);
+			if (samples) {
+				// Averaging the samples turns each pixel into the share of
+				// every triangle's light that lands in it.
+				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, samples.fbo);
+				gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target.fbo);
+				gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+				gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+			}
 		},
 		dispose() {
+			if (samples) {
+				gl.deleteFramebuffer(samples.fbo);
+				gl.deleteRenderbuffer(samples.rbo);
+			}
 			gl.deleteBuffer(elements);
 			gl.deleteFramebuffer(target.fbo);
 			gl.deleteTexture(target.tex);
