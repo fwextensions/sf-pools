@@ -80,39 +80,37 @@ const float SIM_CURV_MAX = 30.0;
 // --- Ambient spectrum ---
 // Weight of the analytic swell relative to the (SIM_*_GAIN-scaled) simulation.
 // The swell carries the daylight pattern even before the first drip.
-const float AMBIENT_WEIGHT = 0.76;
+const float AMBIENT_WEIGHT = 0.46;
 
 // --- Caustics ---
 // Distance to the floor times the refractive bend. Too much pushes the
 // light past the first fold, where the single-branch model loses detail.
-// Raise it for a denser, hotter caustic web; lower it for soft dapple.
+// Raise it for more variation in brightness along the light paths.
 const float CAUSTIC_DEPTH = 0.048;
-// A wider core at det = 0 keeps the finest filaments from sparkling.
-const float CAUSTIC_SOFT = 0.075;
+// Soften both the focus peak and the thin core of each filament.
+const float CAUSTIC_SOFT = 0.13;
 // Where the highlight reaches half brightness, in units of focus excess.
 // Lower = more of the frame lights up; higher = only the hottest cores.
 const float CAUSTIC_KNEE = 3.8;
 // Fractional spread of CAUSTIC_DEPTH across R/G/B. Blue refracts more than
 // red, so each channel focuses at a slightly different depth.
 const float CAUSTIC_DISPERSION = 0.03;
-// Overall highlight brightness and shadow depth. The shadow is larger than the
-// old 0.25 because the physical shadow is gentler than the independently
-// generated one it replaces.
-const float CAUSTIC_STRENGTH = 0.88;
-const float CAUSTIC_SHADOW = 0.54;
+// Overall highlight brightness and shadow depth.
+const float CAUSTIC_STRENGTH = 0.56;
+const float CAUSTIC_SHADOW = 0.40;
 
 // --- Refraction ---
 // Fraction of the refracted ray displacement to apply to the mosaic.
 // Keep the grid legible through the stronger lens, especially on small tiles.
-const float REFRACT_SCALE = 0.15;
+const float REFRACT_SCALE = 0.25;
 // --- Glint ---
 // Converts the wave slope into the normal's tilt for the specular highlight.
 // Physically this would be 1.0 (the normal of z = h(x,y) is (-grad, 1)), but
 // the slopes in this shader are ~10x steeper than any real pool, so the glint
 // would fire everywhere; this scales them back into a range where only the
 // steeper flanks catch the light.
-const float GLINT_SLOPE = 0.14;
-const float SKY_REFLECTION = 0.18;
+const float GLINT_SLOPE = 0.21;
+const float SKY_REFLECTION = 0.12;
 
 // --- The water itself ---
 // Absorption: water takes out red first, so a white tile a metre down reads as
@@ -126,7 +124,7 @@ const float POOL_LIGHTS = 1.0;
 // surface back onto the floor, and the ripples focus it the same way they focus
 // sunlight, so the web stays alive around each lamp after dark. Without it the
 // night water only bends the tiles and loses its depth.
-const float NIGHT_CAUSTICS = 0.86;
+const float NIGHT_CAUSTICS = 0.72;
 // Glint off the ripples at night, from the streetlights around the pool.
 const float NIGHT_GLINT = 1.0;
 
@@ -218,7 +216,7 @@ void ambientSpectrum(vec2 p, float t, out float h, out vec2 grad,
 	hess = vec3(0.0);
 
 	float fadeB = u_bandFade.x;
-	float fadeC = u_bandFade.y * 1.85;
+	float fadeC = u_bandFade.y;
 
 	// Headings follow the golden angle: wave i points at (i * 137.508) mod 180
 	// degrees. This is not decoration — the caustic filaments of a wave train
@@ -256,9 +254,6 @@ void ambientSpectrum(vec2 p, float t, out float h, out vec2 grad,
 	// locally when evaluating derivatives: the lens sees the transported
 	// waves without taking a third derivative of the carrier.
 	p += coarseGrad * 0.026;
-	// Bias the lens toward the short waves so it draws fine ribbons
-	// instead of flooding the tile faces with broad patches of light.
-	hess *= 0.70;
 
 	// --- Group C: ripple, |k| 29-43.
 	addWave(p, t, vec2( 29.137, 10.641), 0.00832 * fadeC,  2.34, 0.8, u_gust[2].x, h, grad, hess);
@@ -381,6 +376,43 @@ float focusGain(float lap, float detH, float c) {
 	return (1.0 + CAUSTIC_SOFT) / (d + CAUSTIC_SOFT); // exactly 1.0 on flat water
 }
 
+// The lens alone outlines closed loops where it folds. Trace longer
+// branching paths along warped Voronoi edges, then use the lens to light
+// short stretches of each path. A tilted frame keeps them off the grout.
+float filament(vec2 uv, vec2 slope, float focus) {
+	// Bend mostly across the slope. Displacing straight down it pinches
+	// the lines into broad spots exactly where the lens is brightest.
+	vec2 p = (uv + mat2(0.029, 0.050, -0.050, 0.029) * slope) * 2.45;
+	p = mat2(0.91, 0.41, -0.41, 0.91) * p + vec2(10.1, 2.3);
+	// Reuse the slow wave envelopes for drift and relative site motion.
+	// Jitter stays inside each cell, so only its eight neighbours matter
+	// near a seam. The inner loop needs no texture fetches or trig.
+	vec2 drift = vec2(u_gust[0].y, u_gust[2].w) - 1.0;
+	p += 0.26 * drift;
+	vec2 spread = 0.76 + (u_gust[1].xz - 1.0) * 0.17;
+	vec2 cell = floor(p);
+	vec2 local = p - cell;
+	vec2 nearest = vec2(8.0);
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 offset = vec2(float(x), float(y));
+			vec2 id = cell + offset;
+			vec2 seed = mat2(0.763, -0.521, 0.389, 0.927) * id;
+			vec2 jitter = fract(seed * (seed + 2.73));
+			vec2 d = offset + 0.5 + (jitter - 0.5) * spread - local;
+			float r = dot(d, d);
+			nearest = vec2(min(nearest.x, r), min(nearest.y, max(nearest.x, r)));
+		}
+	}
+	// The distance gap vanishes at a shared edge. Give the bright core
+	// a soft shoulder and keep it wide enough to sample at low density.
+	vec2 distances = sqrt(nearest);
+	float gap = distances.y - distances.x;
+	float width = max(3.0 / u_resolution.y, CAUSTIC_SOFT * (0.092 + 0.069 * min(focus, 1.5)));
+	float core = 1.0 / (1.0 + gap * gap / (width * width));
+	return core * (0.09 + 0.91 * smoothstep(0.42, 1.68, focus));
+}
+
 // ============================================================================
 // NIGHT: underwater pool lights in the two long walls
 // ============================================================================
@@ -472,9 +504,13 @@ void main() {
 	vec3 causticRGB = hi / (hi + CAUSTIC_KNEE);
 	causticRGB *= causticRGB;
 
-	// The same determinant gives the shadow for free: where the light left, it
-	// is darker. No second pattern and no decorrelation offsets — highlight and
-	// shadow are two halves of one conserved quantity.
+	// A little extra short-wave slope breaks up the straight segments.
+	// Fade the web out with the swell for the lab's simulation-only mode.
+	vec2 fineSlope = (ambGrad - coarseGrad) * AMBIENT_WEIGHT;
+	float strand = filament(uv, grad + 0.28 * fineSlope, gain.g);
+	causticRGB += strand * min(1.0, AMBIENT_WEIGHT * 3.0);
+
+	// Where the lens spreads light, the floor falls into shadow.
 	float causticShadow = max(1.0 - gain.g, 0.0);
 	causticShadow *= causticShadow;
 
@@ -483,7 +519,7 @@ void main() {
 	// sliding over a flat patchwork of shades, so the shade changes didn't
 	// line up with the tile edges.
 	vec2 gridID = floor(tileUV * tileCountV);
-	float colorVar = mix(0.93, 1.07, hash(gridID));
+	float colorVar = mix(0.96, 1.04, hash(gridID));
 
 	// --- Text Positioning ---
 	float totalTilesH = tileCountV * aspect;
@@ -500,15 +536,13 @@ void main() {
 
 	// --- Base Color ---
 	float tileMask = tiles(tileUV, tileCountV);
-	// Pool floor falls from shallow turquoise to deeper blue. Broad
-	// changes in surface height move the boundary with the swell.
-	float depth = smoothstep(-0.25, 1.15, 1.0 - tileUV.y + 0.24 * ambH * AMBIENT_WEIGHT);
-	vec3 tileBase = mix(vec3(0.09, 0.82, 0.81), vec3(0.025, 0.46, 0.71), depth) * colorVar;
-	vec3 grout = tileBase * vec3(0.8, 0.76, 0.82);
-	vec3 textTile = vec3(1.04, 1.01, 1.0);
-	float porcelain = tileMask * isText;
-	vec3 color = mix(grout, tileBase, tileMask);
-	color = mix(color, textTile, porcelain);
+	// The lettering changes only the ceramic glaze. Every tile shares the
+	// water tint, light, shadow, refraction and bevel.
+	float depth = clamp(1.0 - tileUV.y + 0.2 * ambH * AMBIENT_WEIGHT, 0.0, 1.0);
+	vec3 tileBase = mix(vec3(0.33, 0.69, 0.84), vec3(0.28, 0.62, 0.79), depth);
+	vec3 grout = tileBase * vec3(0.70, 0.79, 0.82);
+	vec3 glaze = mix(tileBase, vec3(0.93, 0.95, 0.98), isText);
+	vec3 color = mix(grout, glaze * colorVar, tileMask);
 
 	// --- Tile Bevel ---
 	// Fake a pillowed edge: near each tile border, tilt the surface outward
@@ -529,28 +563,20 @@ void main() {
 	float lamps = 0.0;
 	if (u_daylight < 1.0) {
 		lamps = poolLights(tileUV, aspect) * POOL_LIGHTS;
-		// White mosaic scatters the lamps' light back into the water.
-		vec3 night = vec3(0.10, 0.17, 0.31) + vec3(0.58, 0.92, 0.94) * lamps;
-		night = mix(night, vec3(0.70, 0.90, 1.0) + lamps * 0.2, porcelain);
+		vec3 night = vec3(0.51, 0.52, 0.56) + vec3(0.43, 0.56, 0.62) * lamps;
+		// Blue ambient light fills the gaps between underwater lamps.
 		color *= mix(night, vec3(1.0), u_daylight);
 		color += vec3(0.06, 0.27, 0.26) * lamps * (1.0 - u_daylight) * 0.45;
 	}
 
 	// --- Caustic Lighting ---
-	// Narrow ribbons of warm sunlight at twilight, cool light from below
-	// after dark. Keep some headroom on the mosaic to retain its outline.
+	// Warm sunlight at twilight and cool light from below after dark.
 	float sunset = 4.0 * u_daylight * (1.0 - u_daylight);
-	vec3 sunColor = mix(vec3(1.22, 1.0, 0.91), vec3(1.25, 0.84, 0.54), sunset);
+	vec3 sunColor = mix(vec3(1.0, 0.99, 0.94), vec3(1.25, 0.84, 0.54), sunset);
 	float lampLight = (0.32 + min(lamps, 1.2)) * (1.0 - u_daylight) * NIGHT_CAUSTICS;
-	// Keep the brightest reflections around the perimeter. The soft
-	// falloff follows the lettering even when the tile size changes.
-	vec2 margin = abs(tileUV * tileCountV - textStart - vec2(14.5, 2.5)) - vec2(14.5, 2.5);
-	float openWater = smoothstep(-1.5, 2.5, max(margin.x, margin.y));
 	vec3 light = sunColor * u_daylight + vec3(0.55, 0.94, 1.0) * lampLight;
-	color *= 1.0 - 0.12 * (1.0 - openWater) * (1.0 - porcelain);
-	float shadow = causticShadow * CAUSTIC_SHADOW * (u_daylight + 0.5 * lampLight);
-	color *= 1.0 - shadow * (1.0 - 0.72 * porcelain);
-	color += mix(0.48, 1.0, openWater) * light * causticRGB * CAUSTIC_STRENGTH * (1.0 - 0.72 * porcelain);
+	color *= 1.0 - causticShadow * CAUSTIC_SHADOW * (u_daylight + 0.5 * lampLight);
+	color += light * causticRGB * CAUSTIC_STRENGTH;
 
 	// --- Water ---
 	// Absorption: red goes first, so white tiles read pale aqua through the

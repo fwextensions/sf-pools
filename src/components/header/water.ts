@@ -42,11 +42,12 @@ const IMPULSE_MAX = 0.5;
 const CLICK_AMP = 0.7; // clicks still splash harder than moves (was 1.2)
 // Cap display shading independently of the simulation. A phone can keep
 // its fine grout lines, while a Retina laptop needn't shade 650k pixels.
-const MAX_HEADER_PIXELS = 360_000;
+const MAX_HEADER_PIXELS = 300_000;
 const ACTIVE_MS = 1250;
 const GUST_DEPTH = 0.60;
 const GUST_RATE = 0.05;
-const MAX_PIXEL_DENSITY = 1.5; // retina resolution is invisible on blurry water
+const MAX_PIXEL_DENSITY = 1.35;
+const EXPORT_PIXEL_DENSITY = 1.5;
 
 // Scroll-driven swell: inertia responds to acceleration, not velocity, so
 // the water sloshes when scrolling starts, stops, or jerks — a steady
@@ -493,13 +494,14 @@ export function mountWater(
 
 	function setSize(w: number) {
 		width = w;
-		density = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_DENSITY) * pageZoom();
+		const densityLimit = opts.getHeight ? EXPORT_PIXEL_DENSITY : MAX_PIXEL_DENSITY;
+		density = Math.min(window.devicePixelRatio || 1, densityLimit) * pageZoom();
 		// the zoomed-in height from page-zoom.ts when there is one, so the canvas
 		// stays the height of the header it fills
 		height = opts.getHeight ? opts.getHeight() : zoomedHeaderHeightPx() || headerHeightPx(w);
 		// Preserve the social preview's explicit export resolution. Snap the
 		// capped height first so the last row still lands on the edge.
-		const capped = !opts.getHeight && width * height * density * density > MAX_HEADER_PIXELS;
+		const capped = !opts.getHeight && Math.round(width * density) * Math.round(height * density) > MAX_HEADER_PIXELS;
 		if (capped) {
 			density = Math.floor(Math.sqrt(MAX_HEADER_PIXELS * height / width)) / height;
 		}

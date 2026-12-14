@@ -44,12 +44,12 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "CAUSTIC_DEPTH", domain: "display", group: "Caustics",
 		label: "Refraction depth", min: 0.01, max: 0.12, step: 0.001,
-		hint: "The master dial. How far below the surface the floor sits. Too low and the determinant never reaches zero, so there are no filaments at all — just soft shimmer. Too high and much of the frame is past the first fold, where this single-branch model renders a dark core but a real pool is bright.",
+		hint: "How far below the surface the floor sits. Raise it for stronger tile refraction and greater variation in brightness along each filament.",
 	},
 	{
 		name: "CAUSTIC_SOFT", domain: "display", group: "Caustics",
 		label: "Filament softness", min: 0.03, max: 0.5, step: 0.005,
-		hint: "Width of the Lorentzian core keeping 1/|det| finite. Sets both peak brightness (~1/this) and on-screen filament width. Raise it first if the caustics crawl or sparkle — a sub-pixel bright line aliases.",
+		hint: "Raise this to broaden the light paths and soften the brightest peaks. A minimum width keeps the lines from sparkling at low resolution.",
 	},
 	{
 		name: "CAUSTIC_KNEE", domain: "display", group: "Caustics",

@@ -138,20 +138,20 @@ describe("frame loop", () => {
 		s.water.remove();
 	});
 
-	it("bounds high-DPI shading without reducing phone or export detail", () => {
+	it("bounds high-DPI shading and preserves the social export resolution", () => {
 		const s = setup({}, "native", 3);
 		for (const width of [1440, 1920, 3840, 390]) {
 			s.setViewportWidth(width);
 			s.water.resize();
-			expect(s.canvas.width * s.canvas.height).toBeLessThanOrEqual(360_000);
+			expect(s.canvas.width * s.canvas.height).toBeLessThanOrEqual(300_000);
 			expect(s.canvas.style).toMatchObject({ width: width + "px" });
 		}
-		expect(s.canvas.width).toBe(585);
+		expect(s.canvas.width).toBe(527);
 		s.water.remove();
 
-		const card = setup({ getWidth: () => 1280, getHeight: () => 640 });
-		expect(card.canvas.width).toBe(1280);
-		expect(card.canvas.height).toBe(640);
+		const card = setup({ getWidth: () => 1280, getHeight: () => 640 }, "native", 2);
+		expect(card.canvas.width).toBe(1920);
+		expect(card.canvas.height).toBe(960);
 		card.water.remove();
 	});
 

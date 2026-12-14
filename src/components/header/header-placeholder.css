@@ -8,9 +8,9 @@
 
 .header-placeholder {
 	/* Approximate the shallow and deep ends of the animated floor. */
-	--grout: #126f91;
-	--tile-blue: #149abf;
-	--text-tile: #e4faff;
+	--grout: #307fa8;
+	--tile-blue: #43a1cf;
+	--text-tile: #cceafa;
 
 	/* Two grout-line gradients form the grid. The grout is 12% of a tile, with
 	   half at each end of a pattern cell, so the lines straddle the cell
@@ -71,7 +71,7 @@
 		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(0, 0, 0, 0.045) 0 90deg, transparent 90deg),
 		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(255, 255, 255, 0.06) 0 90deg, transparent 90deg),
 		conic-gradient(from 270deg at var(--tile) var(--tile), rgba(0, 0, 0, 0.04) 0 90deg, transparent 90deg),
-		linear-gradient(#16c4ce, #0a6eb1);
+		linear-gradient(#48abd6, #3d99c9);
 	background-size:
 		/* grout and bevel */
 		var(--tile) var(--tile),
@@ -138,7 +138,6 @@
    the floor by a column. */
 .header-placeholder-text {
 	position: absolute;
-	z-index: 1;
 	/* centered as is, for Safari before 15.4, which has no round(); the
 	   @supports below snaps it to the grid */
 	left: calc((100vw - 29 * var(--tile)) / 2);
@@ -162,16 +161,16 @@
 	}
 }
 
-/* Darken the floor beneath the white mosaic at night. The soft pools of
+/* Darken the floor and the white mosaic together at night. The soft pools of
    light near the two walls stand in for the shader's submerged lamps. */
 .header-placeholder-night {
 	position: absolute;
 	inset: 0;
 	display: none;
 	background:
-		radial-gradient(ellipse 160px 130px at 50% 0, #dcffff, transparent 100%) 0 0 / 460px 100% repeat-x,
-		radial-gradient(ellipse 160px 130px at 50% 100%, #dcffff, transparent 100%) 230px 0 / 460px 100% repeat-x,
-		#3872a9;
+		radial-gradient(ellipse 160px 130px at 50% 0, #e6faff, transparent 100%) 0 0 / 460px 100% repeat-x,
+		radial-gradient(ellipse 160px 130px at 50% 100%, #e6faff, transparent 100%) 230px 0 / 460px 100% repeat-x,
+		#88a4c8;
 	mix-blend-mode: multiply;
 }
 

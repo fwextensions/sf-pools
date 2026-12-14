@@ -24,8 +24,8 @@ function withConstsZeroed(src: string, names: string[]) {
 
 // The pinned water's background by day and by night, as RGB, for the bar
 // Safari 26 colors from it (see the effect below).
-const STRIP_DAY = [0x1c, 0x80, 0xb6];
-const STRIP_NIGHT = [0x0c, 0x5e, 0x98];
+const STRIP_DAY = [0x40, 0x99, 0xc6];
+const STRIP_NIGHT = [0x2e, 0x80, 0xb5];
 
 function stripColor(sun: number) {
 	const [r, g, b] = STRIP_NIGHT.map((night, i) => Math.round(night + (STRIP_DAY[i] - night) * sun));
