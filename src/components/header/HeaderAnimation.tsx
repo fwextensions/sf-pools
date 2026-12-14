@@ -24,8 +24,8 @@ function withConstsZeroed(src: string, names: string[]) {
 
 // The pinned water's background by day and by night, as RGB, for the bar
 // Safari 26 colors from it (see the effect below).
-const STRIP_DAY = [0x7b, 0xbc, 0xda];
-const STRIP_NIGHT = [0x2c, 0x5f, 0x8e];
+const STRIP_DAY = [0x1c, 0x80, 0xb6];
+const STRIP_NIGHT = [0x0c, 0x5e, 0x98];
 
 function stripColor(sun: number) {
 	const [r, g, b] = STRIP_NIGHT.map((night, i) => Math.round(night + (STRIP_DAY[i] - night) * sun));
@@ -57,7 +57,7 @@ export default function HeaderAnimation()
 		// clock. It hit-tests just inside the top of the screen, walks up to the
 		// first fixed or sticky element, and takes the first plain
 		// background-color on the way; with none, the bar showed the day
-		// water's light blue all night. So the pinned water gets a background
+		// water's blue all night. So the pinned water gets a background
 		// that follows the sun like the water does: the day color is what
 		// Safari showed before, and the night one the darker tiles between the
 		// pool lights. data-night switches the placeholder to its night look

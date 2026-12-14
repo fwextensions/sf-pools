@@ -9,6 +9,8 @@ import {
 	createFramePacer,
 	createSimClock,
 	frameDue,
+	MAX_DRAW_RATE,
+	MAX_FRAME_DT,
 	dueBucket,
 	hash01,
 } from "./wave-schedule";
@@ -38,6 +40,12 @@ const IMPULSE_BASE = 0.08;
 const IMPULSE_PER_PX = 0.005;
 const IMPULSE_MAX = 0.5;
 const CLICK_AMP = 0.7; // clicks still splash harder than moves (was 1.2)
+// Cap display shading independently of the simulation. A phone can keep
+// its fine grout lines, while a Retina laptop needn't shade 650k pixels.
+const MAX_HEADER_PIXELS = 360_000;
+const ACTIVE_MS = 1250;
+const GUST_DEPTH = 0.60;
+const GUST_RATE = 0.05;
 const MAX_PIXEL_DENSITY = 1.5; // retina resolution is invisible on blurry water
 
 // Scroll-driven swell: inertia responds to acceleration, not velocity, so
@@ -161,6 +169,8 @@ export type InputBus = {
 
 /** JS-side tunables, mirrored by the harness so they get sliders too. */
 export type JsParams = {
+	GUST_DEPTH: number;
+	GUST_RATE: number;
 	IMPULSE_BASE: number;
 	IMPULSE_PER_PX: number;
 	IMPULSE_MAX: number;
@@ -179,6 +189,8 @@ export type JsParams = {
 };
 
 export const JS_PARAM_DEFAULTS: JsParams = {
+	GUST_DEPTH,
+	GUST_RATE,
 	IMPULSE_BASE,
 	IMPULSE_PER_PX,
 	IMPULSE_MAX,
@@ -224,8 +236,8 @@ export type WaterOptions = {
 	 */
 	getTilePx?: () => number;
 	/**
-	 * Live overrides for the JS-side numbers, read every frame. These cannot be
-	 * uniforms: they shape the impulse BEFORE it reaches the shader.
+	 * Live overrides for the JS-side numbers, read every frame. These shape
+	 * the impulses and wave envelopes before they reach the shader.
 	 */
 	getJsParams?: () => Partial<JsParams>;
 	/** when present, replaces the pointer/scroll handling and idle drips */
@@ -344,6 +356,7 @@ export function mountWater(
 	// than left to alias into crawling speckle. Frame-invariant, so it is
 	// computed here instead of per fragment.
 	let bandFade: [number, number] = [1, 1];
+	const gust = new Float32Array(12);
 
 	// pointer impulse pending for the next sim step (consumed each frame);
 	// the prev position sweeps the dent along the swipe segment
@@ -484,8 +497,14 @@ export function mountWater(
 		// the zoomed-in height from page-zoom.ts when there is one, so the canvas
 		// stays the height of the header it fills
 		height = opts.getHeight ? opts.getHeight() : zoomedHeaderHeightPx() || headerHeightPx(w);
-		canvas.width = Math.round(width * density);
+		// Preserve the social preview's explicit export resolution. Snap the
+		// capped height first so the last row still lands on the edge.
+		const capped = !opts.getHeight && width * height * density * density > MAX_HEADER_PIXELS;
+		if (capped) {
+			density = Math.floor(Math.sqrt(MAX_HEADER_PIXELS * height / width)) / height;
+		}
 		canvas.height = Math.round(height * density);
+		canvas.width = capped ? Math.floor(width * density) : Math.round(width * density);
 		canvas.style.width = `${width}px`;
 		canvas.style.height = `${height}px`;
 		createSimBuffers();
@@ -573,7 +592,7 @@ export function mountWater(
 
 	// --- the frame -----------------------------------------------------------
 
-	function draw() {
+	function draw(pacedIdle: boolean) {
 		if (!width || !height) return;
 		if (!simRead || !simWrite || (needsView && !simView)) {
 			// The GPU refused the buffers at the last resize. Try once more, and
@@ -589,7 +608,7 @@ export function mountWater(
 		// frame was too long to be one — the tab was backgrounded, or the device
 		// could not keep up — so anything measured as a per-frame difference
 		// against the outside world is stale rather than a real change.
-		const { simTime: time, stalled } = advanceSimClock(simClock, nowSeconds());
+		const { simTime: time, stalled } = advanceSimClock(simClock, nowSeconds(), pacedIdle);
 		if (stalled) checkPending = true;
 		if (time - shaderEpoch > SHADER_TIME_MAX_S ||
 			(stalled && time - shaderEpoch > SHADER_TIME_REBASE_S)) {
@@ -785,7 +804,15 @@ export function mountWater(
 			for (const k in tunables) displayShader.set1f(k, tunables[k]);
 		}
 		displayShader.set2f("u_resolution", width * d, height * d);
+		// The envelope changes with time alone. Compute its twelve sines
+		// once here, instead of repeating them at every display pixel.
+		// Golden-angle phases and staggered rates avoid synchronized gusts.
+		for (let i = 0; i < gust.length; i++) {
+			const rate = js.GUST_RATE * (0.6 + 0.8 * ((i * 0.6180339887) % 1));
+			gust[i] = 1 + js.GUST_DEPTH * Math.sin(2 * Math.PI * rate * shaderTime + i * 2.39996);
+		}
 		displayShader.set1f("u_time", shaderTime);
+		displayShader.set4fv("u_gust[0]", gust);
 		displayShader.setTexture("u_water", waterTex.tex, 0);
 		displayShader.set2f("u_waterTexel", simTexel[0], simTexel[1]);
 		displayShader.set2f("u_bandFade", bandFade[0], bandFade[1]);
@@ -857,8 +884,11 @@ export function mountWater(
 			lastScrollY = opts.input ? opts.input.scrollY : window.scrollY;
 			lastScrollDelta = 0;
 		}
-		if (needsDraw || frameDue(pacer, rafTime / 1000)) {
-			draw();
+		// A slow swell needs only 30 draws/s. Pointer and scroll impulses
+		// restore full cadence, and the lab keeps its panes in lockstep.
+		const idle = !opts.input && simClock.simTime * 1000 - lastInteractionTime >= ACTIVE_MS;
+		if (needsDraw || frameDue(pacer, rafTime / 1000, idle ? 1 / MAX_FRAME_DT : MAX_DRAW_RATE)) {
+			draw(idle && !needsDraw);
 			needsDraw = false;
 		}
 		if (looping) rafId = requestAnimationFrame(frame);
