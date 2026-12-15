@@ -627,7 +627,11 @@ void main() {
 	// x/(x+knee) maps the unbounded excess into 0..1; squaring thins it into
 	// filaments rather than a general glow.
 	vec3 hi = max(gain - 1.0, 0.0);
-	vec3 causticRGB = hi / (hi + CAUSTIC_KNEE * (u_lightTexel.x > 0.0 ? 0.50 : 1.0));
+	// The projected light map keeps adding where folds overlap, so give it
+	// a wider knee: a single filament stays thin and moderate, and the
+	// crossings, at two or three times its gain, still come out brighter.
+	bool projected = u_lightTexel.x > 0.0;
+	vec3 causticRGB = hi / (hi + CAUSTIC_KNEE * (projected ? 2.5 : 1.0));
 	causticRGB *= causticRGB;
 
 	// Where the rays spread out, the same light field gives us the shadow.
@@ -711,7 +715,7 @@ void main() {
 	// and are gone at night.
 	vec3 shadowColor = vec3(0.2, 0.35, 0.45);
 	color = mix(color, color * shadowColor, causticShadow * CAUSTIC_SHADOW * u_daylight);
-	color += vec3(0.85, 0.95, 0.98) * causticRGB * CAUSTIC_STRENGTH * u_daylight;
+	color += vec3(0.85, 0.95, 0.98) * causticRGB * CAUSTIC_STRENGTH * (projected ? 2.2 : 1.0) * u_daylight;
 	// the lamps' own caustics, aqua, strongest near the lamps; the 0.35 floor
 	// is light bounced around the whole pool, so the web never dies out
 	float lampLight = (0.35 + min(lamps, 1.2)) * (1.0 - u_daylight) * NIGHT_CAUSTICS;

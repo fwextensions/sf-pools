@@ -42,6 +42,8 @@ const CLICK_AMP = 0.7; // clicks still splash harder than moves (was 1.2)
 // Fit more caustic cells across a phone. Use the same scale for the
 // spectrum and its antialiasing thresholds.
 const AMBIENT_FREQUENCY = 1.85;
+// Light-projection grid cells per simulation texel, on each axis.
+const PROJECTION_CELLS_PER_TEXEL = 2;
 const MAX_PIXEL_DENSITY = 1.5; // retina resolution is invisible on blurry water
 
 // Scroll-driven swell: inertia responds to acceleration, not velocity, so
@@ -461,9 +463,12 @@ export function mountWater(
 		simTexel = [1 / simWidth, 1 / simHeight];
 		simDims = [simWidth, simHeight];
 		if (projectShader) {
-			// A large preview (the social card) needs fewer vertices than sim
-			// texels. Keep both axes at the same scale and the grid bounded.
-			const scale = Math.min(1, 72 / simHeight);
+			// Cells smaller than a sim texel bend the filaments into curves
+			// instead of the straight runs of a coarse grid, and the light map
+			// (two pixels per cell) gets fine enough for thin lines. A large
+			// preview (the social card) stops at 144 rows so the grid stays
+			// bounded; both axes keep the same scale.
+			const scale = Math.min(PROJECTION_CELLS_PER_TEXEL, 144 / simHeight);
 			light = renderer.projection(projectShader, Math.round(simWidth * scale), Math.round(simHeight * scale));
 		}
 

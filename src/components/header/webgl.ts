@@ -306,6 +306,8 @@ export type Projection = {
 	target: Target;
 	width: number;
 	height: number;
+	/** True for a half-float light map, false for bytes that clip at 1. */
+	float: boolean;
 	draw: () => void;
 	dispose: () => void;
 };
@@ -320,11 +322,15 @@ export type Projection = {
  * Null where the driver offers no multisampling, which only costs the
  * smoothing.
  */
+// A desktop-wide header at two grid cells per simulation texel needs about
+// 200k vertices; this only stops a runaway size.
+const MAX_PROJECTION_VERTICES = 1 << 20;
+
 // iPhones and most phones stop at 4. Desktop GPUs take 8, which smooths the
 // thinnest filaments a little further. MAX_SAMPLES caps it either way.
 const PROJECTION_SAMPLES = 8;
 
-function multisampleTarget(gl: WebGL2RenderingContext, width: number, height: number) {
+function multisampleTarget(gl: WebGL2RenderingContext, width: number, height: number, internal: number) {
 	const max = gl.getParameter(gl.MAX_SAMPLES) as number;
 	const count = Math.min(PROJECTION_SAMPLES, max || 0);
 	if (count < 2) return null;
@@ -336,7 +342,7 @@ function multisampleTarget(gl: WebGL2RenderingContext, width: number, height: nu
 		return null;
 	}
 	gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
-	gl.renderbufferStorageMultisample(gl.RENDERBUFFER, count, gl.R8, width, height);
+	gl.renderbufferStorageMultisample(gl.RENDERBUFFER, count, internal, width, height);
 	gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
 	gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rbo);
 	const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
@@ -354,11 +360,16 @@ function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: numbe
 	const pad = Math.ceil(rows * 0.12);
 	const nx = cols + 2 * pad;
 	const ny = rows + 2 * pad;
-	// Index 65535 is reserved for primitive restart in WebGL 2.
-	if ((nx + 1) * (ny + 1) > 65535) return null;
+	const vertices = (nx + 1) * (ny + 1);
+	if (vertices > MAX_PROJECTION_VERTICES) return null;
 	const width = cols * 2;
 	const height = rows * 2;
-	const format = { internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, linear: true };
+	// Half floats let overlapping folds keep adding light past the eight
+	// times flat water a byte can hold before it clips.
+	const float = !!gl.getExtension("EXT_color_buffer_float");
+	const format = float
+		? { internal: gl.R16F, format: gl.RED, type: gl.HALF_FLOAT, linear: true }
+		: { internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, linear: true };
 	const target = createTarget(gl, width, height, format, true);
 	if (!target) return null;
 	const elements = gl.createBuffer();
@@ -367,9 +378,12 @@ function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: numbe
 		gl.deleteTexture(target.tex);
 		return null;
 	}
-	const samples = multisampleTarget(gl, width, height);
+	const samples = multisampleTarget(gl, width, height, format.internal);
 
-	const indices = new Uint16Array(nx * ny * 6);
+	// Index 65535 is reserved for primitive restart in WebGL 2, so a
+	// grid with that many vertices needs 32-bit indices.
+	const wide = vertices > 65535;
+	const indices = wide ? new Uint32Array(nx * ny * 6) : new Uint16Array(nx * ny * 6);
 	let i = 0;
 	for (let y = 0; y < ny; y++) {
 		for (let x = 0; x < nx; x++) {
@@ -388,7 +402,7 @@ function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: numbe
 	const count = indices.length;
 
 	return {
-		target, width, height,
+		target, width, height, float,
 		draw() {
 			gl.bindFramebuffer(gl.FRAMEBUFFER, samples ? samples.fbo : target.fbo);
 			gl.viewport(0, 0, width, height);
@@ -398,7 +412,7 @@ function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: numbe
 			gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
 			gl.enable(gl.BLEND);
 			gl.blendFunc(gl.ONE, gl.ONE);
-			gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+			gl.drawElements(gl.TRIANGLES, count, wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
 			gl.disable(gl.BLEND);
 			if (samples) {
 				// Averaging the samples turns each pixel into the share of
