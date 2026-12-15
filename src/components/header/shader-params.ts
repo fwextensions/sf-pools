@@ -76,7 +76,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "SIM_CURV_GAIN", domain: "display", group: "Wave field",
 		label: "Ripple lens gain", min: 0.0, max: 1.5, step: 0.005,
-		hint: "How hard simulated ripples bend light, against the ambient swell. Reference: ambient peaks near |laplacian| 48 and a fresh pointer dent contributes ~968 before this gain. Raise it for dramatic flares where you touch; past ~0.3 dent centres fold far enough to go dark.",
+		hint: "How hard the simulated surface bends light: the caustics, and the tile refraction with them. A fresh pointer dent contributes ~968 before this gain, so the lens ceiling below keeps it from flashing.",
 	},
 	{
 		name: "SIM_SLOPE_GAIN", domain: "display", group: "Wave field",
@@ -92,21 +92,6 @@ export const PARAM_SPECS: ParamSpec[] = [
 		name: "SIM_CURV_MAX", domain: "display", group: "Wave field",
 		label: "Ripple lens ceiling", min: 5.0, max: 500.0, step: 5.0,
 		hint: "Ceiling on the curvature the simulation alone may put into the caustic lens — softens the bright-then-black flash in the frame a drip lands, without touching the settled field. It has to go LOW to do anything: at 100 the flash is indistinguishable from unlimited, and it only visibly softens around 30. Judge it by landing a drip in an A/B, not by the number. Raise toward 500 to disable.",
-	},
-	{
-		name: "AMBIENT_WEIGHT", domain: "display", group: "Wave field",
-		label: "Ambient swell weight", min: 0.0, max: 2.0, step: 0.02,
-		hint: "Weight of the 12-wave analytic swell relative to the simulation. Drop it to zero to see what user ripples alone do to the light.",
-	},
-	{
-		name: "GUST_DEPTH", domain: "display", group: "Wave field",
-		label: "Swell gusting depth", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How far each of the 12 analytic waves' amplitude swings around its nominal value. 0 = today's stationary sea; 1 = a wave can fade to nothing and return at double. Centred on 1.0, so the mean amplitude and the balance against the sim are unchanged. Filaments run perpendicular to their wave's k, so this swings the caustic web's dominant ORIENTATION over time — most of what reads as changing weather, for one sin() per wave.",
-	},
-	{
-		name: "GUST_RATE", domain: "display", group: "Wave field",
-		label: "Gust rate (cycles/s)", min: 0.005, max: 0.2, step: 0.005,
-		hint: "Envelope frequency before the per-wave spread. 0.05 is a 20s cycle. Push it past ~0.12 and the field reads as pulsing rather than as drifting conditions. Does nothing at gusting depth 0.",
 	},
 	{
 		name: "CURV_STENCIL", domain: "display", group: "Wave field",
@@ -140,9 +125,45 @@ export const PARAM_SPECS: ParamSpec[] = [
 		label: "Viscosity", min: 0.0, max: 0.03, step: 0.0005,
 		hint: "Wavelength-selective damping, unlike Damping above which takes the same cut from everything. Scales with k²: the grid's checkerboard noise loses ~20x more per step than a 10-texel drip ring, so injection noise and stripes die in a few frames while rings survive. 0 is the old sim. Rings do lose a little extra — at 0.003 about 20% per second — so compensate with Damping, not by zeroing this. Keep well below 0.12 or the viscous step goes unstable.",
 	},
+	// --- Breeze (sim side: the pressure pattern that raises the ripples) -----
+	{
+		name: "WIND_AMP", domain: "sim", group: "Breeze",
+		label: "Breeze strength", min: 0.0, max: 0.003, step: 0.00005,
+		hint: "Force the breeze adds to the water each sim step. The ripples settle where this balances damping and viscosity, so their height goes roughly with it. 0 turns the breeze off and the pool goes flat between drips.",
+	},
+	{
+		name: "WIND_SCALE", domain: "sim", group: "Breeze",
+		label: "Eddy size (texels)", min: 3.0, max: 20.0, step: 0.5,
+		hint: "Size of the wind's pressure eddies. The ripples come out about one to two of these long, so this is the ripple-size knob. Below ~4 the sim's viscosity eats them.",
+	},
+	{
+		name: "WIND_ANGLE", domain: "sim", group: "Breeze",
+		label: "Ripple angle (deg)", min: 0.0, max: 70.0, step: 1.0,
+		hint: "The eddies travel at wave speed / cos(this), so ripples heading this far either side of the wind keep pace with them and grow. Two trains cross at twice this angle, which nets the caustics into diamonds; 0 gives parallel ridges marching downwind.",
+	},
+	{
+		name: "WIND_CHURN", domain: "sim", group: "Breeze",
+		label: "Eddy churn (per s)", min: 0.05, max: 2.0, step: 0.05,
+		hint: "How often the eddies re-form. Slower lets each pattern build bigger, more regular ripples; faster reads more turbulent and choppier.",
+	},
+	{
+		name: "GUST_SCALE", domain: "sim", group: "Breeze",
+		label: "Gust patch size (texels)", min: 20.0, max: 200.0, step: 5.0,
+		hint: "Size of the patches the breeze blows in (cat's paws).",
+	},
+	{
+		name: "GUST_SPEED", domain: "sim", group: "Breeze",
+		label: "Gust speed (x wave speed)", min: 0.5, max: 8.0, step: 0.1,
+		hint: "How fast the gust patches sweep across the pool, as a multiple of the ripples' own speed.",
+	},
+	{
+		name: "GUST_FLOOR", domain: "sim", group: "Breeze",
+		label: "Breeze between gusts", min: 0.0, max: 1.0, step: 0.05,
+		hint: "Breeze strength outside the patches, as a fraction of inside one. 1 is an even breeze with no gusts; 0 leaves calm water between them.",
+	},
 	{
 		name: "JITTER_WAVELENGTH", domain: "sim", group: "Simulation",
-		label: "Swell front roughness (texels)", min: 1.0, max: 24.0, step: 1.0,
+		label: "Scroll swell roughness (texels)", min: 1.0, max: 24.0, step: 1.0,
 		hint: "Texels per noise cell along the scroll swell's leading edge. At 1 this is white noise at the grid's Nyquist frequency, which the caustic lens amplifies into hard vertical stripes; higher keeps the front irregular but band-limited.",
 	},
 
@@ -183,41 +204,29 @@ export const PARAM_SPECS: ParamSpec[] = [
 		label: "Scroll swell cap", min: 0.0, max: 1.0, step: 0.02,
 		hint: "Ceiling on the swell height a scroll jerk can inject.",
 	},
-
-	// --- Timed ambient swells (JS side: these choose WHEN and from WHICH
-	// direction a line source fires, which no uniform can decide) -------------
 	{
-		name: "SWELL_AMP", domain: "js", group: "Ambient swell impulses",
-		label: "Swell height", min: 0.0, max: 0.8, step: 0.02,
-		hint: "Height of each timed line swell. 0 disables them entirely (the committed default). These only earn their keep alongside a much lower damping and a higher wave speed — at the shipped 0.985/0.1 the front dies a fifth of the way across the header.",
-	},
-	{
-		name: "SWELL_PERIOD_S", domain: "js", group: "Ambient swell impulses",
-		label: "Seconds between swells", min: 1.0, max: 15.0, step: 0.5,
-		hint: "Mean gap between swells; each fires at a hashed moment inside its window, so the spacing varies but the rate does not. Set this near the decay time — much longer and the pool visibly flattens between events, much shorter and successive fronts stack into chop.",
-	},
-	{
-		name: "SWELL_SPREAD_DEG", domain: "js", group: "Ambient swell impulses",
-		label: "Heading spread (deg)", min: 0.0, max: 90.0, step: 1.0,
-		hint: "How far off the long axis a swell's heading can be. 0 fires every front dead horizontal, which reads as mechanical; 90 makes every heading equally likely. Between them fronts favour the axis with the most room to travel — worth keeping below 90 at high wave speeds, where a steeply oblique front reaches the near long edge almost immediately.",
-	},
-	{
-		name: "SWELL_INSET", domain: "js", group: "Ambient swell impulses",
-		label: "Start inside the pool", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How far in from the upwind edge a front may start, as a fraction of the pool's width along its heading; each swell picks a random amount up to this. 0 parks them all on the wall, which reads as scheduled arrivals from off-screen. Above 0 a front can appear mid-pool and radiate BOTH ways — a line injected at rest is symmetric, it simply has nowhere to go when it starts on the wall — and the two halves then reflect off opposite walls out of step.",
-	},
-	{
-		name: "SWELL_RADIUS", domain: "js", group: "Ambient swell impulses",
-		label: "Front width (texels)", min: 1.0, max: 8.0, step: 0.5,
-		hint: "Half-width of the injected band, shared with the scroll swell. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
+		name: "SWELL_RADIUS", domain: "js", group: "Pointer input",
+		label: "Scroll swell width (texels)", min: 1.0, max: 8.0, step: 0.5,
+		hint: "Half-width of the band a scroll jerk injects. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
 	},
 
-	// --- Ambient drips (point sources, the circular counterpart to the line
-	// swells above) ----------------------------------------------------------
+	// --- Breeze heading (JS side: steers the sim's pressure pattern) --------
+	{
+		name: "WIND_HEADING_DEG", domain: "js", group: "Breeze",
+		label: "Wind heading (deg)", min: -180.0, max: 180.0, step: 5.0,
+		hint: "Direction the breeze blows toward, counterclockwise from rightward. Along the header's long axis gives the ripples the longest run.",
+	},
+	{
+		name: "WIND_WANDER_DEG", domain: "js", group: "Breeze",
+		label: "Heading wander (deg)", min: 0.0, max: 90.0, step: 5.0,
+		hint: "How far the heading drifts either side over a minute or two.",
+	},
+
+	// --- Ambient drips -----------------------------------------------------
 	{
 		name: "DRIP_AMBIENT_AMP", domain: "js", group: "Ambient drips",
 		label: "Drip depth", min: 0.0, max: 1.0, step: 0.02,
-		hint: "Depth of each timed drip; 0 disables them (the committed default). Unlike a line swell, a drip radiates a circular front that reflects off all four walls and crosses its own earlier rings — the interference of several drips at different ages is what the reference demo's idle water actually is. Wants a high damping to be worth anything: the rings have to outlive the gap between drips or they never overlap.",
+		hint: "Depth of each timed drip; 0 disables them. A drip radiates a circular front that reflects off all four walls and crosses its own earlier rings — the interference of several drips at different ages is what the reference demo's idle water actually is. Wants a high damping to be worth anything: the rings have to outlive the gap between drips or they never overlap.",
 	},
 	{
 		name: "DRIP_PERIOD_S", domain: "js", group: "Ambient drips",

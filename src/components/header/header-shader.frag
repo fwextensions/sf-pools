@@ -5,15 +5,13 @@ precision highp float;
 // ============================================================================
 
 uniform vec2 u_resolution;
-uniform float u_time;
 uniform sampler2D u_water;  // simulated heightfield, r = height
 uniform vec2 u_waterTexel;  // 1.0 / simulation resolution
 uniform float u_tilePx;     // tile edge in device px (integer CSS px * density)
-uniform vec2 u_bandFade;    // antialias fade for ambient wave groups B and C
 // 1.0 normally; 0.0 where the GPU cannot linearly filter a float texture, in
 // which case the sim's second derivative is garbage (see createSimBuffers) and
-// only the analytic ambient field drives the caustic lens. Ripples still
-// refract tiles, glint, and light their own crests — they just stop lensing.
+// the caustic lens is off. Ripples still refract tiles, glint, and light their
+// own crests; they just stop lensing.
 uniform float u_simLens;
 // How much sunlight reaches the pool: 1.0 by day, 0.0 at night, easing through
 // twilight. Computed in JS from San Francisco's real sun altitude.
@@ -26,7 +24,6 @@ uniform float u_daylight;
 // the initialiser a plain numeric literal.
 // ============================================================================
 
-#define TAU 6.28318530718
 
 // --- Simulated heightfield ---
 // Scales raw simulation heights (roughly -1..1 at a fresh dent) before the
@@ -46,36 +43,21 @@ const float CURV_STENCIL = 2.0;
 // change meaning when the header is resized. ~12 reproduces the previous
 // visual strength. Raise it and sim ripples refract the tiles and glint harder.
 const float SIM_SLOPE_GAIN = 12.0;
-// Sim curvature gain — the only knob balancing simulated against ambient
-// curvature inside the caustic determinant. Measured reference: the ambient
-// spectrum peaks at |laplacian| ~48, and a fresh pointer dent contributes ~968
-// before this gain.
-//
-// This was 0.08 when the analytic spectrum was the primary lens and the sim
-// only added flares where you touched. Now the sim carries the field: waves are
-// slow (WAVE_SPEED 0.0025 then) and long-lived, so drip rings are broad, gentle
-// curvature rather than sharp dents, and they need ~7x the gain to fold light at
-// all. The old "past ~0.3 dent centres go dark" caveat was measured against a
-// fresh full-depth pointer dent, which is far sharper than anything the ambient
-// drips make; it still applies to a hard click, which is why CLICK_AMP and the
-// pointer dent depths are held low.
+// Sim curvature gain: how hard the simulated surface bends light. It scales
+// the curvature that goes into the caustic determinant and, with it, the slope
+// that refracts the tiles, so the two stay one map (see REFRACT_SCALE).
 const float SIM_CURV_GAIN = 0.600;
 // Ceiling on the curvature the SIMULATION alone may put into the caustic lens.
 //
-// A settled ripple sits in the tens; a drip in the frame it lands contributes
-// ~580 after the gain above. That is far enough past the first fold that the
-// core sweeps from peak highlight to peak shadow within a couple of texels, and
-// the drip starts with a hard flash before relaxing into the ripple you
-// actually want.
+// The breeze's ripples sit in the tens; a drip in the frame it lands
+// contributes ~580 after the gain above. That is far enough past the first
+// fold that the core sweeps from peak highlight to peak shadow within a couple
+// of texels, and the drip starts with a hard flash before relaxing into the
+// ripple you actually want.
 //
 // 30 comes from A/B in /header-lab against an unlimited pane, watching the same
-// drip land in both. It has to be this low to do anything: an analytic model of
-// the injected Gaussian suggested the darkest point stopped improving by ~100,
-// and that was simply wrong on screen — at 100 the flash is indistinguishable
-// from unlimited, and it only visibly softens around 30. Trust the panes over
-// the algebra here; the drip's real curvature is far past what the model said,
-// and the stencil, the quintic warp and the ambient sum all sit between the
-// injected dent and what the determinant finally sees.
+// drip land in both. It has to be this low to do anything: at 100 the flash is
+// indistinguishable from unlimited, and it only visibly softens around 30.
 //
 // Also tempting and also wrong: 2/CAUSTIC_DEPTH (~42), where a radially
 // symmetric feature's determinant (1 + c*h)^2 reaches zero. Aiming AT the fold
@@ -89,42 +71,12 @@ const float SIM_CURV_GAIN = 0.600;
 // Raise it toward 500 to effectively disable the limit and get the old flash.
 const float SIM_CURV_MAX = 30.0;
 
-// --- Ambient spectrum ---
-// Weight of the analytic swell relative to the (SIM_*_GAIN-scaled) simulation.
-// Dropped from 0.8 when the ambient drips took over as the main wave source:
-// the analytic field is no longer what you are mostly looking at, it is the
-// fine background texture the drips ride on. It still earns its place — it is
-// the only thing carrying wave group C (|k| 29-43, ~10 sim texels per
-// wavelength), which the simulation cannot resolve and which gives the caustic
-// determinant its fine structure.
-const float AMBIENT_WEIGHT = 0.30;
-// Gusting: how far each of the twelve waves' amplitude swings around its
-// nominal value. 0.0 is the stationary sea (every wave at a fixed amplitude
-// forever); 1.0 lets a wave fade to nothing and come back at double. The
-// envelope is centred on 1.0, so the mean amplitude — and therefore the balance
-// against the simulation — is unchanged whatever this is set to.
-//
-// This is the cheap half of "impulses rather than a constant swell": because a
-// caustic filament runs perpendicular to its wave's k, fading wave groups in
-// and out swings the web's dominant ORIENTATION over time, which is most of
-// what reads as weather. Costs one sin() per wave.
-const float GUST_DEPTH = 0.60;
-// Envelope frequency, in cycles per second, before the per-wave spread below.
-// 0.05 is a 20s cycle — slow enough to read as drifting conditions rather than
-// as a pulsing effect.
-const float GUST_RATE = 0.05;
-
 // --- Caustics ---
 // THE master dial: how far below the surface the floor sits, times the
-// refractive bend. Measured against the 12-wave spectrum, this trades "are
-// there caustic folds at all" against "how much of the frame is past the first
-// fold", where this single-branch model wrongly renders a dark core:
-//   0.020 -> no folds anywhere, just smooth shimmer
-//   0.030 -> 0.07% folded, almost no filaments
-//   0.048 -> ~3% folded, ~6% bright filaments   <- here
-//   0.065 -> 12% folded
-//   0.090 -> 25% folded, dark cores everywhere
-// Raise it for a denser, hotter caustic web; lower it for soft dapple.
+// refractive bend. It trades "are there caustic folds at all" against "how
+// much of the frame is past the first fold", where this single-branch model
+// wrongly renders a dark core. A few percent folded is the sweet spot. Raise
+// it for a denser, hotter caustic web; lower it for soft dapple.
 const float CAUSTIC_DEPTH = 0.048;
 // Width of the Lorentzian core that keeps 1/|det| finite. NOT a safety clamp —
 // it sets both the peak brightness (~1/CAUSTIC_SOFT, measured 8.14 at this
@@ -153,20 +105,15 @@ const float CAUSTIC_SHADOW = 0.45;
 // floor at q. A viewing ray refracts by the same law, so the floor point SEEN at
 // p is the same q — the tile refraction and the caustics are one map, and the
 // bright filaments must land where the tiles look most compressed. At 1.0 they
-// do. The old code used an unrelated constant that worked out to ~1/300 of the
-// lens, so the ambient swell bent light hard and moved the tiles not at all.
+// do.
 //
-// Shipped at 0.3, not 1.0. At 1.0 the grid turns to jelly and the logo warps
-// enough to be distracting on a page whose point is the schedule below — the
-// honest reading of which is that the ambient slopes are ~10x steeper than a
-// real pool's, and the caustic web was tuned to those slopes. Reducing the
-// swell instead would be the physically consistent fix, but it would also
-// dismantle that web, so the departure is taken here, openly, on one dial.
+// Below 1.0 so the grid and the logo don't turn to jelly on a page whose point
+// is the schedule below.
 const float REFRACT_SCALE = 0.3;
 // --- Glint ---
 // Converts the wave slope into the normal's tilt for the specular highlight.
 // Physically this would be 1.0 (the normal of z = h(x,y) is (-grad, 1)), but
-// the slopes in this shader are ~10x steeper than any real pool, so the glint
+// the slopes in this shader are steeper than any real pool, so the glint
 // would fire everywhere; this scales them back into a range where only the
 // steeper flanks catch the light.
 const float GLINT_SLOPE = 0.25;
@@ -255,113 +202,6 @@ float tiles(vec2 st, float gridScale) {
 }
 
 // ============================================================================
-// AMBIENT WAVE SPECTRUM
-//
-// Twelve travelling sine waves. Each contributes height, an exact gradient,
-// and — the reason there are twelve now instead of four — an exact Hessian,
-// which is what the caustic pass reads. For h = A*sin(a) with a = k.p + w*t:
-//     dh/dx    =  A*k.x*cos(a)        dh/dy    =  A*k.y*cos(a)
-//     d2h/dx2  = -A*k.x*k.x*sin(a)    d2h/dy2  = -A*k.y*k.y*sin(a)
-//     d2h/dxdy = -A*k.x*k.y*sin(a)
-// sin(a) and cos(a) are needed for the height and gradient regardless, so all
-// three second derivatives cost three multiply-adds and no extra sin/cos.
-//
-// Above the first group, amplitudes follow A = 8.0 / |k|^2, giving every wave
-// the SAME curvature contribution (A*|k|^2) while giving it steeply less
-// height. That is what a real wind sea does, and it keeps the caustic detailed
-// at small scales without the finest ripples swamping the broad structure.
-// Under the more usual A ~ 1/|k| the top octave would dominate the Hessian by
-// ~12x and the caustic would collapse into uniform fizz.
-// ============================================================================
-
-// Slow amplitude envelope for wave `idx`, centred on 1.0.
-//
-// Golden-angle phases and an irrational rate spread, for the same reason the
-// headings use the golden angle: any rational relationship between the twelve
-// envelopes lets whole groups fade in and out together, and the caustic web
-// visibly breathes as one. The RATE spread does most of that work — equal rates
-// with staggered phases still re-align on a fixed period.
-//
-// The early-out is on a compile-time const, so setting GUST_DEPTH back to 0.0
-// costs nothing at all: the branch folds and this whole function inlines to
-// 1.0. At the shipped 0.60 it is live and production pays one sin() per wave.
-// Under the tuning harness GUST_DEPTH is a uniform, so it becomes a
-// fully-coherent branch instead.
-float gustEnvelope(float t, float idx) {
-	if (GUST_DEPTH == 0.0) return 1.0;
-	float rate = GUST_RATE * (0.6 + 0.8 * fract(idx * 0.6180339887));
-	return 1.0 + GUST_DEPTH * sin(TAU * rate * t + idx * 2.39996);
-}
-
-void addWave(vec2 p, float t, vec2 k, float amp, float omega, float phase,
-             float idx, inout float h, inout vec2 grad, inout vec3 hess) {
-	amp *= gustEnvelope(t, idx);
-	float a = dot(k, p) + omega * t + phase;
-	float s = sin(a);
-	float c = cos(a);
-	h    += amp * s;
-	grad += (amp * c) * k;
-	hess -= (amp * s) * vec3(k.x * k.x, k.y * k.y, k.x * k.y); // (xx, yy, xy)
-}
-
-void ambientSpectrum(vec2 p, float t, out float h, out vec2 grad,
-                     out vec2 coarseGrad, out vec3 hess) {
-	h = 0.0;
-	grad = vec2(0.0);
-	hess = vec3(0.0);
-
-	float fadeB = u_bandFade.x;
-	float fadeC = u_bandFade.y;
-
-	// Headings follow the golden angle: wave i points at (i * 137.508) mod 180
-	// degrees. This is not decoration — the caustic filaments of a wave train
-	// run perpendicular to its wave vector, so the direction set IS the
-	// filament direction set, and clustering shows up as visible grain.
-	//
-	// Measured filament-orientation anisotropy (peak histogram bin over a flat
-	// one, so 1.00 is perfectly directionless):
-	//   headings on 0/45/90/135 + the old chop set    2.46x, 46% diagonal
-	//   twelve headings spaced evenly over 180 deg    2.86x  <- WORSE
-	//   golden angle                                  1.25x, 38% diagonal
-	// Even spacing is the trap: equal steps put many pairs at the same relative
-	// angle, and their interference lines reinforce. The golden angle is the
-	// least-resonant rotation there is, which is exactly what is wanted here.
-	//
-	// Every |k|, amplitude, drift speed and phase below is unchanged from the
-	// previous spectrum — only the headings moved. Height RMS and slope RMS are
-	// invariant under rotation, so the swell, the tile refraction and the glint
-	// keep their exact character; only the curvature field becomes isotropic.
-
-	// --- Group A: swell, |k| 3.5-8.5.
-	addWave(p, t, vec2(  3.500,  0.000), 0.400,  0.9, 0.0,  0.0, h, grad, hess);
-	addWave(p, t, vec2( -3.687,  3.377), 0.300, -1.1, 0.0,  1.0, h, grad, hess);
-	addWave(p, t, vec2( -0.495,  5.635), 0.250,  0.7, 0.0,  2.0, h, grad, hess);
-	addWave(p, t, vec2(  5.163,  6.734), 0.150, -0.8, 0.0,  3.0, h, grad, hess);
-
-	// --- Group B: chop, |k| 11-17 (~3x the swell). Drift speeds follow the
-	// deep-water relation w = 0.42*sqrt(|k|), so short waves outrun long ones
-	// and the twelve components stay permanently out of step. The per-wave
-	// phase offsets keep them from all aligning at the origin.
-	addWave(p, t, vec2( 12.787,  2.262), 0.0475 * fadeB,  1.51, 1.7,  4.0, h, grad, hess);
-	addWave(p, t, vec2(-12.661,  8.054), 0.0355 * fadeB, -1.63, 3.9,  5.0, h, grad, hess);
-	addWave(p, t, vec2( -4.412, 16.411), 0.0277 * fadeB,  1.73, 5.2,  6.0, h, grad, hess);
-	addWave(p, t, vec2(  5.070,  9.763), 0.0661 * fadeB, -1.39, 2.4,  7.0, h, grad, hess);
-
-	// The glint raises surface slope to the 64th power, so feeding it the
-	// finest ripples turns the header into crawling white speckle. Snapshot the
-	// gradient here: groups A+B light the glint, all twelve refract the tiles.
-	coarseGrad = grad;
-
-	// --- Group C: ripple, |k| 29-43 (~2.5x again). Amplitudes are 0.4%-2% of
-	// the swell, so these are invisible in the height field and barely present
-	// in the slope — they exist purely to give the determinant fine structure.
-	addWave(p, t, vec2( 29.137, 10.641), 0.00832 * fadeC,  2.34, 0.8,  8.0, h, grad, hess);
-	addWave(p, t, vec2(-34.167, 14.103), 0.00586 * fadeC, -2.55, 4.6,  9.0, h, grad, hess);
-	addWave(p, t, vec2(-12.309, 26.303), 0.00949 * fadeC,  2.26, 3.1, 10.0, h, grad, hess);
-	addWave(p, t, vec2( 12.853, 40.978), 0.00434 * fadeC, -2.75, 1.2, 11.0, h, grad, hess);
-}
-
-// ============================================================================
 // SIMULATED HEIGHTFIELD
 //
 // A 3x3 stencil at CURV_STENCIL spacing yields the gradient AND all three
@@ -400,9 +240,8 @@ void sampleWater(vec2 screenUV, out float height, out vec2 grad, out vec3 hess) 
 	// The sim texture is sized to the canvas aspect, so its texels are square
 	// on screen and one texel spans u_waterTexel.y in uv units on BOTH axes.
 	// Dividing by the true stencil width is what makes SIM_SLOPE_GAIN and
-	// SIM_CURV_GAIN resolution-independent — without it the balance between
-	// simulated and analytic curvature inside the determinant would shift every
-	// time the header resized. Using u_waterTexel.x here instead would be the
+	// SIM_CURV_GAIN resolution-independent; without it the caustics would get
+	// stronger or weaker every time the header resized. Using u_waterTexel.x here instead would be the
 	// easiest thing in this file to get wrong: it is in screen-U, which the
 	// aspect stretch squashes by ~7x on a wide header.
 	float s     = u_waterTexel.y * CURV_STENCIL;
@@ -428,8 +267,8 @@ void sampleWater(vec2 screenUV, out float height, out vec2 grad, out vec3 hess) 
 	//   - it is rotationally invariant, so the lens keeps its shape and
 	//     orientation and only loses strength;
 	//   - x/sqrt(1 + x^2) is flat near the origin (0.5% down at a fifth of the
-	//     ceiling), so settled ripples and their filaments are untouched — this
-	//     only bites in the few texels where a drip has just landed;
+	//     ceiling), so the breeze's ripples and their filaments are barely
+	//     touched; it mostly bites where a drip has just landed;
 	//   - it is smooth everywhere. A hard clamp would put a kink in the second
 	//     derivative, and this shader goes to some trouble upstream (the quintic
 	//     texel warp) to keep that field C2, because a kink in curvature shows
@@ -520,40 +359,27 @@ void main() {
 	float aspect = u_resolution.x / u_resolution.y;
 	uv.x *= aspect;
 
-	float tSurface = u_time * 0.8;  // ambient wave animation speed
-	float tCaustic = u_time * 0.12; // slow drift for the tile shimmer
-
 	// --- Wave Field ---
-	// Ambient swell stays analytic; interactive ripples come from the simulated
-	// heightfield, where they expand, interfere, and reflect off the edges on
-	// their own. Both now contribute a Hessian as well as a gradient, and the
-	// caustics are derived from their sum — so a user-made ripple bends light
-	// through the same lens equation the ambient swell does.
-	float ambH; vec2 ambGrad, coarseGrad; vec3 ambHess;
-	ambientSpectrum(uv, tSurface, ambH, ambGrad, coarseGrad, ambHess);
-
-	float simH; vec2 simGrad; vec3 simHess;
-	sampleWater(screenUV, simH, simGrad, simHess);
+	// One surface: the simulated heightfield, where the breeze's ripples, the
+	// drips and the pointer's wake all travel, interfere and reflect off the
+	// walls. Everything below (refraction, caustics, glint) is read off it.
+	float simH; vec2 simGrad; vec3 hess;
+	sampleWater(screenUV, simH, simGrad, hess);
 
 	// Two slope fields from the same taps. `grad` is the gradient of exactly the
-	// field whose Hessian goes into the caustic determinant below (same weights,
-	// same gains), so the refraction it drives is the caustics' own map. The
-	// glint keeps a separately tuned slope, since it is a lighting effect, not a
-	// geometric one.
-	vec2 grad      = ambGrad * AMBIENT_WEIGHT + simGrad * SIM_CURV_GAIN;
-	vec3 hess      = ambHess * AMBIENT_WEIGHT + simHess;
-	vec2 glintGrad = coarseGrad * AMBIENT_WEIGHT + simGrad * SIM_SLOPE_GAIN;
+	// field whose Hessian goes into the caustic determinant below (same gain),
+	// so the refraction it drives is the caustics' own map. The glint keeps a
+	// separately tuned slope, since it is a lighting effect, not a geometric one.
+	vec2 grad      = simGrad * SIM_CURV_GAIN;
+	vec2 glintGrad = simGrad * SIM_SLOPE_GAIN;
 
 	// --- Tile UV Distortion ---
 	// The floor point seen through the surface at p is q = p + c*grad(h), the
 	// same map the caustics are the Jacobian of (see REFRACT_SCALE). uv is in
 	// aspect-corrected units where one unit is the header's height on both
 	// axes, which is what the gradient is taken in, so no per-axis correction
-	// is needed. The two tiny sin/cos terms are the old independent shimmer,
-	// kept so dead-calm water isn't static.
+	// is needed.
 	vec2 tileUV = uv + grad * (CAUSTIC_DEPTH * REFRACT_SCALE);
-	tileUV.x += sin(uv.y * 6.0 + tCaustic * 10.0) * 0.005;
-	tileUV.y += cos(uv.x * 3.0 + tCaustic * 11.0) * 0.005;
 
 	// --- Caustics ---
 	float lap  = hess.x + hess.y;
@@ -684,10 +510,8 @@ void main() {
 	// degrees off vertical the half-vector sits at ~20 — and the old dot(N, L)
 	// form peaked at a 41-degree tilt, which no ripple here reaches, so the
 	// glint only ever saw the shoulder of its own lobe. Flat water still
-	// reflects nothing: dot(up, H)^64 is ~0.01. Reads glintGrad (wave groups
-	// A+B only) so the finest ripples cannot turn pow 64 into crawling speckle,
-	// and fades with the local ripple strength so the ambient swell alone does
-	// not sparkle. lightDir points toward the off-screen upper-left light; 64
+	// reflects nothing: dot(up, H)^64 is ~0.01. Fades with the local ripple
+	// strength, so gentle water does not sparkle. lightDir points toward the off-screen upper-left light; 64
 	// is the glint tightness (higher = smaller, sharper sparkles); 0.05 sets how
 	// much sim slope counts as "full-strength" ripple; 0.4 is the brightness.
 	// At night it is a streetlight's warm glint.

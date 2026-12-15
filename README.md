@@ -167,11 +167,11 @@ The animated pool header is a two-pass WebGL pipeline in `src/components/header/
 next = (2·h − hPrev + WAVE_SPEED · laplacian(h)) · DAMPING
 ```
 
-Each texel stores the current height in red and the previous height in green; two framebuffers ping-pong. Rings, interference and reflections off the pool edges all come from this one equation. Disturbances are injected each frame: the pointer presses a Gaussian dent along the path it traveled, scroll acceleration sloshes a swell against the leading edge (rate-limited by `SCROLL_COOLDOWN_MS`), and occasional drips fall when the page is idle.
+Each texel stores the current height in red and the previous height in green; two framebuffers ping-pong. Rings, interference and reflections off the pool edges all come from this one equation. Disturbances are injected each frame: the pointer presses a Gaussian dent along the path it traveled, scroll acceleration sloshes a swell against the leading edge (rate-limited by `SCROLL_COOLDOWN_MS`), and a drip falls every few seconds. A light breeze keeps the water moving between them: a patchy, drifting pressure pattern added as a small force each step, moving just fast enough to stay in step with ripples heading about 45° either side of the wind, so those ripples grow and cross into a caustic net (`WIND_*` and `GUST_*` in `water-sim.frag`; heading in `water.ts`).
 
 The simulation runs a fixed number of steps per simulated second (`wave-schedule.ts`), so waves move at the same speed on 60Hz and 165Hz screens, and the texture is sized in CSS pixels (`SIM_TEXEL_CSS_PX`) so ripples look the same from phone to ultrawide.
 
-**Pass 2 — display (`header-shader.frag`).** Renders the tiles, the "SF POOLS" text and the lighting from the simulated heightfield plus an analytic ambient wave field: refraction of the tiles, caustics, crest and trough lighting, and specular glints. Daylight comes from San Francisco's real sun altitude (`sun.ts`); after dark the caustics give way to underwater pool lights.
+**Pass 2 — display (`header-shader.frag`).** Renders the tiles, the "SF POOLS" text and the lighting from the simulated heightfield alone: refraction of the tiles, caustics, crest and trough lighting, and specular glints. Daylight comes from San Francisco's real sun altitude (`sun.ts`); after dark the caustics give way to underwater pool lights.
 
 ### Tuning
 

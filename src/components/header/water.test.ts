@@ -282,7 +282,7 @@ describe("filtered view of the sim", () => {
 
 describe("shader time", () => {
 	function shaderTimes(s: ReturnType<typeof setup>) {
-		return s.display.set1f.mock.calls
+		return s.sim.set1f.mock.calls
 			.filter(([name]) => name === "u_time")
 			.map(([, value]) => value);
 	}
