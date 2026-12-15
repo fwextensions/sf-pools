@@ -44,12 +44,12 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "CAUSTIC_DEPTH", domain: "display", group: "Caustics",
 		label: "Refraction depth", min: 0.01, max: 0.12, step: 0.001,
-		hint: "The master dial. How far below the surface the floor sits. Too low and the determinant never reaches zero, so there are no filaments at all — just soft shimmer. Too high and much of the frame is past the first fold, where this single-branch model renders a dark core but a real pool is bright. ~3% folded is the sweet spot.",
+		hint: "How far the waves bend light across the floor. Raise it for more intersections and brighter folds. On WebGL 1 the single-pass approximation can show dark cores at high values.",
 	},
 	{
 		name: "CAUSTIC_SOFT", domain: "display", group: "Caustics",
 		label: "Filament softness", min: 0.03, max: 0.5, step: 0.005,
-		hint: "Width of the Lorentzian core keeping 1/|det| finite. Sets both peak brightness (~1/this) and on-screen filament width. Raise it first if the caustics crawl or sparkle — a sub-pixel bright line aliases.",
+		hint: "Width of the filter over the projected light. Raise it to soften sparkling filaments. Also limits the peak gain on the single-pass path.",
 	},
 	{
 		name: "CAUSTIC_KNEE", domain: "display", group: "Caustics",
@@ -59,7 +59,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "CAUSTIC_DISPERSION", domain: "display", group: "Caustics",
 		label: "Chromatic dispersion", min: 0.0, max: 0.25, step: 0.005,
-		hint: "Spread of the refraction depth across R/G/B. Water's real value is ~3%; more exaggerates the colour fringe to stay visible at 8-bit.",
+		hint: "Strength of the red and blue fringes at the edges of a highlight.",
 	},
 	{
 		name: "CAUSTIC_STRENGTH", domain: "display", group: "Caustics",
@@ -69,14 +69,14 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "CAUSTIC_SHADOW", domain: "display", group: "Caustics",
 		label: "Shadow strength", min: 0.0, max: 1.0, step: 0.02,
-		hint: "Depth of the defocused regions. Free from the same determinant — where light left, it is darker.",
+		hint: "Depth of the darker areas where light spreads out.",
 	},
 
 	// --- Wave field ---------------------------------------------------------
 	{
 		name: "SIM_CURV_GAIN", domain: "display", group: "Wave field",
 		label: "Ripple lens gain", min: 0.0, max: 1.5, step: 0.005,
-		hint: "How hard simulated ripples bend light, against the ambient swell. Reference: ambient peaks near |laplacian| 48 and a fresh pointer dent contributes ~968 before this gain. Raise it for dramatic flares where you touch; past ~0.3 dent centres fold far enough to go dark.",
+		hint: "How hard the simulated ripples bend the light and tile grid relative to the ambient waves.",
 	},
 	{
 		name: "SIM_SLOPE_GAIN", domain: "display", group: "Wave field",
@@ -91,7 +91,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "SIM_CURV_MAX", domain: "display", group: "Wave field",
 		label: "Ripple lens ceiling", min: 5.0, max: 500.0, step: 5.0,
-		hint: "Ceiling on the curvature the simulation alone may put into the caustic lens — softens the bright-then-black flash in the frame a drip lands, without touching the settled field. It has to go LOW to do anything: at 100 the flash is indistinguishable from unlimited, and it only visibly softens around 30. Judge it by landing a drip in an A/B, not by the number. Raise toward 500 to disable.",
+		hint: "Limits how far fresh drops deflect the projected rays. On WebGL 1 it limits curvature in the single-pass lens. Lower it to reduce flashes.",
 	},
 	{
 		name: "AMBIENT_WEIGHT", domain: "display", group: "Wave field",
@@ -116,7 +116,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "REFRACT_SCALE", domain: "display", group: "Wave field",
 		label: "Tile refraction (x lens)", min: 0.0, max: 2.0, step: 0.05,
-		hint: "How far the tiles are displaced, as a multiple of what the caustic lens implies. At 1.0 the refraction and the caustics are the same map, so bright filaments land where the tiles look most compressed. Anything else is a deliberate departure from the physics — 0 leaves the tiles still under a live caustic web.",
+		hint: "How far the waves displace the tiles. Zero leaves the grid still. Large shifts taper off to protect the lettering on narrow screens.",
 	},
 	{
 		name: "GLINT_SLOPE", domain: "display", group: "Wave field",

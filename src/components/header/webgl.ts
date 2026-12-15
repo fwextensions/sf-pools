@@ -2,21 +2,20 @@
 // WEBGL PLUMBING
 //
 // Everything the header water needs from a graphics library: shader programs,
-// float render targets, and a full-target quad to run them over. It replaces
-// p5, which cost ~3MB of JavaScript across a dozen lazy chunks — most of a
+// render targets, and draws over quads or grids. It replaces p5, which
+// cost ~3MB of JavaScript across a dozen lazy chunks — most of a
 // second of parse and evaluate before the first frame — and attached
 // non-passive pointermove and wheel listeners to the WINDOW, which made every
 // scroll and pointer move on the whole page wait on JavaScript.
 //
-// Nothing here knows about water: it is shader passes over a quad, and a pair
-// of textures to ping-pong between. Keeping it that way is the point of the
-// split — the sketch next door makes no raw GL calls, so the two can be read
-// and changed independently.
+// Nothing here knows about water: it handles drawing and render targets.
+// Keeping it that way is the point of the split. The sketch next door makes
+// no raw GL calls, so the two can be read and changed independently.
 // ============================================================================
 
 export type GL = WebGLRenderingContext | WebGL2RenderingContext;
 
-// Every pass draws one full-target quad through this. The fragment shaders are
+// Full-screen passes draw one quad through this. The fragment shaders are
 // GLSL ES 1.00 (texture2D, varying, gl_FragColor), which a WebGL2 context still
 // accepts, so one vertex shader serves either context.
 const QUAD_VERT = `
@@ -110,7 +109,7 @@ export class Program {
 	}
 }
 
-/** A float texture with a framebuffer to render into it. */
+/** A texture with a framebuffer to render into it. */
 export type Target = { tex: WebGLTexture; fbo: WebGLFramebuffer };
 
 /**
@@ -142,13 +141,13 @@ export type Filtering = "native" | "copy" | "none";
  * format only so a phone without renderable 32-bit float still gets moving
  * water rather than none.
  */
-type FloatFormat = {
+type TextureFormat = {
 	internal: number; format: number; type: number; linear: boolean;
 };
 
 /** Renderable float formats, most precise first. */
-function floatFormats(gl: GL): FloatFormat[] {
-	const candidates: FloatFormat[] = [];
+function floatFormats(gl: GL): TextureFormat[] {
+	const candidates: TextureFormat[] = [];
 	if (typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext) {
 		const float = gl.getExtension("EXT_color_buffer_float");
 		if (float) {
@@ -214,7 +213,7 @@ const PROBE_SAMPLE_FRAG = `
  * Filtered, that is 0.5; unfiltered, the sampler snaps to one texel and it is
  * 0 or 1. An advertised extension is not enough — see Filtering.
  */
-function probeLinear(gl: GL, quad: WebGLBuffer, fmt: FloatFormat) {
+function probeLinear(gl: GL, quad: WebGLBuffer, fmt: TextureFormat) {
 	if (!fmt.linear) return false;
 	const target = createTarget(gl, 2, 1, fmt, true);
 	if (!target) return false;
@@ -242,10 +241,14 @@ function probeLinear(gl: GL, quad: WebGLBuffer, fmt: FloatFormat) {
 	}
 }
 
-function createTarget(gl: GL, w: number, h: number, fmt: FloatFormat, linear: boolean): Target | null {
+function createTarget(gl: GL, w: number, h: number, fmt: TextureFormat, linear: boolean): Target | null {
 	const tex = gl.createTexture();
 	const fbo = gl.createFramebuffer();
-	if (!tex || !fbo) return null;
+	if (!tex || !fbo) {
+		gl.deleteTexture(tex);
+		gl.deleteFramebuffer(fbo);
+		return null;
+	}
 	gl.bindTexture(gl.TEXTURE_2D, tex);
 	// Clamped edges are what let a simulation treat the borders as reflecting
 	// walls: it samples past the edge and gets the edge texel back.
@@ -295,6 +298,145 @@ const COPY_FRAG = `
 `;
 
 /**
+ * A grid of equally spaced source points projected additively into a byte
+ * texture. One cell per simulation texel, two light samples per axis per
+ * cell. The extra cells catch rays that enter from outside the canvas.
+ */
+export type Projection = {
+	target: Target;
+	width: number;
+	height: number;
+	/** True for a half-float light map, false for bytes that clip at 1. */
+	float: boolean;
+	draw: () => void;
+	dispose: () => void;
+};
+
+/**
+ * A multisampled byte buffer the projection draws into before it is resolved
+ * into the light map. A focused triangle can be thinner than a light-map
+ * pixel. Sampled once per pixel, it lights the pixels whose centres it
+ * happens to cover at many times the average brightness and misses the rest,
+ * so a filament breaks into beads that crawl along it as the water moves.
+ * Coverage samples spread its light over the pixels it actually crosses.
+ * Null where the driver offers no multisampling, which only costs the
+ * smoothing.
+ */
+// A desktop-wide header at two grid cells per simulation texel needs about
+// 200k vertices; this only stops a runaway size.
+const MAX_PROJECTION_VERTICES = 1 << 20;
+
+// iPhones and most phones stop at 4. Desktop GPUs take 8, which smooths the
+// thinnest filaments a little further. MAX_SAMPLES caps it either way.
+const PROJECTION_SAMPLES = 8;
+
+function multisampleTarget(gl: WebGL2RenderingContext, width: number, height: number, internal: number) {
+	const max = gl.getParameter(gl.MAX_SAMPLES) as number;
+	const count = Math.min(PROJECTION_SAMPLES, max || 0);
+	if (count < 2) return null;
+	const rbo = gl.createRenderbuffer();
+	const fbo = gl.createFramebuffer();
+	if (!rbo || !fbo) {
+		gl.deleteRenderbuffer(rbo);
+		gl.deleteFramebuffer(fbo);
+		return null;
+	}
+	gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
+	gl.renderbufferStorageMultisample(gl.RENDERBUFFER, count, internal, width, height);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+	gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rbo);
+	const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+	if (!ok) {
+		gl.deleteRenderbuffer(rbo);
+		gl.deleteFramebuffer(fbo);
+		return null;
+	}
+	return { rbo, fbo };
+}
+
+function createProjection(gl: WebGL2RenderingContext, prog: Program, cols: number, rows: number): Projection | null {
+	const pad = Math.ceil(rows * 0.12);
+	const nx = cols + 2 * pad;
+	const ny = rows + 2 * pad;
+	const vertices = (nx + 1) * (ny + 1);
+	if (vertices > MAX_PROJECTION_VERTICES) return null;
+	const width = cols * 2;
+	const height = rows * 2;
+	// Half floats let overlapping folds keep adding light past the eight
+	// times flat water a byte can hold before it clips.
+	const float = !!gl.getExtension("EXT_color_buffer_float");
+	const format = float
+		? { internal: gl.R16F, format: gl.RED, type: gl.HALF_FLOAT, linear: true }
+		: { internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, linear: true };
+	const target = createTarget(gl, width, height, format, true);
+	if (!target) return null;
+	const elements = gl.createBuffer();
+	if (!elements) {
+		gl.deleteFramebuffer(target.fbo);
+		gl.deleteTexture(target.tex);
+		return null;
+	}
+	const samples = multisampleTarget(gl, width, height, format.internal);
+
+	// Index 65535 is reserved for primitive restart in WebGL 2, so a
+	// grid with that many vertices needs 32-bit indices.
+	const wide = vertices > 65535;
+	const indices = wide ? new Uint32Array(nx * ny * 6) : new Uint16Array(nx * ny * 6);
+	let i = 0;
+	for (let y = 0; y < ny; y++) {
+		for (let x = 0; x < nx; x++) {
+			const a = y * (nx + 1) + x;
+			const b = a + nx + 1;
+			indices[i++] = a;
+			indices[i++] = a + 1;
+			indices[i++] = b;
+			indices[i++] = b;
+			indices[i++] = a + 1;
+			indices[i++] = b + 1;
+		}
+	}
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
+	gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+	const count = indices.length;
+
+	return {
+		target, width, height, float,
+		draw() {
+			gl.bindFramebuffer(gl.FRAMEBUFFER, samples ? samples.fbo : target.fbo);
+			gl.viewport(0, 0, width, height);
+			gl.clear(gl.COLOR_BUFFER_BIT);
+			prog.set2f("u_grid", nx + 1, pad);
+			prog.set2f("u_lightSize", width, height);
+			gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.ONE, gl.ONE);
+			gl.drawElements(gl.TRIANGLES, count, wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+			gl.disable(gl.BLEND);
+			if (samples) {
+				// Averaging the samples turns each pixel into the share of
+				// every triangle's light that lands in it.
+				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, samples.fbo);
+				gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target.fbo);
+				gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+				gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+			}
+		},
+		dispose() {
+			if (samples) {
+				gl.deleteFramebuffer(samples.fbo);
+				gl.deleteRenderbuffer(samples.rbo);
+			}
+			gl.deleteBuffer(elements);
+			gl.deleteFramebuffer(target.fbo);
+			gl.deleteTexture(target.tex);
+		},
+	};
+}
+
+/**
  * A canvas context and one quad covering it. It owns nothing it hands out: the
  * programs and targets belong to the caller, which disposes of them before
  * disposing of this.
@@ -303,11 +445,11 @@ export class QuadRenderer {
 	private constructor(
 		private gl: GL,
 		private quad: WebGLBuffer,
-		private simFormat: FloatFormat,
+		private simFormat: TextureFormat,
 		/** How the display pass gets a filtered view of the simulation. */
 		readonly filtering: Filtering,
 		// set only when filtering is "copy"
-		private view: { format: FloatFormat; copy: Program } | null = null)
+		private view: { format: TextureFormat; copy: Program } | null = null)
 	{}
 
 	/**
@@ -352,6 +494,20 @@ export class QuadRenderer {
 	/** Compile and link a fragment shader against the quad. Throws on failure. */
 	program(fragSrc: string) {
 		return new Program(this.gl, QUAD_VERT, fragSrc);
+	}
+
+	private get gl2() {
+		return typeof WebGL2RenderingContext !== "undefined" && this.gl instanceof WebGL2RenderingContext
+			? this.gl : null;
+	}
+
+	/** Projection needs both vertex texture reads and fragment derivatives. */
+	projectionProgram(vert: string, frag: string): Program | null {
+		return this.gl2 && new Program(this.gl2, vert, frag);
+	}
+
+	projection(prog: Program, cols: number, rows: number) {
+		return this.gl2 && createProjection(this.gl2, prog, cols, rows);
 	}
 
 	/** A target for the simulation, filtered only when that is native. */
