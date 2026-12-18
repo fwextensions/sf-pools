@@ -97,8 +97,29 @@ export function presetGridQuery(state: GridUrlState): void {
 	lastWrittenQuery = formatGridQuery(state);
 }
 
+/**
+ * The day the week starts from in place of today, from ?at=2026-12-28 (a time
+ * after it, as /now-preview writes, is ignored), for checking holidays and
+ * schedule changes ahead of time. Null when there's none or it isn't a date.
+ */
+export function parsePreviewDate(raw: string | null): string | null {
+	const match = raw == null ? null : /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2})?$/.exec(raw.trim());
+	if (!match) return null;
+	const date = match[1]!;
+	const d = new Date(`${date}T00:00:00Z`);
+	return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date ? date : null;
+}
+
+// the preview date to start from, read from the same place as the filters
+export function initialPreviewDate(searchParams: Pick<URLSearchParams, "get">): string | null {
+	return parsePreviewDate((lastWrittenQuery == null ? searchParams : new URLSearchParams(lastWrittenQuery)).get("at"));
+}
+
 export function writeGridUrl(pathname: string, state: GridUrlState): void {
-	const qs = formatGridQuery(state);
+	// a preview date isn't grid state, but it stays in the address bar so a
+	// filter change doesn't drop the reader back on today
+	const at = parsePreviewDate(new URLSearchParams(window.location.search).get("at"));
+	const qs = [at ? `at=${at}` : "", formatGridQuery(state)].filter(Boolean).join("&");
 	lastWrittenQuery = qs;
 	// the native history call, not router.replace: the router treats a new
 	// query as a navigation, fetching the page from the server and
