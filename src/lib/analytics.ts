@@ -188,6 +188,14 @@ export function trackStaleDeployReload(boundary: "page" | "root") {
 	capture("stale_deploy_reloaded", { boundary }, { beacon: true });
 }
 
+/**
+ * A tab came back to a new day, or to a site that has a newer build than the
+ * one it's running, and is reloading itself (see lib/stale-tab).
+ */
+export function trackStaleTabReload(reason: "new_day" | "new_build") {
+	capture("stale_tab_reloaded", { reason }, { beacon: true });
+}
+
 export type WaterMode =
 	| { mode: "webgl"; filtering: string; still: boolean }
 	| { mode: "placeholder"; reason: "unsupported" | "kept_breaking" }

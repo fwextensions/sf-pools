@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
+// names this build for the page and for /api/version, so a tab left open can
+// tell when the site has moved on to a newer one (see lib/stale-tab). Each
+// Vercel deploy, nightly rebuilds included, gets its own id
+const BUILD_ID = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? `local-${Date.now()}`;
+
 const nextConfig: NextConfig = {
+	env: {
+		NEXT_PUBLIC_BUILD_ID: BUILD_ID,
+	},
 	// posthog is proxied under a first-party path so content blockers, which
 	// routinely drop requests to *.i.posthog.com, don't quietly take the
 	// analytics with them. The path is deliberately not /analytics or

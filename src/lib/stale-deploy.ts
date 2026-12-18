@@ -26,6 +26,15 @@ export function isChunkLoadError(error: unknown): boolean {
 // onReload runs just before it, for reporting that it happened
 export function reloadForNewDeploy(error: unknown, onReload?: () => void): boolean {
 	if (typeof window === "undefined" || !isChunkLoadError(error)) return false;
+	return reloadOnce(onReload);
+}
+
+/**
+ * Reloads the page unless this tab already did within the last minute, and
+ * says whether it did. Every reason a page reloads itself shares the one
+ * guard, so no two of them can take turns at a loop either.
+ */
+export function reloadOnce(onReload?: () => void): boolean {
 	try {
 		const last = Number(sessionStorage.getItem(RELOADED_AT_KEY));
 		if (last && Date.now() - last < RETRY_AFTER_MS) return false;
