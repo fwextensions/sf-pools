@@ -24,7 +24,8 @@ function monthsBefore(date: string, months: number): string {
  *   closures dated before its start (Dec 15..Jan 2 read as 2026-12-15..2026-01-02)
  * - a season that ended more than half a year ago is moved forward by whole
  *   years, closures with it, since nobody posts a schedule that ran out last
- *   winter (2025-12-15..2026-01-02 read on 2026-12-12)
+ *   winter (2025-12-15..2026-01-02 read on 2026-12-12); one that starts more
+ *   than half a year from now is moved back the same way
  * Returns the schedule unchanged when its dates already make sense.
  */
 export function fixScheduleYears(schedule: PoolSchedule, today: string): PoolSchedule {
@@ -43,9 +44,16 @@ export function fixScheduleYears(schedule: PoolSchedule, today: string): PoolSch
 		});
 	}
 
+	// a season a year off either way: one that ended more than half a year ago
+	// moves forward, one that starts more than half a year from now moves back.
+	// Schedules go up weeks before they start, never months, so this holds
+	// whichever year the PDF's label names ("Winter 26" for Jan-Mar 2026, or
+	// "Winter Holiday 2026" for Dec 2026-Jan 2027).
 	const oldest = monthsBefore(today, 6);
+	const latest = monthsBefore(today, -6);
 	let years = 0;
 	while (end && shiftYears(end, years) < oldest) years++;
+	if (!years) while (start && shiftYears(start, years) > latest) years--;
 	if (years) {
 		start = start && shiftYears(start, years);
 		end = end && shiftYears(end, years);

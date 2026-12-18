@@ -34,6 +34,13 @@ describe("parseLinkDateRange", () => {
 		expect(parseLinkDateRange("Mission_Pool_Aug18_toOct17", "2026-10-25")).toEqual({ start: "2026-08-18", end: "2026-10-17" });
 	});
 
+	it("reads a label's year as either end of a Dec-Jan season", () => {
+		// posted in Dec 2026 for Dec 2026-Jan 2027
+		expect(parseLinkDateRange("Hamilton Winter Holiday 2026 (Dec 15-Jan 2)", "2026-12-10")).toEqual({ start: "2026-12-15", end: "2027-01-02" });
+		// posted in Dec 2025, named for the year it ends in
+		expect(parseLinkDateRange("Hamilton Winter Holiday 2026 (Dec 15-Jan 2)", "2025-12-10")).toEqual({ start: "2025-12-15", end: "2026-01-02" });
+	});
+
 	it("returns null without two dates", () => {
 		expect(parseLinkDateRange("MLK Pool Schedule", today)).toBeNull();
 		expect(parseLinkDateRange("Coffman Pool Fall 2026 starting Aug 18", today)).toBeNull();
