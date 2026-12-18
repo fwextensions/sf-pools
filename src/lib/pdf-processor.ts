@@ -30,6 +30,7 @@ Important rules:
 - dayOfWeek must be one of Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.
 - Times and dates should be interpreted in Pacific Time.
 - Try to extract scheduleSeason, scheduleStartDate (YYYY-MM-DD), scheduleEndDate (YYYY-MM-DD), and pool-level lanes from context if present; if not present, set them to null.
+- A season that runs from December into January ends in the year after it starts: 'WINTER HOLIDAY 2026 (December 15-January 2)' is 2026-12-15 to 2027-01-02, and its January closures are in 2027 too.
 - Keep program names exactly as written in the PDF (no normalization at this stage).
 - If a single time block shows MULTIPLE programs sharing the same start/end time (e.g., 'Senior Lap Swim (6)' and 'Lap Swim (4)' stacked in the same box), you MUST output SEPARATE program entries: one per program, each with the same startTime/endTime and its own lanes value.
 - If a program in a shared block runs to a different time (e.g., '(Lap swim until 4pm)'), give that program its own entry with that end time.
