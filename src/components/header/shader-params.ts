@@ -76,7 +76,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "SIM_CURV_GAIN", domain: "display", group: "Wave field",
 		label: "Ripple lens gain", min: 0.0, max: 1.5, step: 0.005,
-		hint: "How hard simulated ripples bend light, against the ambient swell. Reference: ambient peaks near |laplacian| 48 and a fresh pointer dent contributes ~968 before this gain. Raise it for dramatic flares where you touch; past ~0.3 dent centres fold far enough to go dark.",
+		hint: "How hard the simulated surface bends light: the caustics, and the tile refraction with them. A fresh pointer dent contributes ~968 before this gain, so the lens ceiling below keeps it from flashing.",
 	},
 	{
 		name: "SIM_SLOPE_GAIN", domain: "display", group: "Wave field",
@@ -92,21 +92,6 @@ export const PARAM_SPECS: ParamSpec[] = [
 		name: "SIM_CURV_MAX", domain: "display", group: "Wave field",
 		label: "Ripple lens ceiling", min: 5.0, max: 500.0, step: 5.0,
 		hint: "Ceiling on the curvature the simulation alone may put into the caustic lens — softens the bright-then-black flash in the frame a drip lands, without touching the settled field. It has to go LOW to do anything: at 100 the flash is indistinguishable from unlimited, and it only visibly softens around 30. Judge it by landing a drip in an A/B, not by the number. Raise toward 500 to disable.",
-	},
-	{
-		name: "AMBIENT_WEIGHT", domain: "display", group: "Wave field",
-		label: "Ambient swell weight", min: 0.0, max: 2.0, step: 0.02,
-		hint: "Weight of the 12-wave analytic swell relative to the simulation. Drop it to zero to see what user ripples alone do to the light.",
-	},
-	{
-		name: "GUST_DEPTH", domain: "display", group: "Wave field",
-		label: "Swell gusting depth", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How far each of the 12 analytic waves' amplitude swings around its nominal value. 0 = today's stationary sea; 1 = a wave can fade to nothing and return at double. Centred on 1.0, so the mean amplitude and the balance against the sim are unchanged. Filaments run perpendicular to their wave's k, so this swings the caustic web's dominant ORIENTATION over time — most of what reads as changing weather, for one sin() per wave.",
-	},
-	{
-		name: "GUST_RATE", domain: "display", group: "Wave field",
-		label: "Gust rate (cycles/s)", min: 0.005, max: 0.2, step: 0.005,
-		hint: "Envelope frequency before the per-wave spread. 0.05 is a 20s cycle. Push it past ~0.12 and the field reads as pulsing rather than as drifting conditions. Does nothing at gusting depth 0.",
 	},
 	{
 		name: "CURV_STENCIL", domain: "display", group: "Wave field",
@@ -142,7 +127,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	},
 	{
 		name: "JITTER_WAVELENGTH", domain: "sim", group: "Simulation",
-		label: "Swell front roughness (texels)", min: 1.0, max: 24.0, step: 1.0,
+		label: "Scroll swell roughness (texels)", min: 1.0, max: 24.0, step: 1.0,
 		hint: "Texels per noise cell along the scroll swell's leading edge. At 1 this is white noise at the grid's Nyquist frequency, which the caustic lens amplifies into hard vertical stripes; higher keeps the front irregular but band-limited.",
 	},
 
@@ -183,41 +168,54 @@ export const PARAM_SPECS: ParamSpec[] = [
 		label: "Scroll swell cap", min: 0.0, max: 1.0, step: 0.02,
 		hint: "Ceiling on the swell height a scroll jerk can inject.",
 	},
-
-	// --- Timed ambient swells (JS side: these choose WHEN and from WHICH
-	// direction a line source fires, which no uniform can decide) -------------
 	{
-		name: "SWELL_AMP", domain: "js", group: "Ambient swell impulses",
-		label: "Swell height", min: 0.0, max: 0.8, step: 0.02,
-		hint: "Height of each timed line swell. 0 disables them entirely (the committed default). These only earn their keep alongside a much lower damping and a higher wave speed — at the shipped 0.985/0.1 the front dies a fifth of the way across the header.",
-	},
-	{
-		name: "SWELL_PERIOD_S", domain: "js", group: "Ambient swell impulses",
-		label: "Seconds between swells", min: 1.0, max: 15.0, step: 0.5,
-		hint: "Mean gap between swells; each fires at a hashed moment inside its window, so the spacing varies but the rate does not. Set this near the decay time — much longer and the pool visibly flattens between events, much shorter and successive fronts stack into chop.",
-	},
-	{
-		name: "SWELL_SPREAD_DEG", domain: "js", group: "Ambient swell impulses",
-		label: "Heading spread (deg)", min: 0.0, max: 90.0, step: 1.0,
-		hint: "How far off the long axis a swell's heading can be. 0 fires every front dead horizontal, which reads as mechanical; 90 makes every heading equally likely. Between them fronts favour the axis with the most room to travel — worth keeping below 90 at high wave speeds, where a steeply oblique front reaches the near long edge almost immediately.",
-	},
-	{
-		name: "SWELL_INSET", domain: "js", group: "Ambient swell impulses",
-		label: "Start inside the pool", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How far in from the upwind edge a front may start, as a fraction of the pool's width along its heading; each swell picks a random amount up to this. 0 parks them all on the wall, which reads as scheduled arrivals from off-screen. Above 0 a front can appear mid-pool and radiate BOTH ways — a line injected at rest is symmetric, it simply has nowhere to go when it starts on the wall — and the two halves then reflect off opposite walls out of step.",
-	},
-	{
-		name: "SWELL_RADIUS", domain: "js", group: "Ambient swell impulses",
-		label: "Front width (texels)", min: 1.0, max: 8.0, step: 0.5,
-		hint: "Half-width of the injected band, shared with the scroll swell. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
+		name: "SWELL_RADIUS", domain: "js", group: "Pointer input",
+		label: "Scroll swell width (texels)", min: 1.0, max: 8.0, step: 0.5,
+		hint: "Half-width of the band a scroll jerk injects. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
 	},
 
-	// --- Ambient drips (point sources, the circular counterpart to the line
-	// swells above) ----------------------------------------------------------
+	// --- Gusts (JS side: they place and move a front for the sim shader) ---
+	{
+		name: "GUST_AMP", domain: "js", group: "Gusts",
+		label: "Gust strength", min: 0.0, max: 0.8, step: 0.01,
+		hint: "Height of the wave front a full-strength gust leaves, against a drip's 0.35. Each gust gets between 30% and 100% of it. 0 turns the gusts off and the water goes flat between drips.",
+	},
+	{
+		name: "GUST_PERIOD_S", domain: "js", group: "Gusts",
+		label: "Seconds between gusts", min: 0.2, max: 5.0, step: 0.05,
+		hint: "Mean gap between gusts on a desktop-width header; narrower pools get proportionally fewer. Shorter and the fronts cross each other all over the pool; longer and there is calm water between them.",
+	},
+	{
+		name: "GUST_BOW", domain: "js", group: "Gusts",
+		label: "Front bow radius (texels)", min: 8.0, max: 120.0, step: 1.0,
+		hint: "Radius of the front's arc when the gust starts; each gust picks between half of this and all of it. Small is a tight crescent like the wake off a pointer drag, large is close to a straight line.",
+	},
+	{
+		name: "GUST_SPAN_DEG", domain: "js", group: "Gusts",
+		label: "Front half-span (degrees)", min: 10, max: 150, step: 1,
+		hint: "How far round its arc the front reaches either side of the middle, fading to nothing at the ends; each gust picks between half of this and all of it. With the bow radius this sets how long the front is.",
+	},
+	{
+		name: "GUST_RADIUS", domain: "js", group: "Gusts",
+		label: "Front thickness (texels)", min: 2.0, max: 12.0, step: 0.5,
+		hint: "Gaussian radius across the front. Thin fronts focus into sharp bright lines; thick ones are a soft swell that lenses gently, and need more strength to show.",
+	},
+	{
+		name: "GUST_SECONDS", domain: "js", group: "Gusts",
+		label: "Gust length (s)", min: 0.3, max: 4.0, step: 0.1,
+		hint: "The longest a gust keeps pushing; each picks between half of this and all of it. The wave it raised carries on across the pool afterwards. Longer gusts spread the same height over more steps, so they start more gently.",
+	},
+	{
+		name: "GUST_SPEED", domain: "js", group: "Gusts",
+		label: "Gust speed (x wave speed)", min: 0.5, max: 2.0, step: 0.05,
+		hint: "How fast the front moves, as a multiple of the wave speed. At 1 every step's push lands on the wave already raised, so one clean front builds up. Away from 1 the gust and its waves part company and it leaves a broader, weaker, messier patch.",
+	},
+
+	// --- Ambient drips -----------------------------------------------------
 	{
 		name: "DRIP_AMBIENT_AMP", domain: "js", group: "Ambient drips",
 		label: "Drip depth", min: 0.0, max: 1.0, step: 0.02,
-		hint: "Depth of each timed drip; 0 disables them (the committed default). Unlike a line swell, a drip radiates a circular front that reflects off all four walls and crosses its own earlier rings — the interference of several drips at different ages is what the reference demo's idle water actually is. Wants a high damping to be worth anything: the rings have to outlive the gap between drips or they never overlap.",
+		hint: "Depth of each timed drip; 0 disables them. A drip radiates a circular front that reflects off all four walls and crosses its own earlier rings — the interference of several drips at different ages is what the reference demo's idle water actually is. Wants a high damping to be worth anything: the rings have to outlive the gap between drips or they never overlap.",
 	},
 	{
 		name: "DRIP_PERIOD_S", domain: "js", group: "Ambient drips",

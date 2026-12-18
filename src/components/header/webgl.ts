@@ -99,6 +99,9 @@ export class Program {
 	set2f(name: string, a: number, b: number) {
 		this.gl.uniform2f(this.loc(name), a, b);
 	}
+	set4f(name: string, a: number, b: number, c: number, d: number) {
+		this.gl.uniform4f(this.loc(name), a, b, c, d);
+	}
 	setTexture(name: string, tex: WebGLTexture, unit: number) {
 		const gl = this.gl;
 		gl.activeTexture(gl.TEXTURE0 + unit);

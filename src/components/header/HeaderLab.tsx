@@ -30,6 +30,8 @@ const TIMES_OF_DAY: { label: string; value?: string }[] = [
 // Effects with an on/off box. Off sets the constant to 0, which is also what
 // switches the effect off in production; on restores the committed default.
 const EFFECT_TOGGLES: { label: string; name: string }[] = [
+	{ label: "Gusts", name: "GUST_AMP" },
+	{ label: "Drips", name: "DRIP_AMBIENT_AMP" },
 	{ label: "Water tint", name: "WATER_TINT" },
 	{ label: "Pool lights (night)", name: "POOL_LIGHTS" },
 	{ label: "Night caustics", name: "NIGHT_CAUSTICS" },
@@ -37,7 +39,7 @@ const EFFECT_TOGGLES: { label: string; name: string }[] = [
 ];
 
 // Both panes share ONE clock origin and ONE input bus. Without the shared clock
-// the analytic swell in each pane runs at a different phase (each instance stamps
+// the drips and gusts in each pane run out of step (each instance stamps
 // its own origin at creation) and the comparison is worthless; without the
 // shared bus only the pane the pointer is physically over gets stirred.
 const CLOCK_ORIGIN = typeof performance !== "undefined" ? performance.now() : 0;
@@ -45,80 +47,40 @@ const CLOCK_ORIGIN = typeof performance !== "undefined" ? performance.now() : 0;
 // ============================================================================
 // Presets
 //
-// Starting points for the "impulses rather than a constant swell" question, so
-// the interesting configuration is one click away instead of eight sliders.
-// Each is a partial overlay on PARAM_DEFAULTS, so anything not named here stays
-// at whatever production compiles.
-//
-// The speed/damping pairs are not free choices. A front travels
-// sqrt(WAVE_SPEED) texels/step * substeps * 60 fps * 3 CSS px, and its
-// amplitude e-folds in 1/((1 - DAMPING) * substeps * 60) seconds. Multiply the
-// two and you get how far a swell gets before it fades — which has to be a
-// decent fraction of the header's ~1500 px or the front never reads as
-// crossing anything.
+// Starting points, one click away instead of eight sliders. Each is a partial
+// overlay on PARAM_DEFAULTS, so anything not named here stays at whatever
+// production compiles.
 // ============================================================================
 
 const PRESETS: { label: string; hint: string; values: Values }[] = [
 	{
-		label: "Slow drips",
+		label: "Gusts only",
 		hint:
-			"Slow, lingering water: speed 0.008 (~48 px/s) with damping 0.9985 " +
-			"(~3.7s, ~180 px) so rings outlive the gap between drips and reach the " +
-			"walls. Drips every 1.5s are the only injected energy; direction comes " +
-			"from the gusting analytic field instead of from line swells. Lens gain " +
-			"0.60 to read a much gentler curvature field.",
-		values: {
-			WAVE_SPEED: 0.008,
-			DAMPING: 0.9985,
-			SIM_SUBSTEPS: 3,
-			SIM_CURV_GAIN: 0.6,
-			AMBIENT_WEIGHT: 0.3,
-			GUST_DEPTH: 0.6,
-			GUST_RATE: 0.05,
-			DRIP_AMBIENT_AMP: 0.35,
-			DRIP_PERIOD_S: 1.5,
-			DRIP_RADIUS: 3.0,
-			SWELL_AMP: 0.0,
-		},
+			"No drips: everything moving is the gusts crossing the pool, so this " +
+			"is what the water looks like between drips.",
+		values: { DRIP_AMBIENT_AMP: 0.0 },
 	},
 	{
-		label: "Fast drips (rings travel)",
+		label: "Drips only (old flat water)",
 		hint:
-			"The other end of the speed dial: 0.25 / damping 0.995 / 3 substeps, " +
-			"~270 px/s and a ~300 px decay length, so a ring visibly expands across " +
-			"the pane and reflects rather than sitting where it landed. Same drip " +
-			"source, faster water.",
-		values: {
-			GUST_DEPTH: 0.6,
-			GUST_RATE: 0.05,
-			AMBIENT_WEIGHT: 0.5,
-			SWELL_AMP: 0.0,
-			DRIP_AMBIENT_AMP: 0.3,
-			DRIP_PERIOD_S: 2.0,
-			DRIP_RADIUS: 3.0,
-			WAVE_SPEED: 0.25,
-			DAMPING: 0.995,
-			SIM_SUBSTEPS: 3,
-		},
+			"No gusts: rings expand, reflect and fade, then the pool goes glassy " +
+			"until the next drip. The reference demo's idle state.",
+		values: { GUST_AMP: 0.0 },
 	},
 	{
-		label: "Sim only (threejs-caustics model)",
-		hint:
-			"The reference repo's model: no analytic field at all, so every caustic " +
-			"comes from the sim and the header goes to glass if the drips stop. " +
-			"Damping is pushed further and the sim curvature gain raised to make up " +
-			"for the ambient spectrum it no longer sums with.",
-		values: {
-			AMBIENT_WEIGHT: 0.0,
-			SIM_CURV_GAIN: 0.5,
-			DRIP_AMBIENT_AMP: 0.5,
-			DRIP_PERIOD_S: 1.25,
-			DRIP_RADIUS: 3.0,
-			SWELL_AMP: 0.0,
-			WAVE_SPEED: 0.02,
-			DAMPING: 0.9985,
-			SIM_SUBSTEPS: 3,
-		},
+		label: "Light airs",
+		hint: "A weaker gust every second and a half, with calm water in between.",
+		values: { GUST_PERIOD_S: 1.5, GUST_AMP: 0.2 },
+	},
+	{
+		label: "Blustery",
+		hint: "Stronger gusts twice as often: fronts cross all over the pool.",
+		values: { GUST_PERIOD_S: 0.35, GUST_AMP: 0.4 },
+	},
+	{
+		label: "Straighter fronts",
+		hint: "Long, barely bowed fronts, closer to a steady breeze than a puff.",
+		values: { GUST_BOW: 90.0, GUST_SPAN_DEG: 25 },
 	},
 ];
 
