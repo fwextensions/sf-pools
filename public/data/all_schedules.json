@@ -9,11 +9,47 @@
 		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30649",
 		"scheduleLastUpdated": "2026-12-12",
 		"scheduleSeason": "Winter Holiday 2026",
-		"scheduleStartDate": "2025-12-15",
-		"scheduleEndDate": "2026-01-02",
+		"scheduleStartDate": "2026-12-15",
+		"scheduleEndDate": "2027-01-02",
 		"lanes": null,
 		"closure": null,
-		"scheduledClosures": [],
+		"scheduledClosures": [
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "Christmas Eve"
+			},
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "11:30a",
+				"endTime": "2:00p",
+				"reason": "Maintenance"
+			},
+			{
+				"startDate": "2026-12-25",
+				"endDate": "2026-12-25",
+				"startTime": null,
+				"endTime": null,
+				"reason": "Christmas Day"
+			},
+			{
+				"startDate": "2026-12-31",
+				"endDate": "2026-12-31",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "New Year's Eve"
+			},
+			{
+				"startDate": "2027-01-01",
+				"endDate": "2027-01-01",
+				"startTime": null,
+				"endTime": null,
+				"reason": "New Year's Day"
+			}
+		],
 		"programs": [
 			{
 				"programName": "Lap Swim",
@@ -4997,8 +5033,8 @@
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Sava-Pool-220",
 		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30664",
 		"scheduleSeason": "Winter Holiday 2026",
-		"scheduleStartDate": "2025-12-22",
-		"scheduleEndDate": "2026-01-02",
+		"scheduleStartDate": "2026-12-22",
+		"scheduleEndDate": "2027-01-02",
 		"lanes": null,
 		"closure": {
 			"summary": "Sava Pool is closed for annual maintenance from December 2 through December 21.",
@@ -5016,7 +5052,43 @@
 			"confidence": 1,
 			"disagreement": null
 		},
-		"scheduledClosures": [],
+		"scheduledClosures": [
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "Christmas Eve"
+			},
+			{
+				"startDate": "2026-12-31",
+				"endDate": "2026-12-31",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "New Year's Eve"
+			},
+			{
+				"startDate": "2026-12-25",
+				"endDate": "2026-12-25",
+				"startTime": null,
+				"endTime": null,
+				"reason": "Christmas"
+			},
+			{
+				"startDate": "2027-01-01",
+				"endDate": "2027-01-01",
+				"startTime": null,
+				"endTime": null,
+				"reason": "New Year's Day"
+			},
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "12:00p",
+				"endTime": "2:00p",
+				"reason": "staff training"
+			}
+		],
 		"scheduleLastUpdated": "2026-12-12",
 		"programs": [
 			{

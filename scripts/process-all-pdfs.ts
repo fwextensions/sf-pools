@@ -6,6 +6,7 @@ import { extractScheduleFromPdf, repairScheduleFromPdf, type ExtractHints } from
 import type { PoolSchedule } from "@/lib/schedule-schema";
 import { buildDayCells, formatDayCells, type DayCell } from "@/lib/pdf-table";
 import { applyGrounding, groundSessions } from "@/lib/grounding";
+import { fixScheduleYears } from "@/lib/schedule-years";
 import type { Closure } from "@/lib/closures";
 import type { MaintenanceData, MaintenanceEntry } from "@/lib/maintenance";
 import {
@@ -324,9 +325,22 @@ export async function main(): Promise<ProcessResult> {
 			const grounded = applyGrounding(schedules, cells, pool?.shortName ?? base);
 			groundingWarnings.push(...grounded.warnings);
 			for (const w of grounded.warnings) console.warn(" ", w);
-			return { base, pool, pdfUrl, schedules: grounded.schedules };
+			// winter PDFs print Dec-Jan dates with no year, and the model can get it
+			// wrong; fixed on every run so cached extracts are corrected too
+			const dated = grounded.schedules.map((s) => fixScheduleYears(s, today));
+			dated.forEach((s, i) => {
+				const was = grounded.schedules[i];
+				if (s !== was) {
+					console.log(`  dates moved: ${was.scheduleStartDate}..${was.scheduleEndDate} -> ${s.scheduleStartDate}..${s.scheduleEndDate}`);
+				}
+			});
+			return { base, pool, pdfUrl, schedules: dated };
 		} catch (err) {
 			console.warn("failed to process", file, err);
+			// a failed read leaves this PDF out of the run (an upcoming schedule
+			// is dropped until the next run reads it), so say so in the warnings
+			const reason = err instanceof Error ? err.message.split("\n")[0] : String(err);
+			groundingWarnings.push(`couldn't read ${pool?.shortName ?? base}${base.endsWith(".upcoming") ? " (upcoming)" : ""}: ${reason}`);
 			return null;
 		}
 	}
