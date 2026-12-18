@@ -13,6 +13,7 @@ import { parseTimeToMinutes } from "@/lib/time";
 import { closuresNotSuperseded, isClosureActive, scheduledClosuresOn, type Closure, type ScheduledClosure } from "@/lib/closures";
 import { programMinutes, type Day, type Session } from "@/lib/sessions";
 import { holidayClosures, type CityHoliday } from "@/lib/city-holidays";
+import { programClosedOn } from "@/lib/program-closures";
 
 /**
  * why a pool has no sessions, or fewer, on a date: a closure, or a date
@@ -106,7 +107,8 @@ function datesBetween(from: string, to: string): string[] {
 }
 
 // a session before it's placed on a date: a program parsed and described once
-type Weekly = Omit<Session, "date">;
+// notes: the program's own notes, which can close it on a few dates
+type Weekly = Omit<Session, "date"> & { notes: string | null };
 
 // one printed schedule of a pool and the dates it applies from, with the
 // closures from its notes and the city holidays they leave out
@@ -188,10 +190,11 @@ export function createPoolCalendar(
 			const shut = new Map(dates.map((date) => [date, closuresOn(poolId, date)]));
 			for (const period of list) {
 				const own = dates.filter((date) => periodOn(poolId, date) === period);
-				for (const s of period.weekly) {
+				for (const { notes, ...s } of period.weekly) {
 					for (const date of own) {
 						if (weekdayOf(date) !== s.dayOfWeek) continue;
 						if (shut.get(date)!.some((reason) => shuts(reason, s))) continue;
+						if (programClosedOn(notes, date)) continue;
 						out.push({ ...s, date });
 					}
 				}
@@ -295,13 +298,14 @@ function weeklySessions(pool: PoolSchedule): Weekly[] {
 			startTime: p.startTime,
 			endTime: p.endTime,
 			...minutes,
+			notes: p.notes ?? null,
 		});
 	}
 	return out;
 }
 
 /** whether a closure shuts any part of the session */
-function shuts(reason: ClosedReason, s: Weekly): boolean {
+function shuts(reason: ClosedReason, s: Omit<Session, "date">): boolean {
 	if (isAllDay(reason)) return true;
 	const c = (reason as Extract<ClosedReason, { kind: "scheduled" }>).closure;
 	const window = programMinutes({ startTime: c.startTime!, endTime: c.endTime! });
