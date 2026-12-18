@@ -65,15 +65,33 @@ const DRIP_RADIUS = 3.0; // drip radius, in sim texels
 // discrete sloshes per second, which the damping can absorb.
 const SCROLL_COOLDOWN_MS = 180;
 
-// The breeze (see WIND_AMP in water-sim.frag, which sets its strength). This
-// side only steers it: the heading it blows toward, in degrees counterclockwise
-// from rightward, and how far that heading wanders either side over a minute
-// or two, so the ripples don't march the same way forever.
-const WIND_HEADING_DEG = -10;
-const WIND_WANDER_DEG = 30;
-// The wind's travelled distance wraps after this many sim steps (about two
-// minutes), keeping the numbers the shader sees small; see u_windOffset.
-const WIND_WRAP_STEPS = 20_000;
+// Ambient ripples: small, soft ripples started all over the pool, several a
+// second, so the water never goes glassy between drips. Each is a gentle dab,
+// up or down, that spreads as a faint ring; there are always a few dozen
+// rings crossing, from every direction, and what shows is their sum.
+//
+// Height of the tallest dabs, in sim units, against a drip's 0.35. 0 turns
+// them off, and the pool goes flat between drips.
+const RIPPLE_AMP = 0.3;
+// Mean seconds between ripples on a desktop-width header. Narrower pools get
+// proportionally fewer (see RIPPLE_REF_TEXELS), so about the same number
+// start per tile everywhere. One is fed in at a time, so anything shorter than
+// RIPPLE_RAMP_STEPS takes (a sixth of a second) just drops some.
+const RIPPLE_PERIOD_S = 0.17;
+// Each ripple picks a radius between these, in sim texels. Broad dabs make
+// long slow rings, narrow ones the finer detail.
+const RIPPLE_RADIUS_MIN = 3.0;
+const RIPPLE_RADIUS_MAX = 6.0;
+// A ripple is fed in over this many sim steps rather than stamped in one, so
+// it swells up out of the surface instead of appearing between two frames.
+const RIPPLE_RAMP_STEPS = 30;
+// Sim area, in texels, that RIPPLE_PERIOD_S is quoted for: a 1440px header.
+const RIPPLE_REF_TEXELS = 480 * 66;
+// The least a ripple's radius shrinks with the tiles on a small screen; any
+// narrower and the sim's viscosity swallows it.
+const RIPPLE_MIN_RADIUS_SCALE = 0.7;
+// However small the pool, a ripple at least this often.
+const RIPPLE_MAX_PERIOD_S = 1.0;
 
 // How often the real sun's position is re-read. Twilight takes ~30 minutes, so
 // once a minute is smooth enough.
@@ -82,7 +100,7 @@ const SUN_REFRESH_MS = 60_000;
 // The shaders get time as a 32-bit float, which a tab left open for days
 // outgrows: past ~1e5 seconds it advances in visible steps, and the trig it
 // feeds is at the mercy of each GPU's handling of huge angles. So the time the
-// shaders see restarts from 0, which re-rolls the breeze's eddies.
+// shaders see restarts from 0, which only re-rolls the scroll swell's roughness.
 // It does that when the tab comes back after not drawing for a while, where
 // nobody sees the jump, and otherwise every few hours.
 const SHADER_TIME_REBASE_S = 600;
@@ -133,8 +151,10 @@ export type JsParams = {
 	SIM_SUBSTEPS: number;
 	SCROLL_AMP_MAX: number;
 	SWELL_RADIUS: number;
-	WIND_HEADING_DEG: number;
-	WIND_WANDER_DEG: number;
+	RIPPLE_AMP: number;
+	RIPPLE_PERIOD_S: number;
+	RIPPLE_RADIUS_MIN: number;
+	RIPPLE_RADIUS_MAX: number;
 	DRIP_AMBIENT_AMP: number;
 	DRIP_PERIOD_S: number;
 	DRIP_RADIUS: number;
@@ -149,8 +169,10 @@ export const JS_PARAM_DEFAULTS: JsParams = {
 	SIM_SUBSTEPS,
 	SCROLL_AMP_MAX,
 	SWELL_RADIUS,
-	WIND_HEADING_DEG,
-	WIND_WANDER_DEG,
+	RIPPLE_AMP,
+	RIPPLE_PERIOD_S,
+	RIPPLE_RADIUS_MIN,
+	RIPPLE_RADIUS_MAX,
 	DRIP_AMBIENT_AMP,
 	DRIP_PERIOD_S,
 	DRIP_RADIUS,
@@ -337,10 +359,13 @@ export function mountWater(
 	// derived from the clock rather than from Math.random() so that two harness
 	// panes, which share a clock origin, drip identically.
 	let lastDripBucket = -1;
-	// How far the breeze has carried its eddies, in wave-speed sim steps; see
-	// u_windOffset in water-sim.frag.
-	let windOffset = [0, 0];
-	let windSteps = 0;
+	// Same scheme, own schedule, for the ambient ripples.
+	let lastRippleBucket = -1;
+	// The ripple being fed in, if any: where (sim UV), how wide, how much per
+	// sim step, and how many steps are left of its ramp.
+	let ripple: {
+		x: number; y: number; radius: number; ampPerStep: number; stepsLeft: number;
+	} | null = null;
 	// Radius the sim should use for whatever is in the impulse channel this
 	// frame: the pointer dent and an ambient drip want different sizes.
 	let impulseRadius = SIM_IMPULSE_RADIUS;
@@ -609,14 +634,52 @@ export function mountWater(
 				// impulse channel this frame — one lost drip while the user is
 				// actively stirring the water is not a drip anyone wanted.
 				if (impulseAmp === 0.0) {
-					// Deliberately allowed near the walls: a ring breaking against a nearby edge and folding back over
-					// itself is most of what makes the reflections read.
+					// Deliberately allowed near the walls: a ring breaking against a
+					// nearby edge and folding back over itself is most of what makes
+					// the reflections read.
 					impulseX = 0.04 + hash01(bucket + 211) * 0.92;
 					impulseY = 0.04 + hash01(bucket + 307) * 0.92;
 					impulsePrevX = impulseX; // point dent, no sweep
 					impulsePrevY = impulseY;
 					impulseAmp = js.DRIP_AMBIENT_AMP * (0.7 + 0.6 * hash01(bucket + 401));
 					impulseRadius = js.DRIP_RADIUS;
+				}
+			}
+		}
+
+		// Tile size against the desktop's. The sim's texels are a fixed size in
+		// unzoomed px, so the tile is too.
+		const tileScale = (tilePx() * pageZoom()) / TILE_MAX_PX;
+
+		// --- ambient ripples: the constant gentle stir (see RIPPLE_AMP) ---
+		// Hashed from the clock like the drips. One is fed in at a time, so a
+		// ripple that comes due while the last is still ramping is dropped.
+		if (js.RIPPLE_AMP > 0 && js.RIPPLE_PERIOD_S > 0) {
+			// as many per tile on a phone as on a desktop
+			const period = Math.min(
+				(js.RIPPLE_PERIOD_S * RIPPLE_REF_TEXELS) / (simDims[0] * simDims[1]),
+				Math.max(RIPPLE_MAX_PERIOD_S, js.RIPPLE_PERIOD_S)
+			);
+			const bucket = dueBucket(time, period, lastRippleBucket, 503);
+			if (bucket !== null) {
+				lastRippleBucket = bucket;
+				if (!ripple) {
+					const sign = hash01(bucket + 601) < 0.5 ? -1 : 1;
+					// On a phone the tiles are half the size and the waves half as
+					// fast in texels, so a dab the desktop's size would sit there as
+					// a blob a tile and a half wide. It is scaled down with the
+					// tiles: shallower in proportion, and narrower as far as the sim
+					// can still resolve.
+					const amp = js.RIPPLE_AMP * tileScale * (0.5 + 0.5 * hash01(bucket + 701));
+					const radius = js.RIPPLE_RADIUS_MIN +
+						Math.max(js.RIPPLE_RADIUS_MAX - js.RIPPLE_RADIUS_MIN, 0) * hash01(bucket + 1009);
+					ripple = {
+						x: hash01(bucket + 809),
+						y: hash01(bucket + 907),
+						radius: radius * Math.max(tileScale, RIPPLE_MIN_RADIUS_SCALE),
+						ampPerStep: (sign * amp) / RIPPLE_RAMP_STEPS,
+						stepsLeft: RIPPLE_RAMP_STEPS,
+					};
 				}
 			}
 		}
@@ -640,34 +703,34 @@ export function mountWater(
 			for (const k in tunables) simShader.set1f(k, tunables[k]);
 		}
 		simShader.set2f("u_texel", simTexel[0], simTexel[1]);
-		simShader.set2f("u_impulsePos", impulseX, impulseY);
-		simShader.set2f("u_impulsePrev", impulsePrevX, impulsePrevY);
-		simShader.set1f("u_impulseRadius", impulseRadius);
 		simShader.set2f("u_lineDir", lineDir[0], lineDir[1]);
 		simShader.set1f("u_lineOffset", lineOffset);
 		simShader.set1f("u_lineRadius", js.SWELL_RADIUS);
 		simShader.set1f("u_time", shaderTime);
-		// wave speed in tiles per second, not CSS px: see u_speedScale. The
-		// sim's texels are a fixed size in unzoomed px, so the tile is too.
-		const tileScale = (tilePx() * pageZoom()) / TILE_MAX_PX;
+		// wave speed in tiles per second, not CSS px: see u_speedScale
 		simShader.set1f("u_speedScale", tileScale * tileScale);
 		const steps = takeSimSteps(simClock, js.SIM_SUBSTEPS * 60, impulseAmp !== 0.0 || lineAmp !== 0.0);
-		// The breeze's heading drifts on two incommensurate slow cycles (about
-		// 100s and 37s), so it never quite repeats.
-		const wander =
-			Math.sin((time * Math.PI * 2) / 97) * 0.7 +
-			Math.sin((time * Math.PI * 2) / 37 + 1.3) * 0.3;
-		const heading = ((js.WIND_HEADING_DEG + js.WIND_WANDER_DEG * wander) * Math.PI) / 180;
 		for (let step = 0; step < steps; step++) {
-			windSteps++;
-			if (windSteps >= WIND_WRAP_STEPS) {
-				windSteps = 0;
-				windOffset = [0, 0];
+			// The impulse channel carries one thing per step. The pointer or a
+			// drip takes the frame's first step, pressed toward its depth; every
+			// other step feeds in a slice of the ripple that is ramping, added to
+			// whatever is passing through.
+			if (step === 0 && impulseAmp !== 0.0) {
+				simShader.set2f("u_impulsePos", impulseX, impulseY);
+				simShader.set2f("u_impulsePrev", impulsePrevX, impulsePrevY);
+				simShader.set1f("u_impulseRadius", impulseRadius);
+				simShader.set1f("u_impulseAdd", 0.0);
+				simShader.set1f("u_impulseAmp", impulseAmp);
+			} else if (ripple) {
+				simShader.set2f("u_impulsePos", ripple.x, ripple.y);
+				simShader.set2f("u_impulsePrev", ripple.x, ripple.y);
+				simShader.set1f("u_impulseRadius", ripple.radius);
+				simShader.set1f("u_impulseAdd", 1.0);
+				simShader.set1f("u_impulseAmp", ripple.ampPerStep);
+				if (--ripple.stepsLeft <= 0) ripple = null;
+			} else {
+				simShader.set1f("u_impulseAmp", 0.0);
 			}
-			windOffset[0] += Math.cos(heading);
-			windOffset[1] += Math.sin(heading);
-			simShader.set2f("u_windOffset", windOffset[0], windOffset[1]);
-			simShader.set1f("u_impulseAmp", step === 0 ? impulseAmp : 0.0);
 			simShader.set1f("u_lineAmp", step === 0 ? lineAmp : 0.0);
 			simShader.setTexture("u_state", simRead.tex, 0);
 			renderer.draw(simShader, simWrite, simDims[0], simDims[1]);

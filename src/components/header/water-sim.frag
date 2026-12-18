@@ -14,6 +14,10 @@ uniform vec2 u_texel;          // 1.0 / simulation resolution
 uniform vec2 u_impulsePos;     // pointer impulse position, texture UV
 uniform vec2 u_impulsePrev;    // pointer position last frame, texture UV
 uniform float u_impulseAmp;    // 0.0 when there is no impulse this step
+// 0.0 presses the surface toward the impulse's depth (the pointer, a drip);
+// 1.0 adds the impulse to whatever is there (the ambient ripples, which are
+// fed in a little per step and must not flatten the waves passing through).
+uniform float u_impulseAdd;
 uniform float u_impulseRadius; // impulse radius, in texels
 // Line source, for the scroll swell: a straight front off the top or bottom
 // edge.
@@ -21,13 +25,7 @@ uniform vec2 u_lineDir;        // unit normal of the front, texel space, pointin
 uniform float u_lineOffset;    // signed distance from the pool centre to the front, in texels
 uniform float u_lineAmp;       // 0.0 when nothing is firing this step
 uniform float u_lineRadius;    // band half-width, in texels
-uniform float u_time;          // seconds, for re-rolling noise
-// How far the breeze has carried its pressure pattern, in units of one sim
-// step at the wave speed: the JS side adds the wind's unit heading once per
-// step, so the shader can scale it by whatever speed WAVE_SPEED implies. It
-// wraps every couple of minutes, which re-rolls the pattern; the waves the old
-// one built carry on regardless.
-uniform vec2 u_windOffset;
+uniform float u_time;          // seconds, for re-rolling the swell's roughness
 // Multiplies WAVE_SPEED so waves cross the same number of TILES per second on
 // every screen: (tile px / 22)^2, since the sim's texels are a fixed 3 CSS px
 // but tiles shrink to ~11px on phones. 1.0 on desktop, where WAVE_SPEED was
@@ -66,42 +64,6 @@ const float DAMPING = 0.999;
 // stay well below 1/8 (~0.12) or the viscous step itself goes unstable.
 const float VISCOSITY = 0.003;
 
-// --- Breeze ---
-// A light wind keeps the pool from ever going glassy between drips. It does
-// what real wind does to water: it presses on the surface with a patchy,
-// turbulent pressure pattern that travels with the air, and the waves that
-// keep pace with that pattern are pushed in step, every step, and grow; the
-// rest are shoved about and cancel out (Phillips' resonance mechanism). So
-// there is no second wave model here: the breeze is a small force added to
-// the same wave equation the drips and the pointer use, and everything it
-// makes refracts, lenses, reflects off the walls and fades like they do.
-//
-// Forcing per step, in sim height units. The ripples settle where this input
-// balances DAMPING and VISCOSITY, so their height scales roughly linearly with
-// it. 0.0 turns the breeze off and the pool goes flat between drips again.
-const float WIND_AMP = 0.0001;
-// Size of the pressure pattern's eddies, in texels. The ripples it raises come
-// out roughly one to two of these long, so this is the knob for ripple size:
-// 3 CSS px a texel puts the default at about one to two tiles.
-const float WIND_SCALE = 6.0;
-// Angle, in degrees, either side of the wind at which ripples are raised. The
-// pattern moves at wave speed / cos(this), and a wave travelling at this angle
-// is the one that stays in step with it, so two ripple trains cross at twice
-// this angle, which is what gives the caustics their net of diamonds. 0 makes
-// parallel ridges marching downwind.
-const float WIND_ANGLE = 45.0;
-// How often the eddies re-form, per second. Slower lets each pattern build
-// bigger ripples before it changes; faster reads more turbulent.
-const float WIND_CHURN = 0.35;
-// Gusts: the breeze blows in patches ("cat's paws") that sweep across the
-// pool faster than the ripples they raise. Patch size in texels:
-const float GUST_SCALE = 70.0;
-// Patch speed, as a multiple of the wave speed.
-const float GUST_SPEED = 2.5;
-// Breeze strength between patches, as a fraction of inside one. 1.0 is an even
-// breeze with no gusts.
-const float GUST_FLOOR = 0.3;
-
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -118,48 +80,6 @@ float smoothNoise(float texels, float seed) {
 	float i = floor(c);
 	float f = smoothstep(0.0, 1.0, fract(c));
 	return mix(hash(vec2(i, seed)), hash(vec2(i + 1.0, seed)), f);
-}
-
-// Gradient noise, -0.7..0.7, with features about one unit across. The cell
-// index wraps at 289 so the hash's sin() never sees a huge argument.
-float gradNoise(vec2 p, float seed) {
-	vec2 i = floor(p);
-	vec2 f = p - i;
-	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-	vec2 s = vec2(seed * 17.0, seed * 31.0);
-	float a00 = hash(mod(i, 289.0) + s) * 6.2831853;
-	float a10 = hash(mod(i + vec2(1.0, 0.0), 289.0) + s) * 6.2831853;
-	float a01 = hash(mod(i + vec2(0.0, 1.0), 289.0) + s) * 6.2831853;
-	float a11 = hash(mod(i + vec2(1.0, 1.0), 289.0) + s) * 6.2831853;
-	float n00 = dot(vec2(cos(a00), sin(a00)), f);
-	float n10 = dot(vec2(cos(a10), sin(a10)), f - vec2(1.0, 0.0));
-	float n01 = dot(vec2(cos(a01), sin(a01)), f - vec2(0.0, 1.0));
-	float n11 = dot(vec2(cos(a11), sin(a11)), f - vec2(1.0, 1.0));
-	return mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y);
-}
-
-// The breeze's push on the water here, this step. See WIND_AMP.
-float windForce(vec2 pt, float waveSpeed) {
-	// the eddies ride the wind just fast enough to keep pace with ripples
-	// heading WIND_ANGLE off it
-	vec2 drift = u_windOffset * (waveSpeed / cos(radians(WIND_ANGLE)));
-	vec2 q = (pt - drift) / WIND_SCALE;
-	// Two generations of eddies, cross-faded so the pattern re-forms without
-	// a jump. Dividing by the blend's length keeps its strength steady through
-	// the fade, where two independent fields would otherwise half cancel.
-	float churn = u_time * WIND_CHURN;
-	float gen = floor(churn);
-	float f = smoothstep(0.0, 1.0, churn - gen);
-	float n = mix(gradNoise(q, mod(gen, 64.0)), gradNoise(q, mod(gen + 1.0, 64.0)), f);
-	n *= inversesqrt(f * f + (1.0 - f) * (1.0 - f));
-
-	vec2 gq = (pt - u_windOffset * (waveSpeed * GUST_SPEED)) / GUST_SCALE;
-	float gust = smoothstep(-0.15, 0.35, gradNoise(gq, 101.0));
-	// A wave driven in step settles at a height that goes as force / speed, so
-	// the force follows the speed: phones, whose smaller tiles slow the waves
-	// (u_speedScale), would otherwise get ripples twice as tall as desktop.
-	float speedRatio = waveSpeed * inversesqrt(WAVE_SPEED);
-	return WIND_AMP * speedRatio * n * mix(GUST_FLOOR, 1.0, gust);
 }
 
 void main() {
@@ -187,9 +107,6 @@ void main() {
 	// social-preview tile asks for
 	float c2 = min(WAVE_SPEED * u_speedScale, 0.45);
 	float next = (2.0 * state.r - state.g + c2 * laplacian + viscous) * DAMPING;
-	// The breeze is a force, so unlike the injections below it goes in as
-	// velocity (into `next` alone), a little every step.
-	if (WIND_AMP > 0.0) next += windForce((uv - 0.5) / u_texel, sqrt(c2));
 	// Height carried into the .g channel as next step's "previous". Injections
 	// below displace it alongside `next` so they add no velocity — see the
 	// note on the pointer dent.
@@ -219,8 +136,13 @@ void main() {
 		float t = clamp(dot(pt - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
 		vec2 rel = (pt - (a + ab * t)) / u_impulseRadius;
 		float w = exp(-dot(rel, rel));
-		next = mix(next, -u_impulseAmp, w);
-		prev = mix(prev, -u_impulseAmp, w);
+		if (u_impulseAdd > 0.5) {
+			next -= u_impulseAmp * w;
+			prev -= u_impulseAmp * w;
+		} else {
+			next = mix(next, -u_impulseAmp, w);
+			prev = mix(prev, -u_impulseAmp, w);
+		}
 	}
 
 	// A line source: water piled along a straight front, which the wave equation

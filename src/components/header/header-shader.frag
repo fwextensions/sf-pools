@@ -49,7 +49,7 @@ const float SIM_SLOPE_GAIN = 12.0;
 const float SIM_CURV_GAIN = 0.600;
 // Ceiling on the curvature the SIMULATION alone may put into the caustic lens.
 //
-// The breeze's ripples sit in the tens; a drip in the frame it lands
+// A settled ripple sits in the tens; a drip in the frame it lands
 // contributes ~580 after the gain above. That is far enough past the first
 // fold that the core sweeps from peak highlight to peak shadow within a couple
 // of texels, and the drip starts with a hard flash before relaxing into the
@@ -267,8 +267,8 @@ void sampleWater(vec2 screenUV, out float height, out vec2 grad, out vec3 hess) 
 	//   - it is rotationally invariant, so the lens keeps its shape and
 	//     orientation and only loses strength;
 	//   - x/sqrt(1 + x^2) is flat near the origin (0.5% down at a fifth of the
-	//     ceiling), so the breeze's ripples and their filaments are barely
-	//     touched; it mostly bites where a drip has just landed;
+	//     ceiling), so settled ripples and their filaments are barely touched;
+	//     it mostly bites where a drip has just landed;
 	//   - it is smooth everywhere. A hard clamp would put a kink in the second
 	//     derivative, and this shader goes to some trouble upstream (the quintic
 	//     texel warp) to keep that field C2, because a kink in curvature shows
@@ -360,8 +360,8 @@ void main() {
 	uv.x *= aspect;
 
 	// --- Wave Field ---
-	// One surface: the simulated heightfield, where the breeze's ripples, the
-	// drips and the pointer's wake all travel, interfere and reflect off the
+	// One surface: the simulated heightfield, where the drips' rings and the
+	// pointer's wake all travel, interfere and reflect off the
 	// walls. Everything below (refraction, caustics, glint) is read off it.
 	float simH; vec2 simGrad; vec3 hess;
 	sampleWater(screenUV, simH, simGrad, hess);

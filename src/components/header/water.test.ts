@@ -71,7 +71,7 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 	});
 	// no drips, so the only impulses are the ones a test makes
 	const water = mountWater(host as unknown as HTMLElement, {
-		getJsParams: () => ({ DRIP_AMBIENT_AMP: 0 }),
+		getJsParams: () => ({ DRIP_AMBIENT_AMP: 0, RIPPLE_AMP: 0 }),
 		...opts,
 	})!;
 
@@ -276,6 +276,41 @@ describe("filtered view of the sim", () => {
 		s.frame(0);
 		expect(s.renderer.copy).not.toHaveBeenCalled();
 		expect(lens(s)).toBe(0);
+		s.water.remove();
+	});
+});
+
+describe("ambient ripples", () => {
+	// the amplitudes the sim was handed, split by how they go in
+	function slices(s: ReturnType<typeof setup>) {
+		const added: number[] = [];
+		let adding = false;
+		for (const [name, value] of s.sim.set1f.mock.calls) {
+			if (name === "u_impulseAdd") adding = value === 1;
+			if (name === "u_impulseAmp" && value !== 0 && adding) added.push(value);
+		}
+		return added;
+	}
+
+	it("eases each one in over many steps, added to the water rather than pressed in", () => {
+		const s = setup({ getJsParams: () => ({ DRIP_AMBIENT_AMP: 0 }) });
+		s.water.setLooping(true);
+		for (let i = 0; i <= 600; i++) s.frame(i * 1000 / 60);
+		const added = slices(s);
+		// ten seconds on a desktop-width pool: dozens of ripples, 30 slices each
+		expect(added.length).toBeGreaterThan(30 * 20);
+		// every slice is a small fraction of a drip's 0.35
+		expect(Math.max(...added.map(Math.abs))).toBeLessThan(0.02);
+		// some push up and some down
+		expect(added.some(v => v > 0) && added.some(v => v < 0)).toBe(true);
+		s.water.remove();
+	});
+
+	it("stops when their height is zero", () => {
+		const s = setup();
+		s.water.setLooping(true);
+		for (let i = 0; i <= 120; i++) s.frame(i * 1000 / 60);
+		expect(slices(s)).toEqual([]);
 		s.water.remove();
 	});
 });

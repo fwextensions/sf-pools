@@ -30,7 +30,7 @@ const TIMES_OF_DAY: { label: string; value?: string }[] = [
 // Effects with an on/off box. Off sets the constant to 0, which is also what
 // switches the effect off in production; on restores the committed default.
 const EFFECT_TOGGLES: { label: string; name: string }[] = [
-	{ label: "Breeze", name: "WIND_AMP" },
+	{ label: "Ambient ripples", name: "RIPPLE_AMP" },
 	{ label: "Drips", name: "DRIP_AMBIENT_AMP" },
 	{ label: "Water tint", name: "WATER_TINT" },
 	{ label: "Pool lights (night)", name: "POOL_LIGHTS" },
@@ -39,7 +39,7 @@ const EFFECT_TOGGLES: { label: string; name: string }[] = [
 ];
 
 // Both panes share ONE clock origin and ONE input bus. Without the shared clock
-// the drips and the breeze in each pane run out of step (each instance stamps
+// the drips and ripples in each pane run out of step (each instance stamps
 // its own origin at creation) and the comparison is worthless; without the
 // shared bus only the pane the pointer is physically over gets stirred.
 const CLOCK_ORIGIN = typeof performance !== "undefined" ? performance.now() : 0;
@@ -54,32 +54,28 @@ const CLOCK_ORIGIN = typeof performance !== "undefined" ? performance.now() : 0;
 
 const PRESETS: { label: string; hint: string; values: Values }[] = [
 	{
-		label: "Breeze only",
+		label: "Ripples only",
 		hint:
-			"No drips: everything moving is the wind's pressure pattern pushing on " +
-			"the sim, so this is what the pool looks like between drips.",
+			"No drips: everything moving is the small ripples started around the " +
+			"pool, so this is what the water looks like between drips.",
 		values: { DRIP_AMBIENT_AMP: 0.0 },
 	},
 	{
 		label: "Drips only (old flat water)",
 		hint:
-			"No breeze: rings expand, reflect and fade, then the pool goes glassy " +
-			"until the next drip. The reference demo's idle state.",
-		values: { WIND_AMP: 0.0 },
+			"No ambient ripples: rings expand, reflect and fade, then the pool " +
+			"goes glassy until the next drip. The reference demo's idle state.",
+		values: { RIPPLE_AMP: 0.0 },
 	},
 	{
-		label: "Stiff breeze",
-		hint:
-			"Twice the forcing, quicker churn and stronger gusts: choppier water " +
-			"and a busier caustic net.",
-		values: { WIND_AMP: 0.001, WIND_CHURN: 0.6, GUST_FLOOR: 0.15 },
+		label: "Fewer, bigger ripples",
+		hint: "One ripple a second, taller and broader, so each ring can be followed.",
+		values: { RIPPLE_PERIOD_S: 1.0, RIPPLE_AMP: 0.35, RIPPLE_RADIUS_MIN: 4.0, RIPPLE_RADIUS_MAX: 8.0 },
 	},
 	{
-		label: "Parallel ridges",
-		hint:
-			"Ripple angle 0: the eddies move at exactly the wave speed, so only " +
-			"waves heading straight downwind keep pace, and they line up as ridges.",
-		values: { WIND_ANGLE: 0.0 },
+		label: "Choppy",
+		hint: "Taller ripples: a busier surface and a denser caustic net.",
+		values: { RIPPLE_AMP: 0.35 },
 	},
 ];
 

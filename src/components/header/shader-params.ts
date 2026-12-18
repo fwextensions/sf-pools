@@ -125,42 +125,6 @@ export const PARAM_SPECS: ParamSpec[] = [
 		label: "Viscosity", min: 0.0, max: 0.03, step: 0.0005,
 		hint: "Wavelength-selective damping, unlike Damping above which takes the same cut from everything. Scales with k²: the grid's checkerboard noise loses ~20x more per step than a 10-texel drip ring, so injection noise and stripes die in a few frames while rings survive. 0 is the old sim. Rings do lose a little extra — at 0.003 about 20% per second — so compensate with Damping, not by zeroing this. Keep well below 0.12 or the viscous step goes unstable.",
 	},
-	// --- Breeze (sim side: the pressure pattern that raises the ripples) -----
-	{
-		name: "WIND_AMP", domain: "sim", group: "Breeze",
-		label: "Breeze strength", min: 0.0, max: 0.003, step: 0.00005,
-		hint: "Force the breeze adds to the water each sim step. The ripples settle where this balances damping and viscosity, so their height goes roughly with it. 0 turns the breeze off and the pool goes flat between drips.",
-	},
-	{
-		name: "WIND_SCALE", domain: "sim", group: "Breeze",
-		label: "Eddy size (texels)", min: 3.0, max: 20.0, step: 0.5,
-		hint: "Size of the wind's pressure eddies. The ripples come out about one to two of these long, so this is the ripple-size knob. Below ~4 the sim's viscosity eats them.",
-	},
-	{
-		name: "WIND_ANGLE", domain: "sim", group: "Breeze",
-		label: "Ripple angle (deg)", min: 0.0, max: 70.0, step: 1.0,
-		hint: "The eddies travel at wave speed / cos(this), so ripples heading this far either side of the wind keep pace with them and grow. Two trains cross at twice this angle, which nets the caustics into diamonds; 0 gives parallel ridges marching downwind.",
-	},
-	{
-		name: "WIND_CHURN", domain: "sim", group: "Breeze",
-		label: "Eddy churn (per s)", min: 0.05, max: 2.0, step: 0.05,
-		hint: "How often the eddies re-form. Slower lets each pattern build bigger, more regular ripples; faster reads more turbulent and choppier.",
-	},
-	{
-		name: "GUST_SCALE", domain: "sim", group: "Breeze",
-		label: "Gust patch size (texels)", min: 20.0, max: 200.0, step: 5.0,
-		hint: "Size of the patches the breeze blows in (cat's paws).",
-	},
-	{
-		name: "GUST_SPEED", domain: "sim", group: "Breeze",
-		label: "Gust speed (x wave speed)", min: 0.5, max: 8.0, step: 0.1,
-		hint: "How fast the gust patches sweep across the pool, as a multiple of the ripples' own speed.",
-	},
-	{
-		name: "GUST_FLOOR", domain: "sim", group: "Breeze",
-		label: "Breeze between gusts", min: 0.0, max: 1.0, step: 0.05,
-		hint: "Breeze strength outside the patches, as a fraction of inside one. 1 is an even breeze with no gusts; 0 leaves calm water between them.",
-	},
 	{
 		name: "JITTER_WAVELENGTH", domain: "sim", group: "Simulation",
 		label: "Scroll swell roughness (texels)", min: 1.0, max: 24.0, step: 1.0,
@@ -210,16 +174,26 @@ export const PARAM_SPECS: ParamSpec[] = [
 		hint: "Half-width of the band a scroll jerk injects. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
 	},
 
-	// --- Breeze heading (JS side: steers the sim's pressure pattern) --------
+	// --- Ambient ripples (JS side: they shape impulses before the shader) ---
 	{
-		name: "WIND_HEADING_DEG", domain: "js", group: "Breeze",
-		label: "Wind heading (deg)", min: -180.0, max: 180.0, step: 5.0,
-		hint: "Direction the breeze blows toward, counterclockwise from rightward. Along the header's long axis gives the ripples the longest run.",
+		name: "RIPPLE_AMP", domain: "js", group: "Ambient ripples",
+		label: "Ripple height", min: 0.0, max: 0.6, step: 0.01,
+		hint: "Height of the tallest of the small ripples started around the pool to keep it moving, against a drip's 0.35. Half push up, half down. 0 turns them off and the water goes flat between drips.",
 	},
 	{
-		name: "WIND_WANDER_DEG", domain: "js", group: "Breeze",
-		label: "Heading wander (deg)", min: 0.0, max: 90.0, step: 5.0,
-		hint: "How far the heading drifts either side over a minute or two.",
+		name: "RIPPLE_PERIOD_S", domain: "js", group: "Ambient ripples",
+		label: "Seconds between ripples", min: 0.17, max: 3.0, step: 0.01,
+		hint: "Mean gap between ripples on a desktop-width header; narrower pools get proportionally fewer. Shorter is a busier surface where no one ring stands out; longer and you can follow each ring. One is fed in at a time over a sixth of a second, which is why this stops at 0.17.",
+	},
+	{
+		name: "RIPPLE_RADIUS_MIN", domain: "js", group: "Ambient ripples",
+		label: "Smallest ripple (texels)", min: 2.0, max: 16.0, step: 0.5,
+		hint: "Each ripple picks a radius between this and the largest. Narrow ones make tight rings and fine caustic detail, and show more where they start.",
+	},
+	{
+		name: "RIPPLE_RADIUS_MAX", domain: "js", group: "Ambient ripples",
+		label: "Largest ripple (texels)", min: 2.0, max: 24.0, step: 0.5,
+		hint: "Broad ripples make long, slow rings and lens softly.",
 	},
 
 	// --- Ambient drips -----------------------------------------------------
