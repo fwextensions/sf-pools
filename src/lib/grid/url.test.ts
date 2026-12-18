@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { formatGridQuery, initialGridState, parseGridQuery, presetGridQuery } from "./url";
+import { formatGridQuery, initialGridState, parseGridQuery, parsePreviewDate, presetGridQuery } from "./url";
 
 const q = (s: string) => new URLSearchParams(s);
 
@@ -67,5 +67,19 @@ describe("presetGridQuery", () => {
 			pools: ["northBeachCool", "northBeachWarm"],
 			cell: null,
 		});
+	});
+});
+
+describe("parsePreviewDate", () => {
+	it("reads a date, with or without a time after it", () => {
+		expect(parsePreviewDate("2026-12-28")).toBe("2026-12-28");
+		expect(parsePreviewDate("2026-12-28T10:00")).toBe("2026-12-28");
+	});
+
+	it("is null for anything that isn't a real date", () => {
+		expect(parsePreviewDate(null)).toBeNull();
+		expect(parsePreviewDate("")).toBeNull();
+		expect(parsePreviewDate("2026-02-30")).toBeNull();
+		expect(parsePreviewDate("tomorrow")).toBeNull();
 	});
 });

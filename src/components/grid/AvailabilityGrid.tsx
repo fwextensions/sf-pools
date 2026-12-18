@@ -10,7 +10,7 @@ import { createGridModel } from "@/lib/grid/grid-model";
 import { trackGridChange } from "@/lib/grid/grid-analytics";
 import { addDays, createPoolCalendar } from "@/lib/pool-calendar";
 import { pacificToday } from "@/lib/closures";
-import { initialGridState, writeGridUrl } from "@/lib/grid/url";
+import { initialGridState, initialPreviewDate, writeGridUrl } from "@/lib/grid/url";
 import { trackFocusMode } from "@/lib/analytics";
 import { onMediaChange } from "@/lib/media-query";
 import type { AlertsData } from "@/lib/site-data";
@@ -37,9 +37,9 @@ export default function AvailabilityGrid({ all, upcoming = [], alerts, holidays 
 	// each weekday column is that day's next date, from today, so a closed
 	// pool's sessions drop out on the days its closure covers this week, as
 	// do the days outside its printed schedule; the notices above the grid
-	// say why
+	// say why. ?at=2026-12-28 starts the week from that day instead
 	const [week] = useState(() => {
-		const today = pacificToday();
+		const today = initialPreviewDate(searchParams) ?? pacificToday();
 		const calendar = createPoolCalendar(all, upcoming, holidays);
 		const last = addDays(today, 6);
 		return {
