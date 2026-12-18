@@ -326,6 +326,28 @@ describe("releaseSchedules", () => {
 		]);
 	});
 
+	// North Beach Cool's winter PDF: "closes at 5:00pm on December 24 and December 31"
+	it("runs an early closing with no end time to the end of the day", () => {
+		const early = (date: string, endTime: string | null) => ({
+			startDate: date,
+			endDate: date,
+			startTime: "5:00p",
+			endTime,
+			reason: "Christmas Eve",
+		});
+		const result = release({
+			extracts: [
+				balboaExtract({
+					scheduleStartDate: "2026-09-01",
+					scheduleEndDate: "2026-12-12",
+					scheduledClosures: [early("2026-11-25", null)],
+				}),
+			],
+		});
+		expect(result.schedules[0]!.scheduledClosures).toEqual([early("2026-11-25", "11:59p")]);
+		expect(result.rejectedClosures).toEqual([]);
+	});
+
 	it("adds the maintenance schedule's closures the PDF leaves out", () => {
 		const day = (date: string, reason: string) => ({
 			startDate: date,

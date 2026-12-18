@@ -343,7 +343,7 @@ export function keepScheduledClosures(
 	onReject: (closure: ScheduledClosure, problem: string) => void
 ): ScheduledClosure[] {
 	const season = { startDate: schedule.scheduleStartDate, endDate: schedule.scheduleEndDate };
-	return (schedule.scheduledClosures ?? []).filter((closure) => {
+	return (schedule.scheduledClosures ?? []).map(closeAtEndOfDay).filter((closure) => {
 		// a closure that's over can't hide anything, so whether its dates made
 		// sense no longer matters
 		if (closure.endDate < today) return false;
@@ -351,6 +351,16 @@ export function keepScheduledClosures(
 		if (problem) onReject(closure, problem);
 		return !problem;
 	});
+}
+
+/**
+ * An early closing ("closes at 5:00pm on December 24") has a start and no
+ * end, and runs to the end of the day, as other PDFs' notes come out
+ * (5:00p-11:59p).
+ */
+function closeAtEndOfDay(closure: ScheduledClosure): ScheduledClosure {
+	if (closure.startTime == null || closure.endTime != null) return closure;
+	return { ...closure, endTime: "11:59p" };
 }
 
 /** the release's rule firings, worded for the changelog's warnings */
