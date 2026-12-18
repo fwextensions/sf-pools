@@ -1,6 +1,6 @@
 // tests for stale-tab.ts
 import { describe, it, expect, jest } from "@jest/globals";
-import { ASK_AFTER_HIDDEN_MS, fetchServerBuild, onReturnAction, VERSION_PATH } from "./stale-tab";
+import { ASK_AFTER_HIDDEN_MS, IDLE_BEFORE_RELOAD_MS, fetchServerBuild, onReturnAction, onTickAction, VERSION_PATH } from "./stale-tab";
 
 describe("onReturnAction", () => {
 	it("reloads a page that comes back on a later day, however briefly it was away", () => {
@@ -14,6 +14,20 @@ describe("onReturnAction", () => {
 
 	it("leaves a quick switch away and back alone", () => {
 		expect(onReturnAction("2026-12-18", "2026-12-18", ASK_AFTER_HIDDEN_MS - 1)).toBe("none");
+	});
+});
+
+describe("onTickAction", () => {
+	it("never acts while someone has been using the page", () => {
+		expect(onTickAction("2026-12-12", "2026-12-18", IDLE_BEFORE_RELOAD_MS - 1)).toBe("none");
+	});
+
+	it("reloads a page left on screen into a new day once it's idle", () => {
+		expect(onTickAction("2026-12-12", "2026-12-18", IDLE_BEFORE_RELOAD_MS)).toBe("reload");
+	});
+
+	it("asks the server about an idle page on the same day", () => {
+		expect(onTickAction("2026-12-18", "2026-12-18", IDLE_BEFORE_RELOAD_MS)).toBe("ask");
 	});
 });
 
