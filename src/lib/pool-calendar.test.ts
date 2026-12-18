@@ -41,6 +41,28 @@ describe("sessions", () => {
 		]);
 	});
 
+	// MLK's winter Thursday Lap Swim 6-7pm: "CLOSED (12/24, 12/31)"
+	it("leaves out a program on the dates its own notes close it", () => {
+		const mlk = {
+			id: "mlk",
+			name: "mlk",
+			programs: [
+				{ programName: "Lap Swim", dayOfWeek: "Thursday", startTime: "6:00p", endTime: "7:00p", notes: "CLOSED (12/24, 12/31)", tags: [] },
+				{ programName: "Masters", dayOfWeek: "Thursday", startTime: "7:00p", endTime: "8:30p", notes: "", tags: [] },
+			],
+		} as unknown as PoolSchedule;
+		const sessions = createPoolCalendar([mlk]).sessions("2026-12-17", "2027-01-07");
+		expect(sessions.map((s) => `${s.date} ${s.startTime}`).sort()).toEqual([
+			"2026-12-17 6:00p",
+			"2026-12-17 7:00p",
+			"2026-12-24 7:00p",
+			"2026-12-31 7:00p",
+			"2027-01-07 6:00p",
+			"2027-01-07 7:00p",
+		]);
+		expect(sessions.every((s) => !("notes" in s))).toBe(true);
+	});
+
 	it("repeats the week for every date asked for, however far out", () => {
 		const sessions = createPoolCalendar([pool("mlk", [["Tuesday", "6:00a", "7:00a"]])]).sessions(
 			"2027-03-01",
@@ -251,7 +273,7 @@ describe("upcoming schedules", () => {
 	it("switches to the upcoming schedule on its start date", () => {
 		// Mon Oct 12 to Sun Oct 25: the fall Monday, then the new Tuesday
 		const sessions = createPoolCalendar([fall], [next]).sessions("2026-10-12", "2026-10-25");
-		expect(sessions.map((s) => `${s.date} ${s.startTime}`)).toEqual(["2026-10-12 9:00a", "2026-10-20 7:00a"]);
+		expect(sessions.map((s) => `${s.date} ${s.startTime}`).sort()).toEqual(["2026-10-12 9:00a", "2026-10-20 7:00a"]);
 	});
 
 	it("answers for the schedule in force on the date", () => {
