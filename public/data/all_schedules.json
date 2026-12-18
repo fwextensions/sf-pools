@@ -3517,6 +3517,20 @@
 		"closure": null,
 		"scheduledClosures": [
 			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "Christmas Eve"
+			},
+			{
+				"startDate": "2026-12-31",
+				"endDate": "2026-12-31",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "New Year's Eve"
+			},
+			{
 				"startDate": "2026-12-25",
 				"endDate": "2026-12-25",
 				"startTime": null,
