@@ -6,10 +6,10 @@
 		"lastDownloaded": "2026-12-12T10:20:34.245Z"
 	},
 	"coffman": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29798",
-		"pdfHash": "0345cb25881bf830cc0da365d669c36410bf6ac3cebcd9a83cb0910459e3e457",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
+		"pdfHash": "263aceb6f1abb9ebaa7f6515d259e50ecfad555dd2dbec935ff673afbfb097fb",
 		"filename": "coffman.pdf",
-		"lastDownloaded": "2026-10-02T23:19:40.187Z"
+		"lastDownloaded": "2026-12-18T03:53:12.037Z"
 	},
 	"garfield": {
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30659",
@@ -18,16 +18,16 @@
 		"lastDownloaded": "2026-12-12T10:20:36.256Z"
 	},
 	"hamilton": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29800",
-		"pdfHash": "c8e193806d9e9b7c6240eda5cc3e533ac2bb261007b6f72c48f60ce466db6697",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30660",
+		"pdfHash": "09ac2fb78af5993163929f7ccab65d238446710ae0faf54ed7b6055a57738f95",
 		"filename": "hamilton.pdf",
-		"lastDownloaded": "2026-10-02T23:19:41.314Z"
+		"lastDownloaded": "2026-12-18T03:53:13.191Z"
 	},
 	"mlk": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30210",
-		"pdfHash": "edca152a4fa61deb96bd55e5ed54a0fd82d1e3d464c07fca0392213965044725",
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
+		"pdfHash": "7747eed45a0abe39eaa184a09ea5da3a57378079129d1bb6581c4e36889d0127",
 		"filename": "mlk.pdf",
-		"lastDownloaded": "2026-10-08T23:20:50.745Z"
+		"lastDownloaded": "2026-12-18T03:53:13.798Z"
 	},
 	"northbeach": {
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29568",
@@ -54,45 +54,15 @@
 		"lastDownloaded": "2026-11-28T02:16:25.401Z"
 	},
 	"northbeachcool": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29953",
-		"pdfHash": "6c2b2e77fb2370a1aee52203c9d8672fc5e55ab398875a72f83156ac3b23397c",
-		"filename": "northbeachcool.pdf",
-		"lastDownloaded": "2026-10-02T23:19:43.100Z"
-	},
-	"northbeachwarm": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29954",
-		"pdfHash": "ac196df42a14a71cd86fbb13972706e22b5e5cf8dcc5820f660d57882bfd25c8",
-		"filename": "northbeachwarm.pdf",
-		"lastDownloaded": "2026-10-02T23:19:43.688Z"
-	},
-	"coffman.upcoming": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
-		"pdfHash": "263aceb6f1abb9ebaa7f6515d259e50ecfad555dd2dbec935ff673afbfb097fb",
-		"filename": "coffman.upcoming.pdf",
-		"lastDownloaded": "2026-12-12T10:20:35.580Z"
-	},
-	"hamilton.upcoming": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30660",
-		"pdfHash": "09ac2fb78af5993163929f7ccab65d238446710ae0faf54ed7b6055a57738f95",
-		"filename": "hamilton.upcoming.pdf",
-		"lastDownloaded": "2026-12-12T10:20:37.592Z"
-	},
-	"mlk.upcoming": {
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
-		"pdfHash": "7747eed45a0abe39eaa184a09ea5da3a57378079129d1bb6581c4e36889d0127",
-		"filename": "mlk.upcoming.pdf",
-		"lastDownloaded": "2026-12-12T10:20:38.988Z"
-	},
-	"northbeachcool.upcoming": {
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
 		"pdfHash": "84812786cbd62c6e1e90db4e825d191e2bf22d2e7e25715fc51d4dcb028f0f11",
-		"filename": "northbeachcool.upcoming.pdf",
-		"lastDownloaded": "2026-12-12T10:20:41.476Z"
+		"filename": "northbeachcool.pdf",
+		"lastDownloaded": "2026-12-18T03:53:15.264Z"
 	},
-	"northbeachwarm.upcoming": {
+	"northbeachwarm": {
 		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30662",
 		"pdfHash": "385c66e0819fed31353f43001896588f7d5442ad94ed51fc4b575c4db7e7c25e",
-		"filename": "northbeachwarm.upcoming.pdf",
-		"lastDownloaded": "2026-12-12T10:20:42.865Z"
+		"filename": "northbeachwarm.pdf",
+		"lastDownloaded": "2026-12-18T03:53:15.879Z"
 	}
 }

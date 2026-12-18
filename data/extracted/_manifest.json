@@ -5,8 +5,8 @@
 		"grounding": 2
 	},
 	"coffman": {
-		"pdfHash": "0345cb25881bf830cc0da365d669c36410bf6ac3cebcd9a83cb0910459e3e457",
-		"extractedAt": "2026-10-12T22:08:58.397Z",
+		"pdfHash": "263aceb6f1abb9ebaa7f6515d259e50ecfad555dd2dbec935ff673afbfb097fb",
+		"extractedAt": "2026-12-18T03:53:28.714Z",
 		"grounding": 2
 	},
 	"garfield": {
@@ -15,23 +15,23 @@
 		"grounding": 2
 	},
 	"hamilton": {
-		"pdfHash": "c8e193806d9e9b7c6240eda5cc3e533ac2bb261007b6f72c48f60ce466db6697",
-		"extractedAt": "2026-10-12T22:09:23.136Z",
+		"pdfHash": "09ac2fb78af5993163929f7ccab65d238446710ae0faf54ed7b6055a57738f95",
+		"extractedAt": "2026-12-18T03:53:28.753Z",
 		"grounding": 2
 	},
 	"mlk": {
-		"pdfHash": "edca152a4fa61deb96bd55e5ed54a0fd82d1e3d464c07fca0392213965044725",
-		"extractedAt": "2026-10-12T22:09:29.437Z",
+		"pdfHash": "7747eed45a0abe39eaa184a09ea5da3a57378079129d1bb6581c4e36889d0127",
+		"extractedAt": "2026-12-18T03:53:28.762Z",
 		"grounding": 2
 	},
 	"northbeachcool": {
-		"pdfHash": "6c2b2e77fb2370a1aee52203c9d8672fc5e55ab398875a72f83156ac3b23397c",
-		"extractedAt": "2026-10-12T22:09:45.580Z",
+		"pdfHash": "84812786cbd62c6e1e90db4e825d191e2bf22d2e7e25715fc51d4dcb028f0f11",
+		"extractedAt": "2026-12-18T03:53:52.029Z",
 		"grounding": 2
 	},
 	"northbeachwarm": {
-		"pdfHash": "ac196df42a14a71cd86fbb13972706e22b5e5cf8dcc5820f660d57882bfd25c8",
-		"extractedAt": "2026-10-12T22:09:54.422Z",
+		"pdfHash": "385c66e0819fed31353f43001896588f7d5442ad94ed51fc4b575c4db7e7c25e",
+		"extractedAt": "2026-12-18T03:53:52.058Z",
 		"grounding": 2
 	},
 	"rossi": {

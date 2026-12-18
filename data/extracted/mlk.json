@@ -3,49 +3,42 @@
 		"id": "martin-luther-king-jr-pool",
 		"name": "Martin Luther King Jr. Swimming Pool",
 		"nameTitle": "Martin Luther King Jr. Swimming Pool",
-		"shortName": "MLK Pool",
+		"shortName": "Martin Luther King Jr. Pool",
 		"address": "5701 3rd Street, San Francisco, CA 94124",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Martin-Luther-King-Jr-Pool-216",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30210",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
 		"scheduleLastUpdated": null,
-		"scheduleSeason": "Fall 2026 pt.2",
-		"scheduleStartDate": "2026-09-29",
-		"scheduleEndDate": "2026-12-12",
-		"lanes": 10,
+		"scheduleSeason": "Winter Holiday 2026",
+		"scheduleStartDate": "2026-12-15",
+		"scheduleEndDate": "2027-01-02",
+		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2026-11-11",
-				"endDate": "2026-11-11",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Veterans Day"
-			},
-			{
-				"startDate": "2026-11-26",
-				"endDate": "2026-11-26",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Thanksgiving"
-			},
-			{
-				"startDate": "2026-11-27",
-				"endDate": "2026-11-27",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Holiday"
-			},
-			{
-				"startDate": "2026-12-12",
-				"endDate": "2026-12-12",
-				"startTime": null,
-				"endTime": null,
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "12:00p",
+				"endTime": "2:30p",
 				"reason": "Training Closures"
+			},
+			{
+				"startDate": "2026-12-25",
+				"endDate": "2026-12-25",
+				"startTime": null,
+				"endTime": null,
+				"reason": "Christmas Day"
+			},
+			{
+				"startDate": "2027-01-01",
+				"endDate": "2027-01-01",
+				"startTime": null,
+				"endTime": null,
+				"reason": "New Year's Day"
 			}
 		],
 		"programs": [
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (10)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "7:30a",
 				"endTime": "9:00a",
@@ -53,15 +46,15 @@
 				"notes": null
 			},
 			{
-				"programName": "Senior Lap Swim",
+				"programName": "Senior Lap Swim (4)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "9:00a",
 				"endTime": "12:00p",
 				"lanes": 4,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (4)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "9:00a",
 				"endTime": "12:00p",
@@ -74,10 +67,10 @@
 				"startTime": "12:30p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (8)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "12:30p",
 				"endTime": "3:30p",
@@ -85,11 +78,19 @@
 				"notes": null
 			},
 			{
-				"programName": "Bayview Safety Swim & Splash",
+				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "3:30p",
-				"endTime": "6:00p",
-				"lanes": 10,
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": "(shallow)"
+			},
+			{
+				"programName": "Lap Swim (8)",
+				"dayOfWeek": "Tuesday",
+				"startTime": "3:30p",
+				"endTime": "5:30p",
+				"lanes": 8,
 				"notes": null
 			},
 			{
@@ -98,10 +99,10 @@
 				"startTime": "6:00p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (8)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "6:00p",
 				"endTime": "7:00p",
@@ -109,7 +110,7 @@
 				"notes": null
 			},
 			{
-				"programName": "RENTALS MASTERS",
+				"programName": "RENTALS (10) MASTERS",
 				"dayOfWeek": "Tuesday",
 				"startTime": "7:00p",
 				"endTime": "8:30p",
@@ -117,15 +118,15 @@
 				"notes": null
 			},
 			{
-				"programName": "Senior Lap Swim",
+				"programName": "Senior Lap Swim (4)",
 				"dayOfWeek": "Wednesday",
 				"startTime": "9:00a",
 				"endTime": "10:30a",
 				"lanes": 4,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (4)",
 				"dayOfWeek": "Wednesday",
 				"startTime": "9:00a",
 				"endTime": "12:00p",
@@ -133,23 +134,15 @@
 				"notes": null
 			},
 			{
-				"programName": "Swim Lessons",
-				"dayOfWeek": "Wednesday",
-				"startTime": "10:30a",
-				"endTime": "12:30p",
-				"lanes": null,
-				"notes": "shallow"
-			},
-			{
 				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "12:30p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (8)",
 				"dayOfWeek": "Wednesday",
 				"startTime": "12:30p",
 				"endTime": "3:30p",
@@ -157,15 +150,23 @@
 				"notes": null
 			},
 			{
-				"programName": "Bayview Safety Swim & Splash",
+				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "3:30p",
-				"endTime": "6:00p",
-				"lanes": 10,
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": "(shallow)"
+			},
+			{
+				"programName": "Lap Swim (8)",
+				"dayOfWeek": "Wednesday",
+				"startTime": "3:30p",
+				"endTime": "5:30p",
+				"lanes": 8,
 				"notes": null
 			},
 			{
-				"programName": "RENTALS SYNCHRO/HOCKEY",
+				"programName": "RENTALS (10) SYNCHRO/HOCKEY",
 				"dayOfWeek": "Wednesday",
 				"startTime": "6:00p",
 				"endTime": "8:00p",
@@ -173,7 +174,7 @@
 				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (10)",
 				"dayOfWeek": "Thursday",
 				"startTime": "7:30a",
 				"endTime": "9:00a",
@@ -181,15 +182,15 @@
 				"notes": null
 			},
 			{
-				"programName": "Senior Lap Swim",
+				"programName": "Senior Lap Swim (4)",
 				"dayOfWeek": "Thursday",
 				"startTime": "9:00a",
 				"endTime": "12:00p",
 				"lanes": 4,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (4)",
 				"dayOfWeek": "Thursday",
 				"startTime": "9:00a",
 				"endTime": "12:00p",
@@ -202,22 +203,30 @@
 				"startTime": "12:30p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "shallow; CLOSED (10/22)"
+				"notes": "(shallow) CLOSED (12/24)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (8)",
 				"dayOfWeek": "Thursday",
 				"startTime": "12:30p",
 				"endTime": "3:30p",
 				"lanes": 8,
-				"notes": "CLOSED (10/22)"
+				"notes": "CLOSED (12/24)"
 			},
 			{
-				"programName": "Bayview Safety Swim & Splash",
+				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "3:30p",
-				"endTime": "6:00p",
-				"lanes": 10,
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": "(shallow)"
+			},
+			{
+				"programName": "Lap Swim (8)",
+				"dayOfWeek": "Thursday",
+				"startTime": "3:30p",
+				"endTime": "5:30p",
+				"lanes": 8,
 				"notes": null
 			},
 			{
@@ -226,18 +235,18 @@
 				"startTime": "6:00p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "shallow"
+				"notes": "(shallow) CLOSED (12/24, 12/31)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (8)",
 				"dayOfWeek": "Thursday",
 				"startTime": "6:00p",
 				"endTime": "7:00p",
 				"lanes": 8,
-				"notes": null
+				"notes": "CLOSED (12/24, 12/31)"
 			},
 			{
-				"programName": "RENTALS MASTERS",
+				"programName": "RENTALS (10) MASTERS",
 				"dayOfWeek": "Thursday",
 				"startTime": "7:00p",
 				"endTime": "8:30p",
@@ -245,15 +254,15 @@
 				"notes": null
 			},
 			{
-				"programName": "Senior Lap Swim",
+				"programName": "Senior Lap Swim (4)",
 				"dayOfWeek": "Friday",
 				"startTime": "9:00a",
 				"endTime": "10:30a",
 				"lanes": 4,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (4)",
 				"dayOfWeek": "Friday",
 				"startTime": "9:00a",
 				"endTime": "12:00p",
@@ -261,23 +270,15 @@
 				"notes": null
 			},
 			{
-				"programName": "Swim Lessons",
-				"dayOfWeek": "Friday",
-				"startTime": "10:30a",
-				"endTime": "12:30p",
-				"lanes": null,
-				"notes": "shallow"
-			},
-			{
 				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Friday",
 				"startTime": "12:30p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "shallow"
+				"notes": "(shallow)"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (8)",
 				"dayOfWeek": "Friday",
 				"startTime": "12:30p",
 				"endTime": "3:30p",
@@ -285,15 +286,23 @@
 				"notes": null
 			},
 			{
-				"programName": "Bayview Safety Swim & Splash",
+				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Friday",
 				"startTime": "3:30p",
-				"endTime": "6:00p",
-				"lanes": 10,
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": "(shallow)"
+			},
+			{
+				"programName": "Lap Swim (8)",
+				"dayOfWeek": "Friday",
+				"startTime": "3:30p",
+				"endTime": "5:30p",
+				"lanes": 8,
 				"notes": null
 			},
 			{
-				"programName": "RENTALS YOUTH HOCKEY",
+				"programName": "RENTALS (10) YOUTH HOCKEY",
 				"dayOfWeek": "Friday",
 				"startTime": "6:00p",
 				"endTime": "8:00p",
@@ -301,7 +310,7 @@
 				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (10)",
 				"dayOfWeek": "Saturday",
 				"startTime": "7:00a",
 				"endTime": "8:30a",
@@ -309,7 +318,7 @@
 				"notes": null
 			},
 			{
-				"programName": "RENTALS MASTERS/SYNCHRO",
+				"programName": "RENTALS (7) MASTERS/SYNCHRO",
 				"dayOfWeek": "Saturday",
 				"startTime": "9:00a",
 				"endTime": "11:00a",
@@ -317,15 +326,7 @@
 				"notes": null
 			},
 			{
-				"programName": "Swim Lessons",
-				"dayOfWeek": "Saturday",
-				"startTime": "9:00a",
-				"endTime": "12:00p",
-				"lanes": 1,
-				"notes": "shallow"
-			},
-			{
-				"programName": "Rec/Family Swim",
+				"programName": "Rec/Family Swim (10)",
 				"dayOfWeek": "Saturday",
 				"startTime": "1:30p",
 				"endTime": "3:00p",
@@ -333,7 +334,7 @@
 				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (10)",
 				"dayOfWeek": "Saturday",
 				"startTime": "3:30p",
 				"endTime": "5:00p",

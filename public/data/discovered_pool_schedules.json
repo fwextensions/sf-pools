@@ -7,9 +7,9 @@
 	},
 	{
 		"poolId": "coffman",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29798",
-		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
-		"upcomingStartDate": "2026-12-15"
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
+		"upcomingPdfUrl": null,
+		"upcomingStartDate": null
 	},
 	{
 		"poolId": "garfield",
@@ -19,15 +19,15 @@
 	},
 	{
 		"poolId": "hamilton",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29800",
-		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30660",
-		"upcomingStartDate": "2026-12-15"
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30660",
+		"upcomingPdfUrl": null,
+		"upcomingStartDate": null
 	},
 	{
 		"poolId": "mlk",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30210",
-		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
-		"upcomingStartDate": "2026-12-15"
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30670",
+		"upcomingPdfUrl": null,
+		"upcomingStartDate": null
 	},
 	{
 		"poolId": "mission",
@@ -37,15 +37,15 @@
 	},
 	{
 		"poolId": "northBeachCool",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29953",
-		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
-		"upcomingStartDate": "2026-12-15"
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
+		"upcomingPdfUrl": null,
+		"upcomingStartDate": null
 	},
 	{
 		"poolId": "northBeachWarm",
-		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/29954",
-		"upcomingPdfUrl": "https://sfrecpark.org/DocumentCenter/View/30662",
-		"upcomingStartDate": "2026-12-15"
+		"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30662",
+		"upcomingPdfUrl": null,
+		"upcomingStartDate": null
 	},
 	{
 		"poolId": "rossi",

@@ -1,0 +1,138 @@
+{
+	"date": "2026-12-17",
+	"timestamp": "2026-12-18T03:53:52.110Z",
+	"poolsChanged": 1,
+	"totalProgramsAdded": 1,
+	"totalProgramsRemoved": 6,
+	"totalProgramsModified": 9,
+	"totalChanges": 16,
+	"changeSeverity": "moderate",
+	"scheduleStartDate": "2026-12-13",
+	"scheduleEndDate": "2027-01-02",
+	"scheduleSeason": "Winter Holiday 2026",
+	"seasonChanged": true,
+	"quarantinedPools": [],
+	"pools": [
+		{
+			"poolName": "North Beach Aquatics Center - Cool Pool",
+			"pdfUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
+			"programsAdded": 1,
+			"programsRemoved": 6,
+			"programsModified": 9,
+			"changes": [
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Tuesday",
+					"oldTime": "12:30p–3:00p",
+					"newTime": "10:15a–12:00p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"oldTime": "11:45a–3:15p",
+					"newTime": "10:30a–11:30a"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"oldTime": "5:30p–6:30p",
+					"newTime": "11:45a–3:30p"
+				},
+				{
+					"type": "added",
+					"program": "Lap Swim",
+					"day": "Wednesday",
+					"newTime": "3:30p–6:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Thursday",
+					"oldTime": "2:15p–3:15p",
+					"newTime": "2:15p–3:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Thursday",
+					"oldTime": "4:00p–6:30p",
+					"newTime": "3:30p–6:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Friday",
+					"oldTime": "11:45a–3:15p",
+					"newTime": "11:45a–3:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Friday",
+					"oldTime": "5:30p–7:30p",
+					"newTime": "3:30p–7:30p"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Saturday",
+					"oldTime": "12:00p–1:30p",
+					"newTime": "9:00a–11:00a"
+				},
+				{
+					"type": "modified",
+					"program": "Lap Swim",
+					"day": "Saturday",
+					"oldTime": "1:45p–4:30p",
+					"newTime": "1:45p–5:00p"
+				},
+				{
+					"type": "removed",
+					"program": "High School Swim Programs",
+					"day": "Tuesday",
+					"oldTime": "10:30a–11:30a"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Wednesday",
+					"oldTime": "3:45p–5:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Thursday",
+					"oldTime": "3:20p–3:50p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Friday",
+					"oldTime": "3:45p–5:00p"
+				},
+				{
+					"type": "removed",
+					"program": "Swim Lessons (General/Youth/Community)",
+					"day": "Saturday",
+					"oldTime": "9:00a–11:00a"
+				},
+				{
+					"type": "removed",
+					"program": "Adult Swim Lessons",
+					"day": "Saturday",
+					"oldTime": "4:30p–5:00p"
+				}
+			]
+		}
+	],
+	"warnings": [
+		"ignored closure: Garfield: 2027-01-01–2027-01-01 (New Year's Day) starts after the season ends (2026-12-31)",
+		"ignored closure: North Beach (Cool): 2026-12-24–2026-12-24 (Christmas Eve) has only one end of its time window",
+		"ignored closure: North Beach (Cool): 2026-12-31–2026-12-31 (New Year's Eve) has only one end of its time window",
+		"ignored closure: Rossi: 2027-01-01–2027-01-01 (New Year's Day) starts after the season ends (2026-12-31)",
+		"grounding: Mission: no schedule table found in the PDF's text, so its sessions weren't checked"
+	]
+}
