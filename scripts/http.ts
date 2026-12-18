@@ -1,4 +1,4 @@
-const USER_AGENT = "Mozilla/5.0 (compatible; sf-pools-schedule-viewer/0.1)";
+export const USER_AGENT = "Mozilla/5.0 (compatible; sf-pools-schedule-viewer/0.1)";
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_RETRIES = 4;
 

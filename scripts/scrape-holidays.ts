@@ -5,7 +5,8 @@
 import "dotenv/config";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fetchWithRetry } from "./http";
+import { execFile } from "node:child_process";
+import { USER_AGENT } from "./http";
 import { sendNotification } from "./notify";
 import { pacificToday } from "../src/lib/closures";
 import {
@@ -28,21 +29,43 @@ async function loadSaved(): Promise<CityHolidaysData | null> {
 	}
 }
 
-// sf.gov's firewall now and then answers with an empty 202 and a challenge
-// for a browser to solve, rather than an error status, and lets the same
-// request through a moment later
+// sf.gov's firewall (AWS WAF) answers Node's fetch with an empty 202 and a
+// challenge for a browser to solve, whatever the headers: it goes by how the
+// connection itself looks. curl gets through, so the page is fetched with
+// curl, which ubuntu-latest and Windows both have. A challenge is still
+// retried, in case the firewall changes its mind about curl too.
 const ATTEMPTS = 4;
+const STATUS_MARK = "\n@@status ";
+
+function curl(url: string): Promise<{ status: number; waf: string; body: string }> {
+	const args = [
+		"--silent", "--show-error", "--location", "--compressed",
+		"--max-time", "30",
+		"--retry", "3", "--retry-all-errors",
+		"--user-agent", USER_AGENT,
+		"--header", "accept: application/json",
+		"--write-out", `${STATUS_MARK}%{http_code} %header{x-amzn-waf-action}`,
+		url,
+	];
+	return new Promise((resolve, reject) => {
+		execFile("curl", args, { maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
+			if (err) return reject(new Error(`curl failed for ${url}: ${stderr.trim() || err.message}`));
+			const at = stdout.lastIndexOf(STATUS_MARK);
+			const [status, waf = ""] = stdout.slice(at + STATUS_MARK.length).trim().split(" ");
+			resolve({ status: Number(status), waf, body: stdout.slice(0, at) });
+		});
+	});
+}
 
 async function fetchPage(): Promise<unknown> {
 	for (let attempt = 1; ; attempt++) {
-		const res = await fetchWithRetry(HOLIDAY_API_URL, { headers: { accept: "application/json" } });
-		const body = await res.text();
-		const challenged = res.headers.get("x-amzn-waf-action") || !body;
+		const { status, waf, body } = await curl(HOLIDAY_API_URL);
+		const challenged = waf || !body;
 		if (!challenged) {
-			if (!res.ok) throw new Error(`request failed ${res.status} ${res.statusText} for ${HOLIDAY_API_URL}`);
+			if (status < 200 || status >= 300) throw new Error(`request failed ${status} for ${HOLIDAY_API_URL}`);
 			return JSON.parse(body);
 		}
-		const why = `${res.status}, ${res.headers.get("x-amzn-waf-action") ?? "empty body"}`;
+		const why = `${status}, ${waf || "empty body"}`;
 		if (attempt === ATTEMPTS) throw new Error(`sf.gov's firewall turned the request away ${ATTEMPTS} times (${why})`);
 		console.warn(`sf.gov's firewall turned the request away (${why}); trying again`);
 		await new Promise((res) => setTimeout(res, 2000 * 2 ** attempt));
