@@ -33,6 +33,7 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 		use: jest.fn(),
 		set1f: jest.fn<(name: string, value: number) => void>(),
 		set2f: jest.fn<(name: string, a: number, b: number) => void>(),
+		set4f: jest.fn<(name: string, a: number, b: number, c: number, d: number) => void>(),
 		setTexture: jest.fn(), dispose: jest.fn(),
 	});
 	const display = program();
@@ -71,7 +72,7 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 	});
 	// no drips, so the only impulses are the ones a test makes
 	const water = mountWater(host as unknown as HTMLElement, {
-		getJsParams: () => ({ DRIP_AMBIENT_AMP: 0, RIPPLE_AMP: 0 }),
+		getJsParams: () => ({ DRIP_AMBIENT_AMP: 0, GUST_AMP: 0 }),
 		...opts,
 	})!;
 
@@ -280,37 +281,54 @@ describe("filtered view of the sim", () => {
 	});
 });
 
-describe("ambient ripples", () => {
-	// the amplitudes the sim was handed, split by how they go in
-	function slices(s: ReturnType<typeof setup>) {
-		const added: number[] = [];
-		let adding = false;
-		for (const [name, value] of s.sim.set1f.mock.calls) {
-			if (name === "u_impulseAdd") adding = value === 1;
-			if (name === "u_impulseAmp" && value !== 0 && adding) added.push(value);
-		}
-		return added;
+describe("gusts", () => {
+	// what the sim was told about the gust front, step by step
+	function pushes(s: ReturnType<typeof setup>) {
+		return s.sim.set1f.mock.calls
+			.filter(([name, value]) => name === "u_gustAmp" && value !== 0)
+			.map(([, value]) => value);
+	}
+	function calls(s: ReturnType<typeof setup>, name: string) {
+		return s.sim.set4f.mock.calls
+			.concat(s.sim.set2f.mock.calls as never[])
+			.filter(call => call[0] === name)
+			.map(call => call.slice(1) as number[]);
 	}
 
-	it("eases each one in over many steps, added to the water rather than pressed in", () => {
+	it("feeds each one in a little at a time, on a front that keeps moving", () => {
 		const s = setup({ getJsParams: () => ({ DRIP_AMBIENT_AMP: 0 }) });
 		s.water.setLooping(true);
 		for (let i = 0; i <= 600; i++) s.frame(i * 1000 / 60);
-		const added = slices(s);
-		// ten seconds on a desktop-width pool: dozens of ripples, 30 slices each
-		expect(added.length).toBeGreaterThan(30 * 20);
-		// every slice is a small fraction of a drip's 0.35
-		expect(Math.max(...added.map(Math.abs))).toBeLessThan(0.02);
-		// some push up and some down
-		expect(added.some(v => v > 0) && added.some(v => v < 0)).toBe(true);
+		const amps = pushes(s);
+		// ten seconds on a desktop-width pool: a push on most of the 1800 steps
+		expect(amps.length).toBeGreaterThan(1000);
+		// each is a small fraction of a drip's 0.35, and they only push up
+		expect(Math.max(...amps)).toBeLessThan(0.02);
+		expect(Math.min(...amps)).toBeGreaterThan(0);
+		// the front travels at the wave speed: 0.1 texel a step on desktop tiles
+		const shapes = calls(s, "u_gustShape");
+		expect(shapes.length).toBeGreaterThan(1000);
+		for (const [, , , travel] of shapes) expect(travel).toBeCloseTo(0.1, 5);
 		s.water.remove();
 	});
 
-	it("stops when their height is zero", () => {
+	it("come from all round the compass", () => {
+		const s = setup({ getJsParams: () => ({ DRIP_AMBIENT_AMP: 0 }) });
+		s.water.setLooping(true);
+		for (let i = 0; i <= 600; i++) s.frame(i * 1000 / 60);
+		const quadrants = new Set(
+			calls(s, "u_gustDir").map(([x, y]) => `${Math.sign(Math.round(x * 2))},${Math.sign(Math.round(y * 2))}`)
+		);
+		// the eight compass points, give or take: at least six are visited
+		expect(quadrants.size).toBeGreaterThanOrEqual(6);
+		s.water.remove();
+	});
+
+	it("stop when their strength is zero", () => {
 		const s = setup();
 		s.water.setLooping(true);
 		for (let i = 0; i <= 120; i++) s.frame(i * 1000 / 60);
-		expect(slices(s)).toEqual([]);
+		expect(pushes(s)).toEqual([]);
 		s.water.remove();
 	});
 });

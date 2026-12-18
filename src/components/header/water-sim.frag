@@ -14,10 +14,6 @@ uniform vec2 u_texel;          // 1.0 / simulation resolution
 uniform vec2 u_impulsePos;     // pointer impulse position, texture UV
 uniform vec2 u_impulsePrev;    // pointer position last frame, texture UV
 uniform float u_impulseAmp;    // 0.0 when there is no impulse this step
-// 0.0 presses the surface toward the impulse's depth (the pointer, a drip);
-// 1.0 adds the impulse to whatever is there (the ambient ripples, which are
-// fed in a little per step and must not flatten the waves passing through).
-uniform float u_impulseAdd;
 uniform float u_impulseRadius; // impulse radius, in texels
 // Line source, for the scroll swell: a straight front off the top or bottom
 // edge.
@@ -26,6 +22,15 @@ uniform float u_lineOffset;    // signed distance from the pool centre to the fr
 uniform float u_lineAmp;       // 0.0 when nothing is firing this step
 uniform float u_lineRadius;    // band half-width, in texels
 uniform float u_time;          // seconds, for re-rolling the swell's roughness
+// A gust front: an arc of a circle, bowed the way it is travelling. The JS
+// side moves it a little every step (see GUST_AMP in water.ts).
+uniform vec2 u_gustCentre;     // the circle's centre, in texels from the pool's centre
+uniform vec2 u_gustDir;        // unit vector from that centre to the middle of the arc
+// x = the circle's radius, y = the front's thickness (a Gaussian radius), both
+// in texels; z = cosine of the angle from the arc's middle to either end;
+// w = how far the front moves per step, in texels
+uniform vec4 u_gustShape;
+uniform float u_gustAmp;       // height added this step; 0.0 when no gust is blowing
 // Multiplies WAVE_SPEED so waves cross the same number of TILES per second on
 // every screen: (tile px / 22)^2, since the sim's texels are a fixed 3 CSS px
 // but tiles shrink to ~11px on phones. 1.0 on desktop, where WAVE_SPEED was
@@ -136,13 +141,33 @@ void main() {
 		float t = clamp(dot(pt - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
 		vec2 rel = (pt - (a + ab * t)) / u_impulseRadius;
 		float w = exp(-dot(rel, rel));
-		if (u_impulseAdd > 0.5) {
-			next -= u_impulseAmp * w;
-			prev -= u_impulseAmp * w;
-		} else {
-			next = mix(next, -u_impulseAmp, w);
-			prev = mix(prev, -u_impulseAmp, w);
-		}
+		next = mix(next, -u_impulseAmp, w);
+		prev = mix(prev, -u_impulseAmp, w);
+	}
+
+	// A gust: a little height added along an arc, every step, as the arc moves
+	// outward at the speed of the waves. Each step's slice lands on top of the
+	// last one's, which has travelled just as far, so they pile into a single
+	// front that goes on across the pool when the gust stops. Added rather than
+	// pressed toward a height like the pointer's dent, so the waves it passes
+	// over are left alone. It fades toward the arc's two ends, which keeps them
+	// from throwing off rings of their own.
+	//
+	// Unlike the other injections, this one is put in MOVING: the slice goes
+	// into the previous height one step's travel further back, which is where
+	// an outward-bound wave would have been. Put in at rest, half of every
+	// slice would head back the way the gust came, and each front would trail
+	// a mirror image of itself.
+	if (u_gustAmp != 0.0) {
+		vec2 rel = (uv - 0.5) / u_texel - u_gustCentre;
+		float dist = length(rel);
+		float along = dot(rel, u_gustDir) / max(dist, 1e-4); // cosine of the angle off the middle
+		float taper = smoothstep(0.0, 1.0, (along - u_gustShape.z) / max(1.0 - u_gustShape.z, 1e-4));
+		float amp = u_gustAmp * taper * taper;
+		float off = (dist - u_gustShape.x) / u_gustShape.y;
+		float offPrev = (dist - u_gustShape.x + u_gustShape.w) / u_gustShape.y;
+		next += amp * exp(-off * off);
+		prev += amp * exp(-offPrev * offPrev);
 	}
 
 	// A line source: water piled along a straight front, which the wave equation

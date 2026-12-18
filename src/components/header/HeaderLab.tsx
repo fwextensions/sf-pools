@@ -30,7 +30,7 @@ const TIMES_OF_DAY: { label: string; value?: string }[] = [
 // Effects with an on/off box. Off sets the constant to 0, which is also what
 // switches the effect off in production; on restores the committed default.
 const EFFECT_TOGGLES: { label: string; name: string }[] = [
-	{ label: "Ambient ripples", name: "RIPPLE_AMP" },
+	{ label: "Gusts", name: "GUST_AMP" },
 	{ label: "Drips", name: "DRIP_AMBIENT_AMP" },
 	{ label: "Water tint", name: "WATER_TINT" },
 	{ label: "Pool lights (night)", name: "POOL_LIGHTS" },
@@ -39,7 +39,7 @@ const EFFECT_TOGGLES: { label: string; name: string }[] = [
 ];
 
 // Both panes share ONE clock origin and ONE input bus. Without the shared clock
-// the drips and ripples in each pane run out of step (each instance stamps
+// the drips and gusts in each pane run out of step (each instance stamps
 // its own origin at creation) and the comparison is worthless; without the
 // shared bus only the pane the pointer is physically over gets stirred.
 const CLOCK_ORIGIN = typeof performance !== "undefined" ? performance.now() : 0;
@@ -54,28 +54,33 @@ const CLOCK_ORIGIN = typeof performance !== "undefined" ? performance.now() : 0;
 
 const PRESETS: { label: string; hint: string; values: Values }[] = [
 	{
-		label: "Ripples only",
+		label: "Gusts only",
 		hint:
-			"No drips: everything moving is the small ripples started around the " +
-			"pool, so this is what the water looks like between drips.",
+			"No drips: everything moving is the gusts crossing the pool, so this " +
+			"is what the water looks like between drips.",
 		values: { DRIP_AMBIENT_AMP: 0.0 },
 	},
 	{
 		label: "Drips only (old flat water)",
 		hint:
-			"No ambient ripples: rings expand, reflect and fade, then the pool " +
-			"goes glassy until the next drip. The reference demo's idle state.",
-		values: { RIPPLE_AMP: 0.0 },
+			"No gusts: rings expand, reflect and fade, then the pool goes glassy " +
+			"until the next drip. The reference demo's idle state.",
+		values: { GUST_AMP: 0.0 },
 	},
 	{
-		label: "Fewer, bigger ripples",
-		hint: "One ripple a second, taller and broader, so each ring can be followed.",
-		values: { RIPPLE_PERIOD_S: 1.0, RIPPLE_AMP: 0.35, RIPPLE_RADIUS_MIN: 4.0, RIPPLE_RADIUS_MAX: 8.0 },
+		label: "Light airs",
+		hint: "A weaker gust every second and a half, with calm water in between.",
+		values: { GUST_PERIOD_S: 1.5, GUST_AMP: 0.2 },
 	},
 	{
-		label: "Choppy",
-		hint: "Taller ripples: a busier surface and a denser caustic net.",
-		values: { RIPPLE_AMP: 0.35 },
+		label: "Blustery",
+		hint: "Stronger gusts twice as often: fronts cross all over the pool.",
+		values: { GUST_PERIOD_S: 0.35, GUST_AMP: 0.4 },
+	},
+	{
+		label: "Straighter fronts",
+		hint: "Long, barely bowed fronts, closer to a steady breeze than a puff.",
+		values: { GUST_BOW: 90.0, GUST_SPAN_DEG: 25 },
 	},
 ];
 

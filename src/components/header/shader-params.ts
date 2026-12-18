@@ -174,26 +174,41 @@ export const PARAM_SPECS: ParamSpec[] = [
 		hint: "Half-width of the band a scroll jerk injects. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
 	},
 
-	// --- Ambient ripples (JS side: they shape impulses before the shader) ---
+	// --- Gusts (JS side: they place and move a front for the sim shader) ---
 	{
-		name: "RIPPLE_AMP", domain: "js", group: "Ambient ripples",
-		label: "Ripple height", min: 0.0, max: 0.6, step: 0.01,
-		hint: "Height of the tallest of the small ripples started around the pool to keep it moving, against a drip's 0.35. Half push up, half down. 0 turns them off and the water goes flat between drips.",
+		name: "GUST_AMP", domain: "js", group: "Gusts",
+		label: "Gust strength", min: 0.0, max: 0.8, step: 0.01,
+		hint: "Height of the wave front a full-strength gust leaves, against a drip's 0.35. Each gust gets between 30% and 100% of it. 0 turns the gusts off and the water goes flat between drips.",
 	},
 	{
-		name: "RIPPLE_PERIOD_S", domain: "js", group: "Ambient ripples",
-		label: "Seconds between ripples", min: 0.17, max: 3.0, step: 0.01,
-		hint: "Mean gap between ripples on a desktop-width header; narrower pools get proportionally fewer. Shorter is a busier surface where no one ring stands out; longer and you can follow each ring. One is fed in at a time over a sixth of a second, which is why this stops at 0.17.",
+		name: "GUST_PERIOD_S", domain: "js", group: "Gusts",
+		label: "Seconds between gusts", min: 0.2, max: 5.0, step: 0.05,
+		hint: "Mean gap between gusts on a desktop-width header; narrower pools get proportionally fewer. Shorter and the fronts cross each other all over the pool; longer and there is calm water between them.",
 	},
 	{
-		name: "RIPPLE_RADIUS_MIN", domain: "js", group: "Ambient ripples",
-		label: "Smallest ripple (texels)", min: 2.0, max: 16.0, step: 0.5,
-		hint: "Each ripple picks a radius between this and the largest. Narrow ones make tight rings and fine caustic detail, and show more where they start.",
+		name: "GUST_BOW", domain: "js", group: "Gusts",
+		label: "Front bow radius (texels)", min: 8.0, max: 120.0, step: 1.0,
+		hint: "Radius of the front's arc when the gust starts; each gust picks between half of this and all of it. Small is a tight crescent like the wake off a pointer drag, large is close to a straight line.",
 	},
 	{
-		name: "RIPPLE_RADIUS_MAX", domain: "js", group: "Ambient ripples",
-		label: "Largest ripple (texels)", min: 2.0, max: 24.0, step: 0.5,
-		hint: "Broad ripples make long, slow rings and lens softly.",
+		name: "GUST_SPAN_DEG", domain: "js", group: "Gusts",
+		label: "Front half-span (degrees)", min: 10, max: 150, step: 1,
+		hint: "How far round its arc the front reaches either side of the middle, fading to nothing at the ends; each gust picks between half of this and all of it. With the bow radius this sets how long the front is.",
+	},
+	{
+		name: "GUST_RADIUS", domain: "js", group: "Gusts",
+		label: "Front thickness (texels)", min: 2.0, max: 12.0, step: 0.5,
+		hint: "Gaussian radius across the front. Thin fronts focus into sharp bright lines; thick ones are a soft swell that lenses gently, and need more strength to show.",
+	},
+	{
+		name: "GUST_SECONDS", domain: "js", group: "Gusts",
+		label: "Gust length (s)", min: 0.3, max: 4.0, step: 0.1,
+		hint: "The longest a gust keeps pushing; each picks between half of this and all of it. The wave it raised carries on across the pool afterwards. Longer gusts spread the same height over more steps, so they start more gently.",
+	},
+	{
+		name: "GUST_SPEED", domain: "js", group: "Gusts",
+		label: "Gust speed (x wave speed)", min: 0.5, max: 2.0, step: 0.05,
+		hint: "How fast the front moves, as a multiple of the wave speed. At 1 every step's push lands on the wave already raised, so one clean front builds up. Away from 1 the gust and its waves part company and it leaves a broader, weaker, messier patch.",
 	},
 
 	// --- Ambient drips -----------------------------------------------------

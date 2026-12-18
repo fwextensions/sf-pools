@@ -65,33 +65,70 @@ const DRIP_RADIUS = 3.0; // drip radius, in sim texels
 // discrete sloshes per second, which the damping can absorb.
 const SCROLL_COOLDOWN_MS = 180;
 
-// Ambient ripples: small, soft ripples started all over the pool, several a
-// second, so the water never goes glassy between drips. Each is a gentle dab,
-// up or down, that spreads as a faint ring; there are always a few dozen
-// rings crossing, from every direction, and what shows is their sum.
+// Gusts: what keeps the water moving when nobody is touching it. Every second
+// or so a puff of wind crosses part of the pool, each from a new direction and
+// with its own strength. A gust is a curved front of pressure, an arc bowed
+// the way it is heading like a slice of a drip's ring, that sweeps over the
+// water for a second or two, adding a little height at every sim step. Because
+// it travels at the speed of the waves, what it adds piles up into one front,
+// which carries on across the pool after the gust has died, spreading and
+// fading like any other ripple.
 //
-// Height of the tallest dabs, in sim units, against a drip's 0.35. 0 turns
-// them off, and the pool goes flat between drips.
-const RIPPLE_AMP = 0.3;
-// Mean seconds between ripples on a desktop-width header. Narrower pools get
-// proportionally fewer (see RIPPLE_REF_TEXELS), so about the same number
-// start per tile everywhere. One is fed in at a time, so anything shorter than
-// RIPPLE_RAMP_STEPS takes (a sixth of a second) just drops some.
-const RIPPLE_PERIOD_S = 0.17;
-// Each ripple picks a radius between these, in sim texels. Broad dabs make
-// long slow rings, narrow ones the finer detail.
-const RIPPLE_RADIUS_MIN = 3.0;
-const RIPPLE_RADIUS_MAX = 6.0;
-// A ripple is fed in over this many sim steps rather than stamped in one, so
-// it swells up out of the surface instead of appearing between two frames.
-const RIPPLE_RAMP_STEPS = 30;
-// Sim area, in texels, that RIPPLE_PERIOD_S is quoted for: a 1440px header.
-const RIPPLE_REF_TEXELS = 480 * 66;
-// The least a ripple's radius shrinks with the tiles on a small screen; any
-// narrower and the sim's viscosity swallows it.
-const RIPPLE_MIN_RADIUS_SCALE = 0.7;
-// However small the pool, a ripple at least this often.
-const RIPPLE_MAX_PERIOD_S = 1.0;
+// Height of the front a full-strength gust leaves, in sim units (a drip is
+// 0.35 deep). Each gust gets between 30% and 100% of this. 0 turns the gusts
+// off, and the pool goes flat between drips.
+const GUST_AMP = 0.3;
+// Mean seconds between gusts on a desktop-width header. Narrower pools get
+// proportionally fewer (see GUST_REF_TEXELS), so about the same number cross
+// each tile.
+const GUST_PERIOD_S = 0.7;
+// How fast a gust's front moves, as a multiple of the wave speed. At 1
+// everything it adds stays in step and builds one clean front. Off 1 the
+// waves and the gust part company, and it leaves a broader, weaker, messier
+// train of ripples.
+const GUST_SPEED = 1.0;
+// How bowed the front is: the radius of its arc when the gust starts, in sim
+// texels. Each gust picks between half of this and all of it. Small is a
+// tight crescent, large a nearly straight front.
+const GUST_BOW = 28.0;
+// How much of a ring the front covers, in degrees either side of its heading;
+// each gust picks between half of this and all of it.
+const GUST_SPAN_DEG = 70;
+// Thickness of the front, in sim texels (a Gaussian radius, like the
+// pointer's dent). Sets how sharp a line it draws.
+const GUST_RADIUS = 4.0;
+// The longest a gust lasts, in seconds; each picks between half of this and
+// all of it.
+const GUST_SECONDS = 1.5;
+// Each gust comes from further round the compass than the last, by this many
+// degrees give or take half as much again, so the wind works its way around
+// the pool instead of settling on a direction.
+const GUST_VEER_DEG = 50;
+// Sim area, in texels, that GUST_PERIOD_S is quoted for: a 1440px header.
+const GUST_REF_TEXELS = 480 * 66;
+// However small the pool, a gust at least this often.
+const GUST_MAX_PERIOD_S = 5.0;
+// The least a gust's thickness shrinks with the tiles on a small screen; any
+// narrower and the sim's viscosity swallows its front.
+const GUST_MIN_RADIUS_SCALE = 0.7;
+// c² in water-sim.frag, which a gust needs to keep pace with the waves. Read
+// out of the shader so the two cannot drift apart.
+const WAVE_SPEED = Number(/const\s+float\s+WAVE_SPEED\s*=\s*([0-9.]+)/.exec(simFragShader)?.[1] ?? 0.01);
+
+type Gust = {
+	/** centre of the front's arc, in sim texels from the pool's centre */
+	x: number; y: number;
+	/** radians, the way the front is travelling */
+	heading: number;
+	/** the arc's radius now, in texels, and its half-angle in radians */
+	arc: number; span: number;
+	/** thickness of the front, in texels */
+	radius: number;
+	/** height of the front it leaves */
+	amp: number;
+	/** sim steps lived, and how many it gets */
+	age: number; steps: number;
+};
 
 // How often the real sun's position is re-read. Twilight takes ~30 minutes, so
 // once a minute is smooth enough.
@@ -151,10 +188,13 @@ export type JsParams = {
 	SIM_SUBSTEPS: number;
 	SCROLL_AMP_MAX: number;
 	SWELL_RADIUS: number;
-	RIPPLE_AMP: number;
-	RIPPLE_PERIOD_S: number;
-	RIPPLE_RADIUS_MIN: number;
-	RIPPLE_RADIUS_MAX: number;
+	GUST_AMP: number;
+	GUST_PERIOD_S: number;
+	GUST_SPEED: number;
+	GUST_BOW: number;
+	GUST_SPAN_DEG: number;
+	GUST_RADIUS: number;
+	GUST_SECONDS: number;
 	DRIP_AMBIENT_AMP: number;
 	DRIP_PERIOD_S: number;
 	DRIP_RADIUS: number;
@@ -169,10 +209,13 @@ export const JS_PARAM_DEFAULTS: JsParams = {
 	SIM_SUBSTEPS,
 	SCROLL_AMP_MAX,
 	SWELL_RADIUS,
-	RIPPLE_AMP,
-	RIPPLE_PERIOD_S,
-	RIPPLE_RADIUS_MIN,
-	RIPPLE_RADIUS_MAX,
+	GUST_AMP,
+	GUST_PERIOD_S,
+	GUST_SPEED,
+	GUST_BOW,
+	GUST_SPAN_DEG,
+	GUST_RADIUS,
+	GUST_SECONDS,
 	DRIP_AMBIENT_AMP,
 	DRIP_PERIOD_S,
 	DRIP_RADIUS,
@@ -359,13 +402,12 @@ export function mountWater(
 	// derived from the clock rather than from Math.random() so that two harness
 	// panes, which share a clock origin, drip identically.
 	let lastDripBucket = -1;
-	// Same scheme, own schedule, for the ambient ripples.
-	let lastRippleBucket = -1;
-	// The ripple being fed in, if any: where (sim UV), how wide, how much per
-	// sim step, and how many steps are left of its ramp.
-	let ripple: {
-		x: number; y: number; radius: number; ampPerStep: number; stepsLeft: number;
-	} | null = null;
+	// Same scheme, own schedule, for the gusts.
+	let lastGustBucket = -1;
+	// The gusts crossing the pool right now.
+	let gusts: Gust[] = [];
+	// Counts sim steps, to share the impulse channel between gusts.
+	let gustTurn = 0;
 	// Radius the sim should use for whatever is in the impulse channel this
 	// frame: the pointer dent and an ambient drip want different sizes.
 	let impulseRadius = SIM_IMPULSE_RADIUS;
@@ -651,37 +693,56 @@ export function mountWater(
 		// unzoomed px, so the tile is too.
 		const tileScale = (tilePx() * pageZoom()) / TILE_MAX_PX;
 
-		// --- ambient ripples: the constant gentle stir (see RIPPLE_AMP) ---
-		// Hashed from the clock like the drips. One is fed in at a time, so a
-		// ripple that comes due while the last is still ramping is dropped.
-		if (js.RIPPLE_AMP > 0 && js.RIPPLE_PERIOD_S > 0) {
+		// Live tunables, present only under the harness (where the shader's
+		// `const float`s have been rewritten into uniforms). A name that does
+		// not exist in a program resolves to a null location and is ignored, so
+		// the same loop safely feeds both shaders every name.
+		const tunables = opts.getUniforms ? opts.getUniforms() : null;
+
+		// --- gusts: puffs of wind from all round the compass (see GUST_AMP) ---
+		// Texels a wave covers per sim step, the same sum the sim does.
+		const waveSpeed = Math.sqrt(
+			Math.min((tunables?.WAVE_SPEED ?? WAVE_SPEED) * tileScale * tileScale, 0.45)
+		);
+		const gustSpeed = js.GUST_SPEED * waveSpeed;
+		if (js.GUST_AMP > 0 && js.GUST_PERIOD_S > 0) {
 			// as many per tile on a phone as on a desktop
 			const period = Math.min(
-				(js.RIPPLE_PERIOD_S * RIPPLE_REF_TEXELS) / (simDims[0] * simDims[1]),
-				Math.max(RIPPLE_MAX_PERIOD_S, js.RIPPLE_PERIOD_S)
+				(js.GUST_PERIOD_S * GUST_REF_TEXELS) / (simDims[0] * simDims[1]),
+				Math.max(GUST_MAX_PERIOD_S, js.GUST_PERIOD_S)
 			);
-			const bucket = dueBucket(time, period, lastRippleBucket, 503);
+			// Hashed from the clock like the drips, so both harness panes match.
+			const bucket = dueBucket(time, period, lastGustBucket, 503);
 			if (bucket !== null) {
-				lastRippleBucket = bucket;
-				if (!ripple) {
-					const sign = hash01(bucket + 601) < 0.5 ? -1 : 1;
-					// On a phone the tiles are half the size and the waves half as
-					// fast in texels, so a dab the desktop's size would sit there as
-					// a blob a tile and a half wide. It is scaled down with the
-					// tiles: shallower in proportion, and narrower as far as the sim
-					// can still resolve.
-					const amp = js.RIPPLE_AMP * tileScale * (0.5 + 0.5 * hash01(bucket + 701));
-					const radius = js.RIPPLE_RADIUS_MIN +
-						Math.max(js.RIPPLE_RADIUS_MAX - js.RIPPLE_RADIUS_MIN, 0) * hash01(bucket + 1009);
-					ripple = {
-						x: hash01(bucket + 809),
-						y: hash01(bucket + 907),
-						radius: radius * Math.max(tileScale, RIPPLE_MIN_RADIUS_SCALE),
-						ampPerStep: (sign * amp) / RIPPLE_RAMP_STEPS,
-						stepsLeft: RIPPLE_RAMP_STEPS,
-					};
-				}
+				lastGustBucket = bucket;
+				const steps = Math.max(
+					1,
+					Math.round(js.GUST_SECONDS * (0.5 + 0.5 * hash01(bucket + 601)) * js.SIM_SUBSTEPS * 60)
+				);
+				// round the compass a step at a time; see GUST_VEER_DEG
+				const heading =
+					((bucket + (hash01(bucket + 701) - 0.5)) * GUST_VEER_DEG * Math.PI) / 180;
+				// Sized to the tiles: on a phone they are half the size, so a gust
+				// the desktop's size would be a wall of water.
+				const arc = js.GUST_BOW * tileScale * (0.5 + 0.5 * hash01(bucket + 809));
+				// The middle of the front crosses a random spot halfway through
+				// the gust, so its arc is centred that far upwind, which can be
+				// beyond the wall: then it blows in over the edge.
+				const reach = arc + (gustSpeed * steps) / 2;
+				gusts.push({
+					x: (hash01(bucket + 907) - 0.5) * simDims[0] - Math.cos(heading) * reach,
+					y: (hash01(bucket + 1009) - 0.5) * simDims[1] - Math.sin(heading) * reach,
+					heading,
+					arc,
+					span: (js.GUST_SPAN_DEG * (0.5 + 0.5 * hash01(bucket + 1103)) * Math.PI) / 180,
+					radius: js.GUST_RADIUS * Math.max(tileScale, GUST_MIN_RADIUS_SCALE),
+					amp: js.GUST_AMP * tileScale * (0.3 + 0.7 * hash01(bucket + 1201)),
+					age: 0,
+					steps,
+				});
 			}
+		} else if (gusts.length) {
+			gusts = [];
 		}
 
 		const effects = opts.getEffects?.();
@@ -691,18 +752,15 @@ export function mountWater(
 			readSun();
 		}
 
-		// Live tunables, present only under the harness (where the shader's
-		// `const float`s have been rewritten into uniforms). A name that does
-		// not exist in a program resolves to a null location and is ignored, so
-		// the same loop safely feeds both shaders every name.
-		const tunables = opts.getUniforms ? opts.getUniforms() : null;
-
 		// --- advance the wave simulation (ping-pong) ---
 		simShader.use();
 		if (tunables) {
 			for (const k in tunables) simShader.set1f(k, tunables[k]);
 		}
 		simShader.set2f("u_texel", simTexel[0], simTexel[1]);
+		simShader.set2f("u_impulsePos", impulseX, impulseY);
+		simShader.set2f("u_impulsePrev", impulsePrevX, impulsePrevY);
+		simShader.set1f("u_impulseRadius", impulseRadius);
 		simShader.set2f("u_lineDir", lineDir[0], lineDir[1]);
 		simShader.set1f("u_lineOffset", lineOffset);
 		simShader.set1f("u_lineRadius", js.SWELL_RADIUS);
@@ -711,26 +769,29 @@ export function mountWater(
 		simShader.set1f("u_speedScale", tileScale * tileScale);
 		const steps = takeSimSteps(simClock, js.SIM_SUBSTEPS * 60, impulseAmp !== 0.0 || lineAmp !== 0.0);
 		for (let step = 0; step < steps; step++) {
-			// The impulse channel carries one thing per step. The pointer or a
-			// drip takes the frame's first step, pressed toward its depth; every
-			// other step feeds in a slice of the ripple that is ramping, added to
-			// whatever is passing through.
-			if (step === 0 && impulseAmp !== 0.0) {
-				simShader.set2f("u_impulsePos", impulseX, impulseY);
-				simShader.set2f("u_impulsePrev", impulsePrevX, impulsePrevY);
-				simShader.set1f("u_impulseRadius", impulseRadius);
-				simShader.set1f("u_impulseAdd", 0.0);
-				simShader.set1f("u_impulseAmp", impulseAmp);
-			} else if (ripple) {
-				simShader.set2f("u_impulsePos", ripple.x, ripple.y);
-				simShader.set2f("u_impulsePrev", ripple.x, ripple.y);
-				simShader.set1f("u_impulseRadius", ripple.radius);
-				simShader.set1f("u_impulseAdd", 1.0);
-				simShader.set1f("u_impulseAmp", ripple.ampPerStep);
-				if (--ripple.stepsLeft <= 0) ripple = null;
-			} else {
-				simShader.set1f("u_impulseAmp", 0.0);
+			// Every gust's front moves out a step. The gusts take turns at the
+			// sim's one gust slot, so with several blowing each gets a bigger
+			// slice less often.
+			for (const gust of gusts) {
+				gust.age++;
+				gust.arc += gustSpeed;
 			}
+			if (gusts.some(gust => gust.age >= gust.steps)) {
+				gusts = gusts.filter(gust => gust.age < gust.steps);
+			}
+			if (gusts.length) {
+				const gust = gusts[gustTurn++ % gusts.length];
+				simShader.set2f("u_gustCentre", gust.x, gust.y);
+				simShader.set2f("u_gustDir", Math.cos(gust.heading), Math.sin(gust.heading));
+				simShader.set4f("u_gustShape", gust.arc, gust.radius, Math.cos(gust.span), gustSpeed);
+				// It swells and dies away (sin², which averages a half over the
+				// gust's life, hence the 2) rather than switching on and off.
+				const swell = Math.sin((Math.PI * gust.age) / gust.steps) ** 2;
+				simShader.set1f("u_gustAmp", (gust.amp * 2 * swell * gusts.length) / gust.steps);
+			} else {
+				simShader.set1f("u_gustAmp", 0.0);
+			}
+			simShader.set1f("u_impulseAmp", step === 0 ? impulseAmp : 0.0);
 			simShader.set1f("u_lineAmp", step === 0 ? lineAmp : 0.0);
 			simShader.setTexture("u_state", simRead.tex, 0);
 			renderer.draw(simShader, simWrite, simDims[0], simDims[1]);
