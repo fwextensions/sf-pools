@@ -1,3 +1,16 @@
 {
-	"alerts": []
+	"alerts": [
+		{
+			"id": "101",
+			"title": "Stern Grove & Pine Lake Closed Due to High Winds",
+			"text": "Stern Grove and Pine Lake will be closed from Sunday, December 20 beginning at 1 p.m. into the morning of Monday, December 21.\n\nThe National Weather Service has issued a high wind advisory through 10 p.m. PST on December 20. Staff is monitoring conditions at these parks and will reopen them when appropriate. Be aware that strong gusts can topple healthy trees and snap limbs. Use extra caution when walking or exercising in parks.",
+			"category": "Park Closures & Service Changes",
+			"posted": "December 20, 2026",
+			"url": "https://sfrecpark.org/AlertCenter.aspx?AID=Stern-Grove-Pine-Lake-Closed-Due-to-High-101",
+			"affectsPools": false,
+			"poolIds": [],
+			"matched": null,
+			"firstSeen": "2026-12-20"
+		}
+	]
 }
