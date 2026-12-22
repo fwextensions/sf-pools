@@ -44,12 +44,12 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "CAUSTIC_DEPTH", domain: "display", group: "Caustics",
 		label: "Refraction depth", min: 0.01, max: 0.12, step: 0.001,
-		hint: "The master dial. How far below the surface the floor sits. Too low and the determinant never reaches zero, so there are no filaments at all — just soft shimmer. Too high and much of the frame is past the first fold, where this single-branch model renders a dark core but a real pool is bright. ~3% folded is the sweet spot.",
+		hint: "How far below the surface the floor sits. Raise it for stronger tile refraction and greater variation in brightness along each filament.",
 	},
 	{
 		name: "CAUSTIC_SOFT", domain: "display", group: "Caustics",
 		label: "Filament softness", min: 0.03, max: 0.5, step: 0.005,
-		hint: "Width of the Lorentzian core keeping 1/|det| finite. Sets both peak brightness (~1/this) and on-screen filament width. Raise it first if the caustics crawl or sparkle — a sub-pixel bright line aliases.",
+		hint: "Raise this to broaden the light paths and soften the brightest peaks. A minimum width keeps the lines from sparkling at low resolution.",
 	},
 	{
 		name: "CAUSTIC_KNEE", domain: "display", group: "Caustics",
@@ -76,7 +76,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "SIM_CURV_GAIN", domain: "display", group: "Wave field",
 		label: "Ripple lens gain", min: 0.0, max: 1.5, step: 0.005,
-		hint: "How hard simulated ripples bend light, against the ambient swell. Reference: ambient peaks near |laplacian| 48 and a fresh pointer dent contributes ~968 before this gain. Raise it for dramatic flares where you touch; past ~0.3 dent centres fold far enough to go dark.",
+		hint: "How hard simulated ripples bend light, against the ambient swell. Raise it for brighter flares where you touch.",
 	},
 	{
 		name: "SIM_SLOPE_GAIN", domain: "display", group: "Wave field",
@@ -99,12 +99,12 @@ export const PARAM_SPECS: ParamSpec[] = [
 		hint: "Weight of the 12-wave analytic swell relative to the simulation. Drop it to zero to see what user ripples alone do to the light.",
 	},
 	{
-		name: "GUST_DEPTH", domain: "display", group: "Wave field",
+		name: "GUST_DEPTH", domain: "js", group: "Wave field",
 		label: "Swell gusting depth", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How far each of the 12 analytic waves' amplitude swings around its nominal value. 0 = today's stationary sea; 1 = a wave can fade to nothing and return at double. Centred on 1.0, so the mean amplitude and the balance against the sim are unchanged. Filaments run perpendicular to their wave's k, so this swings the caustic web's dominant ORIENTATION over time — most of what reads as changing weather, for one sin() per wave.",
+		hint: "How far each of the 12 analytic waves' amplitude swings around its nominal value. 0 = today's stationary sea; 1 = a wave can fade to nothing and return at double. Centred on 1.0, so the mean amplitude and the balance against the sim are unchanged. Filaments run perpendicular to their wave's k, so this swings the caustic web's dominant ORIENTATION over time — most of what reads as changing weather, computed once per frame.",
 	},
 	{
-		name: "GUST_RATE", domain: "display", group: "Wave field",
+		name: "GUST_RATE", domain: "js", group: "Wave field",
 		label: "Gust rate (cycles/s)", min: 0.005, max: 0.2, step: 0.005,
 		hint: "Envelope frequency before the per-wave spread. 0.05 is a 20s cycle. Push it past ~0.12 and the field reads as pulsing rather than as drifting conditions. Does nothing at gusting depth 0.",
 	},
@@ -116,12 +116,18 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "REFRACT_SCALE", domain: "display", group: "Wave field",
 		label: "Tile refraction (x lens)", min: 0.0, max: 2.0, step: 0.05,
-		hint: "How far the tiles are displaced, as a multiple of what the caustic lens implies. At 1.0 the refraction and the caustics are the same map, so bright filaments land where the tiles look most compressed. Anything else is a deliberate departure from the physics — 0 leaves the tiles still under a live caustic web.",
+		hint: "How far the tiles are displaced, as a multiple of what the caustic lens implies. Small tiles bend less to keep the letters legible. Zero leaves the tiles still under a live caustic web.",
 	},
 	{
 		name: "GLINT_SLOPE", domain: "display", group: "Wave field",
 		label: "Glint slope scale", min: 0.0, max: 1.0, step: 0.01,
 		hint: "Converts wave slope into the normal's tilt for the specular glint. 1.0 is physical, but these slopes are far steeper than a real pool's, so lower values keep the glint to the steeper flanks. The glint peaks where the normal meets the light/view half-vector, ~20 degrees off vertical.",
+	},
+
+	{
+		name: "SKY_REFLECTION", domain: "display", group: "Wave field",
+		label: "Surface reflection", min: 0.0, max: 0.6, step: 0.01,
+		hint: "Brightness of the broad sky reflection and the tighter glints on moving water.",
 	},
 
 	// --- Simulation ---------------------------------------------------------

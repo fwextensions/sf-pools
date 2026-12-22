@@ -12,7 +12,7 @@ jest.mock("./webgl", () => ({ QuadRenderer: { create: jest.fn() } }));
  * animation frames, so a test can play out any frame rate and count the passes
  * that actually reach the GPU.
  */
-function setup(opts: WaterOptions = {}, filtering = "native") {
+function setup(opts: WaterOptions = {}, filtering = "native", dpr = 1) {
 	let now = 0;
 	let nextId = 1;
 	let viewportWidth = 1440;
@@ -33,7 +33,7 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 		use: jest.fn(),
 		set1f: jest.fn<(name: string, value: number) => void>(),
 		set2f: jest.fn<(name: string, a: number, b: number) => void>(),
-		setTexture: jest.fn(), dispose: jest.fn(),
+		set4fv: jest.fn(), setTexture: jest.fn(), dispose: jest.fn(),
 	});
 	const display = program();
 	const sim = program();
@@ -53,7 +53,7 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 	jest.spyOn(performance, "now").mockImplementation(() => now);
 	Object.assign(globalThis, {
 		window: {
-			innerWidth: 1440, innerHeight: 900, devicePixelRatio: 1, scrollY: 0,
+			innerWidth: 1440, innerHeight: 900, devicePixelRatio: dpr, scrollY: 0,
 			addEventListener: jest.fn(), removeEventListener: jest.fn(),
 		},
 		document: {
@@ -118,6 +118,41 @@ describe("frame loop", () => {
 		expect(s.passes(s.display)).toBeLessThanOrEqual(61);
 		expect(s.passes(s.display)).toBeGreaterThanOrEqual(Math.min(hz, 60) - 1);
 		s.water.remove();
+	});
+
+	it.each([60, 75, 120, 144])("idles at 30fps and wakes on pointer input at %iHz", hz => {
+		const s = setup();
+		s.water.setLooping(true);
+		function run(start: number, end: number) {
+			const before = s.passes(s.display);
+			for (let i = start * hz; i < end * hz; i++) s.frame(i * 1000 / hz);
+			return s.passes(s.display) - before;
+		}
+		run(0, 2);
+		const steps = s.passes(s.sim);
+		expect(run(2, 3)).toBe(30);
+		expect(s.passes(s.sim) - steps).toBe(180);
+		s.move(3000, 80);
+		expect(run(3, 4)).toBe(60);
+		expect(run(4, 6)).toBeLessThan(72);
+		s.water.remove();
+	});
+
+	it("bounds high-DPI shading and preserves the social export resolution", () => {
+		const s = setup({}, "native", 3);
+		for (const width of [1440, 1920, 3840, 390]) {
+			s.setViewportWidth(width);
+			s.water.resize();
+			expect(s.canvas.width * s.canvas.height).toBeLessThanOrEqual(300_000);
+			expect(s.canvas.style).toMatchObject({ width: width + "px" });
+		}
+		expect(s.canvas.width).toBe(527);
+		s.water.remove();
+
+		const card = setup({ getWidth: () => 1280, getHeight: () => 640 }, "native", 2);
+		expect(card.canvas.width).toBe(1920);
+		expect(card.canvas.height).toBe(960);
+		card.water.remove();
 	});
 
 	it("redraws a resized canvas while stopped, without running the sim", () => {
