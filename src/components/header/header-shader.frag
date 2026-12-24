@@ -32,7 +32,7 @@ uniform float u_daylight;
 const float CAUSTIC_CONTRAST = 0.08;
 // The same for the light of drips, wakes and splashes, which only pass through
 // and should stand out from the breeze.
-const float RIPPLE_CONTRAST = 0.3;
+const float RIPPLE_CONTRAST = 0.2;
 // Where bright lines level off, in multiples of the light under flat water.
 // Higher lets the hottest lines burn whiter.
 const float CAUSTIC_PEAK = 3.5;
