@@ -27,9 +27,12 @@ uniform float u_daylight;
 // ============================================================================
 
 // --- Caustics ---
-// How strongly the light on the floor shows, dark and bright alike. 1.0 is
-// what a photo exposed for the pool would show; lower keeps the logo calm.
-const float CAUSTIC_CONTRAST = 0.36;
+// How strongly the breeze's light shows on the floor, dark and bright alike.
+// 1.0 is what a photo exposed for the pool would show; low keeps the logo calm.
+const float CAUSTIC_CONTRAST = 0.08;
+// The same for the light of drips, wakes and splashes, which only pass through
+// and should stand out from the breeze.
+const float RIPPLE_CONTRAST = 0.3;
 // Where bright lines level off, in multiples of the light under flat water.
 // Higher lets the hottest lines burn whiter.
 const float CAUSTIC_PEAK = 3.5;
@@ -153,6 +156,12 @@ vec3 floorLight(vec2 uv, vec2 shift, float focus, vec2 layer) {
 	return mix(vec3(focus), light / u_lightScale, u_projected);
 }
 
+// How much brighter than flat water the light is, leveling off at CAUSTIC_PEAK
+vec3 brighter(vec3 light) {
+	vec3 over = max(light - 1.0, 0.0);
+	return over / (1.0 + over / CAUSTIC_PEAK);
+}
+
 // ============================================================================
 // NIGHT: underwater pool lights in the two long walls
 // ============================================================================
@@ -213,11 +222,8 @@ void main() {
 	// The ripples' light is cast, and seen, as if there were no breeze, so a
 	// drip's ring stays round (see water-surface.frag)
 	vec2 seenRipples = pos + ripples.gb * REFRACT_SCALE;
-	vec3 light = max(
-		floorLight(seen / u_poolSize, breeze.gb, breeze.a, vec2(0.0, 1.0))
-			+ floorLight(seenRipples / u_poolSize, ripples.gb, ripples.a, vec2(1.0, 0.0)) - 1.0,
-		0.0
-	);
+	vec3 rippleLight = floorLight(seenRipples / u_poolSize, ripples.gb, ripples.a, vec2(1.0, 0.0));
+	vec3 breezeLight = floorLight(seen / u_poolSize, breeze.gb, breeze.a, vec2(0.0, 1.0));
 
 	// --- Tile Grid Layout ---
 	// The tile edge length arrives as a uniform so JS, this shader, and the
@@ -287,13 +293,15 @@ void main() {
 	// and at night the lamps', aqua and strongest near them; the 0.35 is lamp
 	// light bounced around the whole pool, so the net never dies out.
 	float lampLight = (0.35 + min(lamps, 1.2)) * NIGHT_CAUSTICS;
-	float strength = CAUSTIC_CONTRAST * mix(min(lampLight, 1.4), 1.0, u_daylight);
-	// Darker than flat water passes through as it is; brighter levels off
-	vec3 over = max(light - 1.0, 0.0);
-	over = over / (1.0 + over / CAUSTIC_PEAK);
-	vec3 lit = min(light, 1.0) - 1.0 + over;
-	color *= 1.0 + strength * lit;
-	color += mix(vec3(0.55, 0.95, 1.0), vec3(1.0), u_daylight) * over * strength * CAUSTIC_WHITE;
+	float strength = mix(min(lampLight, 1.4), 1.0, u_daylight);
+	vec3 bright = strength * (
+		RIPPLE_CONTRAST * brighter(rippleLight) + CAUSTIC_CONTRAST * brighter(breezeLight)
+	);
+	vec3 dark = strength * (
+		RIPPLE_CONTRAST * min(rippleLight - 1.0, 0.0) + CAUSTIC_CONTRAST * min(breezeLight - 1.0, 0.0)
+	);
+	color *= max(1.0 + bright + dark, 0.0);
+	color += mix(vec3(0.55, 0.95, 1.0), vec3(1.0), u_daylight) * bright * CAUSTIC_WHITE;
 
 	// --- Water ---
 	// Absorption: red goes first, so white tiles read pale aqua through the
@@ -308,9 +316,9 @@ void main() {
 	vec3 rippleShadow = vec3(0.15, 0.3, 0.4);
 	float crest = max(height * CREST_LIGHT, 0.0);
 	float trough = max(-height * CREST_LIGHT, 0.0);
-	float rippleLight = mix(0.35 + 0.5 * min(lamps, 1.0), 1.0, u_daylight);
+	float crestLight = mix(0.35 + 0.5 * min(lamps, 1.0), 1.0, u_daylight);
 	// 0.4 / 0.3 = max crest brightening / max trough darkening
-	color += rippleHighlight * 0.4 * rippleLight * crest / (1.0 + crest);
+	color += rippleHighlight * 0.4 * crestLight * crest / (1.0 + crest);
 	color = mix(color, color * rippleShadow, 0.3 * trough / (1.0 + trough));
 
 	// --- Specular Glint ---

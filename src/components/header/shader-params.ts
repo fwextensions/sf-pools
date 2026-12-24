@@ -87,8 +87,13 @@ export const PARAM_SPECS: ParamSpec[] = [
 	},
 	{
 		name: "CAUSTIC_CONTRAST", domain: "display", group: "Caustics",
-		label: "Contrast", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How strongly the light shows on the tiles, bright and dark alike. Lower keeps the logo calmer.",
+		label: "Breeze contrast", min: 0.0, max: 1.0, step: 0.02,
+		hint: "How strongly the breeze's light shows on the tiles, bright and dark alike. Lower keeps the logo calmer.",
+	},
+	{
+		name: "RIPPLE_CONTRAST", domain: "display", group: "Caustics",
+		label: "Drip and drag contrast", min: 0.0, max: 1.0, step: 0.02,
+		hint: "The same for the light of drips, wakes and splashes, so they can stand out from the breeze.",
 	},
 	{
 		name: "CAUSTIC_PEAK", domain: "display", group: "Caustics",

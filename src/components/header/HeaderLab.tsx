@@ -64,7 +64,7 @@ const PRESETS: { label: string; hint: string; values: Values }[] = [
 	{
 		label: "Light airs",
 		hint: "A gentle dapple rather than a net of bright lines.",
-		values: { BREEZE_STRENGTH: 0.6, BREEZE_SPEED: 0.8 },
+		values: { BREEZE_STRENGTH: 0.6, BREEZE_SPEED: 0.5 },
 	},
 	{
 		label: "Blustery",
@@ -74,7 +74,7 @@ const PRESETS: { label: string; hint: string; values: Values }[] = [
 	{
 		label: "Slow and broad",
 		hint: "Longer waves at half speed, like a deep pool on a still day.",
-		values: { BREEZE_WAVELENGTH: 4.5, BREEZE_SPEED: 0.6 },
+		values: { BREEZE_WAVELENGTH: 4.5, BREEZE_SPEED: 0.4 },
 	},
 ];
 

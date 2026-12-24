@@ -21,7 +21,7 @@ export const WAVES = 30;
 export type BreezeParams = {
 	/** overall height of the waves; 0 is flat calm */
 	BREEZE_STRENGTH: number;
-	/** how fast the waves run; 1 is the shipped speed */
+	/** how fast the waves run; real water with 8 inch tiles would be about 4 */
 	BREEZE_SPEED: number;
 	/** wavelength that focuses the most light, in units */
 	BREEZE_WAVELENGTH: number;
@@ -35,7 +35,7 @@ export type BreezeParams = {
 
 export const BREEZE_DEFAULTS: BreezeParams = {
 	BREEZE_STRENGTH: 1,
-	BREEZE_SPEED: 1,
+	BREEZE_SPEED: 0.7,
 	BREEZE_WAVELENGTH: 2.8,
 	BREEZE_FOCUS: 0.7,
 	BREEZE_TURN_S: 80,
@@ -46,7 +46,8 @@ const SHORTEST = 0.5; // wavelengths, as multiples of BREEZE_WAVELENGTH
 const LONGEST = 3;
 // A wave k units^-1 long turns over sqrt(GRAVITY * k) radians a second, as
 // waves in deep water do. True gravity would be about 48 here, with 8 inch
-// tiles; this runs them at about a quarter of the speed, to be calm behind a header.
+// tiles; this runs them at about a quarter of the speed, and BREEZE_SPEED slows them
+// further, to be calm behind a header.
 const GRAVITY = 3.5;
 // Curvature the whole set adds up to (RMS, per unit), before gusts. Curvature
 // is what focuses light, so it is held steady whatever the wavelength.
