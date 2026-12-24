@@ -171,11 +171,11 @@ Each texel stores the current height in red and the previous height in green; tw
 
 The simulation runs a fixed number of steps per simulated second (`wave-schedule.ts`), so waves move at the same speed on 60Hz and 165Hz screens, and the texture is sized in CSS pixels (`SIM_TEXEL_CSS_PX`) so ripples look the same from phone to ultrawide.
 
-**Pass 2 — surface (`water-surface.frag`).** Adds a breeze to the ripples, so the pool never goes flat. The breeze (`breeze.ts`) is 30 small waves crossing the pool in every direction, each at the speed water gives a wave of its length; the wind swings around and gusts by changing how high each one is. The sum is the one surface everything below reads.
+**Pass 2 — surface (`water-surface.frag`).** Works out the shape of the water in two layers, the ripples and a breeze that keeps the pool from ever going flat. The breeze (`breeze.ts`) is 30 small waves crossing the pool in every direction, each at the speed water gives a wave of its length; the wind swings around and gusts by changing how high each one is.
 
-**Pass 3 — light (`caustics.vert`, `caustics.frag`).** The way Evan Wallace's [WebGL Water](https://madebyevan.com/webgl-water/) does it: a fine mesh over the surface, each corner moved to where the light passing through it lands on the pool floor. Where the mesh bunches up or folds over itself the light adds up, which draws the caustics. Browsers without WebGL 2 skip this pass and estimate the light from the surface's curvature.
+**Pass 3 — light (`caustics.vert`, `caustics.frag`).** The way Evan Wallace's [WebGL Water](https://madebyevan.com/webgl-water/) does it: a fine mesh over the surface, each corner moved to where the light passing through it lands on the pool floor. Where the mesh bunches up or folds over itself the light adds up, which draws the caustics. Each layer casts its own light, so the breeze doesn't bend a drip's ring out of round. Browsers without WebGL 2 skip this pass and estimate the light from the surface's curvature.
 
-**Pass 4 — display (`header-shader.frag`).** Renders the tiles and the "SF POOLS" text refracted through the surface, the light on them, crest and trough shading, and glints. Daylight comes from San Francisco's real sun altitude (`sun.ts`); after dark the light comes from underwater pool lamps.
+**Pass 4 — display (`header-shader.frag`).** Renders the tiles and the "SF POOLS" text refracted through both layers together, the light on them, crest and trough shading, and glints. Daylight comes from San Francisco's real sun altitude (`sun.ts`); after dark the light comes from underwater pool lamps.
 
 ### Tuning
 

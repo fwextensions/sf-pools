@@ -276,8 +276,8 @@ export function mountWater(
 
 	let simRead: Target | null = null;
 	let simWrite: Target | null = null;
-	// The ripples and the breeze added together; see water-surface.frag
-	let surface: Target | null = null;
+	// The ripples and the breeze; see water-surface.frag
+	let layers: [Target, Target] | null = null;
 	let surfaceDims = [0, 0];
 	const breeze = createBreeze();
 	// The light on the floor and the program that casts it. Without WebGL 2
@@ -350,11 +350,11 @@ export function mountWater(
 	function deleteBuffers() {
 		renderer.deleteTarget(simRead);
 		renderer.deleteTarget(simWrite);
-		renderer.deleteTarget(surface);
+		layers?.forEach(layer => renderer.deleteTarget(layer));
 		light?.dispose();
 		simRead = null;
 		simWrite = null;
-		surface = null;
+		layers = null;
 		light = null;
 	}
 
@@ -389,7 +389,14 @@ export function mountWater(
 		const [poolW, poolH] = poolUnits();
 		const perUnit = Math.min(UNIT_CSS_PX / SURFACE_TEXEL_CSS_PX, SURFACE_MAX_WIDTH / poolW);
 		surfaceDims = [poolW, poolH].map(n => Math.round((n + 2 * SURFACE_MARGIN) * perUnit));
-		surface = renderer.createSurfaceTarget(surfaceDims[0], surfaceDims[1]);
+		const ripples = renderer.createSurfaceTarget(surfaceDims[0], surfaceDims[1]);
+		const wind = renderer.createSurfaceTarget(surfaceDims[0], surfaceDims[1]);
+		if (ripples && wind) {
+			layers = [ripples, wind];
+		} else {
+			renderer.deleteTarget(ripples);
+			renderer.deleteTarget(wind);
+		}
 
 		// as sharp as the canvas
 		const lightScale = Math.min(1, LIGHT_MAX_WIDTH / canvas.width);
@@ -523,11 +530,11 @@ export function mountWater(
 
 	function draw() {
 		if (!width || !height) return;
-		if (!simRead || !simWrite || !surface) {
+		if (!simRead || !simWrite || !layers) {
 			// The GPU refused the buffers at the last resize. Try once more, and
 			// if it still won't, there is no water to draw.
 			createBuffers();
-			if (!simRead || !simWrite || !surface) {
+			if (!simRead || !simWrite || !layers) {
 				fail("the GPU would not allocate the simulation buffers");
 				return;
 			}
@@ -662,7 +669,7 @@ export function mountWater(
 		}
 		impulseAmp = 0.0;
 
-		// --- add the breeze, for the whole surface ---
+		// --- the surface, ripples then breeze ---
 		// Phones have smaller tiles and a smaller logo, so their waves are smaller
 		// too, though not by as much, or the net of light gets too fine to follow
 		const breezeScale = Math.sqrt(tileScale);
@@ -680,16 +687,18 @@ export function mountWater(
 		surfaceShader.set2f("u_margin", SURFACE_MARGIN, SURFACE_MARGIN);
 		surfaceShader.set4fv("u_waves", breeze.waves);
 		surfaceShader.set4fv("u_gusts", breeze.gusts);
-		renderer.draw(surfaceShader, surface, surfaceDims[0], surfaceDims[1]);
+		layers.forEach((layer, n) => {
+			surfaceShader.set1f("u_layer", n);
+			renderer.draw(surfaceShader, layer, surfaceDims[0], surfaceDims[1]);
+		});
 
 		// --- cast light through it onto the floor ---
 		if (light && lightShader) {
 			lightShader.use();
-			lightShader.setTexture("u_surface", surface.tex, 0);
 			lightShader.set2f("u_poolSize", poolW, poolH);
 			lightShader.set2f("u_margin", SURFACE_MARGIN, SURFACE_MARGIN);
 			lightShader.set1f("u_lightScale", light.scale);
-			light.draw(lightShader);
+			light.draw(lightShader, layers);
 		}
 
 		// --- render the pool ---
@@ -698,10 +707,11 @@ export function mountWater(
 			for (const k in tunables) displayShader.set1f(k, tunables[k]);
 		}
 		displayShader.set2f("u_resolution", width * d, height * d);
-		displayShader.setTexture("u_surface", surface.tex, 0);
+		displayShader.setTexture("u_ripples", layers[0].tex, 0);
+		displayShader.setTexture("u_breeze", layers[1].tex, 2);
 		displayShader.set2f("u_poolSize", poolW, poolH);
 		displayShader.set2f("u_margin", SURFACE_MARGIN, SURFACE_MARGIN);
-		displayShader.setTexture("u_light", light ? light.target.tex : surface.tex, 1);
+		displayShader.setTexture("u_light", light ? light.target.tex : layers[0].tex, 1);
 		displayShader.set2f("u_lightTexel", 1 / lightDims[0], 1 / lightDims[1]);
 		displayShader.set1f("u_lightScale", light ? light.scale : 1);
 		displayShader.set1f("u_projected", light ? 1 : 0);

@@ -1,5 +1,5 @@
 #version 300 es
-// Lays a fine mesh over the water and moves each corner to where the light
+// Lays a fine mesh over one layer of the water and moves each corner to where the light
 // passing through it lands on the pool floor. See caustics.frag.
 precision highp float;
 

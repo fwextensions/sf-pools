@@ -261,12 +261,12 @@ describe("light on the pool floor", () => {
 		return s.display.setTexture.mock.calls.filter(([n]) => n === "u_light").at(-1)?.[1];
 	}
 
-	it("is cast through the surface once a frame", () => {
+	it("is cast through both layers of the water once a frame", () => {
 		const s = setup();
 		s.water.setLooping(true);
 		for (let i = 0; i < 10; i++) s.frame(i * 1000 / 60);
 		expect(s.water.lighting).toBe("projected");
-		expect(s.passes(s.surface)).toBe(10);
+		expect(s.passes(s.surface)).toBe(20);
 		expect(s.lightMap.draw).toHaveBeenCalledTimes(10);
 		expect(floorTexture(s)).toEqual({ light: true });
 		expect(uniform(s, "u_projected")).toBe(1);

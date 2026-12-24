@@ -285,7 +285,8 @@ function drawQuad(gl: GL, prog: Program, quad: WebGLBuffer, fbo: WebGLFramebuffe
 const LIGHT_SAMPLES = 8;
 
 /**
- * The light on the pool floor, as a texture: a mesh over the water with one
+ * The light on the pool floor, as a texture with a channel for each layer of
+ * the water (see water-surface.frag): a mesh over the layer with one
  * corner per texel of the surface texture, each moved to where its light lands
  * and drawn additively, so light piles up where the mesh folds over itself.
  *
@@ -298,7 +299,8 @@ export type LightMap = {
 	target: Target;
 	/** what the values are multiplied by, to fit the format */
 	scale: number;
-	draw: (prog: Program) => void;
+	/** cast light through each layer of the water, into red and green */
+	draw: (prog: Program, layers: [Target, Target]) => void;
 	dispose: () => void;
 };
 
@@ -306,8 +308,8 @@ function createLightMap(gl: WebGL2RenderingContext, cols: number, rows: number, 
 	// Half floats hold any brightness. Bytes stop at 1, so they get scaled down.
 	const float = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
 	const formats = [
-		...(float ? [{ internal: gl.R16F, format: gl.RED, type: gl.HALF_FLOAT, linear: true }] : []),
-		{ internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, linear: true },
+		...(float ? [{ internal: gl.RG16F, format: gl.RG, type: gl.HALF_FLOAT, linear: true }] : []),
+		{ internal: gl.RG8, format: gl.RG, type: gl.UNSIGNED_BYTE, linear: true },
 	];
 	let target: Target | null = null;
 	let internal = 0;
@@ -336,8 +338,8 @@ function createLightMap(gl: WebGL2RenderingContext, cols: number, rows: number, 
 
 	return {
 		target: light,
-		scale: internal === gl.R8 ? 1 / 8 : 1,
-		draw(prog) {
+		scale: internal === gl.RG8 ? 1 / 8 : 1,
+		draw(prog, layers) {
 			gl.bindFramebuffer(gl.FRAMEBUFFER, samples ? samples.fbo : light.fbo);
 			gl.viewport(0, 0, w, h);
 			gl.clearColor(0, 0, 0, 0);
@@ -346,7 +348,12 @@ function createLightMap(gl: WebGL2RenderingContext, cols: number, rows: number, 
 			gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
 			gl.enable(gl.BLEND);
 			gl.blendFunc(gl.ONE, gl.ONE);
-			gl.drawElements(gl.TRIANGLES, i, gl.UNSIGNED_INT, 0);
+			layers.forEach((layer, n) => {
+				prog.setTexture("u_surface", layer.tex, 0);
+				gl.colorMask(n === 0, n === 1, false, false);
+				gl.drawElements(gl.TRIANGLES, i, gl.UNSIGNED_INT, 0);
+			});
+			gl.colorMask(true, true, true, true);
 			gl.disable(gl.BLEND);
 			if (samples) {
 				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, samples.fbo);

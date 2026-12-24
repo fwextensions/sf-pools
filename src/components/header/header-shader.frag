@@ -5,10 +5,12 @@ precision highp float;
 // ============================================================================
 
 uniform vec2 u_resolution;
-uniform sampler2D u_surface; // the water, r = height, gb = light's sideways shift
+// The water's two layers, r = height, gb = light's sideways shift, a = focus
+uniform sampler2D u_ripples;
+uniform sampler2D u_breeze;
 uniform vec2 u_poolSize;    // units of 22 CSS px, see water-surface.frag
 uniform vec2 u_margin;      // units the surface reaches past the pool's walls
-uniform sampler2D u_light;  // light on the pool floor, 1.0 under flat water
+uniform sampler2D u_light;  // light on the floor, 1.0 under flat water: r = ripples', g = breeze's
 uniform vec2 u_lightTexel;  // 1.0 / light map resolution
 uniform float u_lightScale; // what the light map's values were multiplied by
 uniform float u_projected;  // 0.0 without a light map: use the surface's own focus
@@ -136,16 +138,17 @@ float tiles(vec2 st, float gridScale) {
 // CAUSTICS
 // ============================================================================
 
-// Light arriving at a point on the floor, 1.0 under flat water. `shift` is how
-// far light was bent near there, for splitting it into colors.
-vec3 floorLight(vec2 uv, vec2 shift, float focus) {
+// One layer's light arriving at a point on the floor, 1.0 under flat water.
+// `shift` is how far light was bent near there, for splitting it into colors,
+// and `layer` picks the layer's channel.
+vec3 floorLight(vec2 uv, vec2 shift, float focus, vec2 layer) {
 	vec2 fringe = shift / u_poolSize * CAUSTIC_DISPERSION;
 	// A light-map pixel or so of blur, for the width of the sun
 	vec2 t = u_lightTexel * 0.75;
 	vec3 light = 0.5 * vec3(
-		texture2D(u_light, uv - fringe + t).r + texture2D(u_light, uv - fringe - t).r,
-		texture2D(u_light, uv + vec2(t.x, -t.y)).r + texture2D(u_light, uv + vec2(-t.x, t.y)).r,
-		texture2D(u_light, uv + fringe + t).r + texture2D(u_light, uv + fringe - t).r
+		dot(texture2D(u_light, uv - fringe + t).rg + texture2D(u_light, uv - fringe - t).rg, layer),
+		dot(texture2D(u_light, uv + vec2(t.x, -t.y)).rg + texture2D(u_light, uv + vec2(-t.x, t.y)).rg, layer),
+		dot(texture2D(u_light, uv + fringe + t).rg + texture2D(u_light, uv + fringe - t).rg, layer)
 	);
 	return mix(vec3(focus), light / u_lightScale, u_projected);
 }
@@ -194,18 +197,27 @@ void main() {
 	float aspect = u_resolution.x / u_resolution.y;
 
 	// --- The water ---
-	// One surface. The tiles, the light on them, the crests and the glint all
-	// come from this one read, so they can't disagree about where a wave is.
+	// The layers add up to one surface, which the tiles are seen through and
+	// the crests and glint are on
 	vec2 pos = screenUV * u_poolSize;
-	vec4 surface = texture2D(u_surface, (pos + u_margin) / (u_poolSize + 2.0 * u_margin));
-	float height = surface.r;
-	vec2 shift = surface.gb;
+	vec2 surfaceUV = (pos + u_margin) / (u_poolSize + 2.0 * u_margin);
+	vec4 ripples = texture2D(u_ripples, surfaceUV);
+	vec4 breeze = texture2D(u_breeze, surfaceUV);
+	float height = ripples.r + breeze.r;
+	vec2 shift = ripples.gb + breeze.gb;
 
 	// Looking straight down, we see the floor at the spot where light going
 	// straight down here would land
 	vec2 seen = pos + shift * REFRACT_SCALE;
 	vec2 tileUV = seen / u_poolSize.y;
-	vec3 light = floorLight(seen / u_poolSize, shift, surface.a);
+	// The ripples' light is cast, and seen, as if there were no breeze, so a
+	// drip's ring stays round (see water-surface.frag)
+	vec2 seenRipples = pos + ripples.gb * REFRACT_SCALE;
+	vec3 light = max(
+		floorLight(seen / u_poolSize, breeze.gb, breeze.a, vec2(0.0, 1.0))
+			+ floorLight(seenRipples / u_poolSize, ripples.gb, ripples.a, vec2(1.0, 0.0)) - 1.0,
+		0.0
+	);
 
 	// --- Tile Grid Layout ---
 	// The tile edge length arrives as a uniform so JS, this shader, and the

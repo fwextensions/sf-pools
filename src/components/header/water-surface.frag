@@ -3,11 +3,13 @@ precision highp float;
 // ============================================================================
 // THE WATER SURFACE
 //
-// Adds the two things that move the water, the simulated ripples and the
-// breeze, into the one surface that everything else is read from: the tiles
-// are seen through it, the light on the floor has come through it, and the
-// glint is off it. Small waves on water pass through each other and add, so
-// the sum is what a single surface carrying both would do.
+// Two layers move the water, the simulated ripples and the breeze, and this
+// is run once for each. Small waves on water pass through each other and add,
+// so the display shader adds the layers for everything seen at the surface.
+//
+// They stay apart for the light. In a real pool the breeze would also throw a
+// ring's light about, and a drip's circle would land on the floor bent out of
+// shape. Casting each layer's light on its own keeps rings round.
 //
 // Lengths are in UNITS of 22 CSS px, a desktop tile. The texture reaches past
 // the pool's walls by u_margin, because light that enters out there can still
@@ -21,6 +23,7 @@ precision highp float;
 // Must match WAVES in breeze.ts
 #define WAVES 30
 
+uniform float u_layer;      // 0.0 = ripples, 1.0 = breeze
 uniform sampler2D u_water;  // the simulation, r = height
 uniform vec2 u_waterSize;   // its size, in texels
 uniform vec2 u_poolSize;    // units
@@ -62,19 +65,14 @@ void spline(float f, out vec4 w, out vec4 d, out vec4 dd) {
 	dd = vec4(g, 3.0 * f - 2.0, 3.0 * g - 2.0, f);
 }
 
-void main() {
-	vec2 pos = vTexCoord * (u_poolSize + 2.0 * u_margin) - u_margin;
-
-	// --- Ripples ---
+// The simulated ripples: drips, wakes and splashes
+void ripples(vec2 pos, inout float height, inout vec2 slope, inout vec3 curve) {
 	vec2 texelsPerUnit = u_waterSize / u_poolSize;
 	vec2 at = pos * texelsPerUnit - 0.5;
 	vec2 base = floor(at);
 	vec4 wx, dx, ddx, wy, dy, ddy;
 	spline(at.x - base.x, wx, dx, ddx);
 	spline(at.y - base.y, wy, dy, ddy);
-	float height = 0.0;
-	vec2 slope = vec2(0.0);
-	vec3 curve = vec3(0.0); // xx, yy, xy
 	for (int j = 0; j < 4; j++) {
 		float y = base.y + float(j) - 1.0;
 		vec4 row = vec4(
@@ -92,16 +90,18 @@ void main() {
 	}
 	slope *= texelsPerUnit;
 	curve *= vec3(texelsPerUnit * texelsPerUnit, texelsPerUnit.x * texelsPerUnit.y);
+}
 
-	// --- Breeze ---
-	float breeze = 0.0;
+// The breeze's waves
+void breeze(vec2 pos, inout float height, inout vec2 slope, inout vec3 curve) {
+	float wind = 0.0;
 	vec2 breezeSlope = vec2(0.0);
 	vec3 breezeCurve = vec3(0.0);
 	for (int i = 0; i < WAVES; i++) {
 		vec4 wave = u_waves[i];
 		float a = dot(wave.xy, pos) - wave.z;
 		float s = wave.w * sin(a);
-		breeze += s;
+		wind += s;
 		breezeSlope += wave.w * cos(a) * wave.xy;
 		breezeCurve -= s * vec3(wave.xy * wave.xy, wave.x * wave.y);
 	}
@@ -114,9 +114,19 @@ void main() {
 		gust += g.w * sin(a);
 		gustSlope += g.w * cos(a) * g.xy;
 	}
-	height += breeze * gust;
-	slope += breezeSlope * gust + breeze * gustSlope;
-	curve += breezeCurve * gust;
+	height = wind * gust;
+	slope = breezeSlope * gust + wind * gustSlope;
+	curve = breezeCurve * gust;
+}
+
+void main() {
+	vec2 pos = vTexCoord * (u_poolSize + 2.0 * u_margin) - u_margin;
+
+	float height = 0.0;
+	vec2 slope = vec2(0.0);
+	vec3 curve = vec3(0.0); // xx, yy, xy
+	if (u_layer < 0.5) ripples(pos, height, slope, curve);
+	else breeze(pos, height, slope, curve);
 
 	// --- Light ---
 	vec2 shift = LIGHT_BEND * slope;
