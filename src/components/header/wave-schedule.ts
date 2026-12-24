@@ -1,5 +1,5 @@
 /**
- * Timing for the header's wave simulation and its ambient wave events.
+ * Timing for the header's wave simulation and its drips.
  *
  * The wave simulation runs a fixed number of steps per SIMULATED SECOND
  * (SIM_SUBSTEPS per 1/60s; see takeSimSteps), so waves travel and fade at the

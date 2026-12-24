@@ -5,6 +5,9 @@ import { QuadRenderer } from "./webgl";
 
 jest.mock("./header-shader.frag", () => "display");
 jest.mock("./water-sim.frag", () => "simulation");
+jest.mock("./water-surface.frag", () => "surface");
+jest.mock("./caustics.vert", () => "mesh");
+jest.mock("./caustics.frag", () => "light");
 jest.mock("./webgl", () => ({ QuadRenderer: { create: jest.fn() } }));
 
 /**
@@ -12,7 +15,7 @@ jest.mock("./webgl", () => ({ QuadRenderer: { create: jest.fn() } }));
  * animation frames, so a test can play out any frame rate and count the passes
  * that actually reach the GPU.
  */
-function setup(opts: WaterOptions = {}, filtering = "native") {
+function setup(opts: WaterOptions = {}, webgl2 = true) {
 	let now = 0;
 	let nextId = 1;
 	let viewportWidth = 1440;
@@ -33,16 +36,21 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 		use: jest.fn(),
 		set1f: jest.fn<(name: string, value: number) => void>(),
 		set2f: jest.fn<(name: string, a: number, b: number) => void>(),
+		set4fv: jest.fn<(name: string, value: Float32Array) => void>(),
 		setTexture: jest.fn(), dispose: jest.fn(),
 	});
 	const display = program();
 	const sim = program();
+	const surface = program();
+	const caustics = program();
+	const lightMap = {
+		target: { tex: { light: true }, fbo: {} }, scale: 1, draw: jest.fn(), dispose: jest.fn(),
+	};
 	const renderer = {
-		filtering,
-		program: jest.fn().mockReturnValueOnce(display).mockReturnValueOnce(sim),
-		createTarget: jest.fn(() => ({ tex: {}, fbo: {} })),
-		createViewTarget: jest.fn(() => filtering === "copy" ? { tex: { view: true }, fbo: {} } : null),
-		copy: jest.fn(),
+		program: jest.fn((src: string) => ({ display, simulation: sim, surface, light: caustics })[src]),
+		createSimTarget: jest.fn(() => ({ tex: {}, fbo: {} })),
+		createSurfaceTarget: jest.fn(() => ({ tex: { surface: true }, fbo: {} })),
+		createLightMap: jest.fn(() => webgl2 ? lightMap : null),
 		deleteTarget: jest.fn(),
 		draw: jest.fn<(...args: unknown[]) => void>(),
 		// the darkest water is well above black; a test can make it read black
@@ -92,7 +100,7 @@ function setup(opts: WaterOptions = {}, filtering = "native") {
 		viewportWidth = w;
 	}
 
-	return { water, frame, frames, move, passes, sim, display, canvas, renderer, setViewportWidth };
+	return { water, frame, frames, move, passes, sim, display, surface, lightMap, canvas, renderer, setViewportWidth };
 }
 
 beforeEach(() => {
@@ -235,7 +243,7 @@ describe("failure", () => {
 		const onBroken = jest.fn();
 		const s = setup({ onBroken });
 		s.frame(0);
-		s.renderer.createTarget.mockReturnValue(null as unknown as { tex: object; fbo: object });
+		s.renderer.createSimTarget.mockReturnValue(null as unknown as { tex: object; fbo: object });
 		s.setViewportWidth(800);
 		s.water.resize();
 		s.frame(1000);
@@ -245,74 +253,63 @@ describe("failure", () => {
 	});
 });
 
-describe("filtered view of the sim", () => {
-	function lens(s: ReturnType<typeof setup>) {
-		return s.display.set1f.mock.calls.find(([name]) => name === "u_simLens")?.[1];
+describe("light on the pool floor", () => {
+	function uniform(s: ReturnType<typeof setup>, name: string) {
+		return s.display.set1f.mock.calls.filter(([n]) => n === name).at(-1)?.[1];
 	}
-	function waterTexture(s: ReturnType<typeof setup>) {
-		return s.display.setTexture.mock.calls.at(-1)?.[1];
+	function floorTexture(s: ReturnType<typeof setup>) {
+		return s.display.setTexture.mock.calls.filter(([n]) => n === "u_light").at(-1)?.[1];
 	}
 
-	it("samples the sim itself where it filters", () => {
+	it("is cast through the surface once a frame", () => {
 		const s = setup();
-		s.frame(0);
-		expect(s.renderer.copy).not.toHaveBeenCalled();
-		expect(waterTexture(s)).not.toEqual({ view: true });
-		expect(lens(s)).toBe(1);
+		s.water.setLooping(true);
+		for (let i = 0; i < 10; i++) s.frame(i * 1000 / 60);
+		expect(s.water.lighting).toBe("projected");
+		expect(s.passes(s.surface)).toBe(10);
+		expect(s.lightMap.draw).toHaveBeenCalledTimes(10);
+		expect(floorTexture(s)).toEqual({ light: true });
+		expect(uniform(s, "u_projected")).toBe(1);
 		s.water.remove();
+		expect(s.lightMap.dispose).toHaveBeenCalledTimes(1);
 	});
 
-	it("samples a filtered copy, and keeps the lens, where it doesn't", () => {
-		const s = setup({}, "copy");
+	it("comes from the surface's own focus without WebGL 2", () => {
+		const s = setup({}, false);
 		s.frame(0);
-		expect(s.renderer.copy).toHaveBeenCalledTimes(1);
-		expect(waterTexture(s)).toEqual({ view: true });
-		expect(lens(s)).toBe(1);
-		s.water.remove();
-	});
-
-	it("drops the simulated lens when nothing filters", () => {
-		const s = setup({}, "none");
-		s.frame(0);
-		expect(s.renderer.copy).not.toHaveBeenCalled();
-		expect(lens(s)).toBe(0);
+		expect(s.water.lighting).toBe("focus");
+		expect(floorTexture(s)).toEqual({ surface: true });
+		expect(uniform(s, "u_projected")).toBe(0);
 		s.water.remove();
 	});
 });
 
-describe("shader time", () => {
-	function shaderTimes(s: ReturnType<typeof setup>) {
-		return s.display.set1f.mock.calls
-			.filter(([name]) => name === "u_time")
-			.map(([, value]) => value);
-	}
-
-	it("restarts from 0 when the tab comes back after ten minutes of water", () => {
+describe("breeze", () => {
+	it("keeps the surface moving with no drips or visitors", () => {
 		const s = setup();
 		s.water.setLooping(true);
-		let ms = 0;
-		// 11 minutes of drawing at 30fps
-		for (; ms <= 11 * 60_000; ms += 1000 / 30) s.frame(ms);
-		expect(shaderTimes(s).at(-1)).toBeCloseTo(11 * 60, 0);
-		// a minute in the background, then back
-		s.frame(ms + 60_000);
-		expect(shaderTimes(s).at(-1)).toBe(0);
+		const phases: number[] = [];
+		s.surface.set4fv.mockImplementation((name, value) => {
+			if (name === "u_waves") phases.push(value[2]);
+		});
+		for (let i = 0; i < 5; i++) s.frame(i * 1000 / 60);
+		expect(new Set(phases).size).toBe(5);
 		s.water.remove();
 	});
 
-	it("restarts every few hours however long the tab stays in view", () => {
+	it("doesn't jump ahead after a minute in the background", () => {
 		const s = setup();
 		s.water.setLooping(true);
-		let max = 0;
-		for (let ms = 0; ms <= 4 * 3600_000; ms += 1000 / 30) {
-			s.frame(ms);
-			max = Math.max(max, ...shaderTimes(s));
-			// four hours of frames is too many mock calls to keep
-			jest.clearAllMocks();
-		}
-		s.frame(4 * 3600_000 + 1000 / 30);
-		expect(max).toBeLessThanOrEqual(3 * 3600 + 0.1);
-		expect(shaderTimes(s).at(-1)).toBeCloseTo(3600, -1);
+		let phase = 0;
+		s.surface.set4fv.mockImplementation((name, value) => {
+			if (name === "u_waves") phase = value[2];
+		});
+		s.frame(0);
+		s.frame(1000 / 60);
+		const before = phase;
+		s.frame(60_000);
+		expect(phase - before).toBeGreaterThan(0);
+		expect(phase - before).toBeLessThan(0.2);
 		s.water.remove();
 	});
 });

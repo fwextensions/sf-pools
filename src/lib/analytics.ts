@@ -197,7 +197,7 @@ export function trackStaleTabReload(reason: "new_day" | "new_build") {
 }
 
 export type WaterMode =
-	| { mode: "webgl"; filtering: string; still: boolean }
+	| { mode: "webgl"; lighting: string; still: boolean }
 	| { mode: "placeholder"; reason: "unsupported" | "kept_breaking" }
 	| { mode: "off" };
 
@@ -205,14 +205,14 @@ export type WaterMode =
  * What the header is showing: the WebGL water, or the CSS placeholder and
  * why. A super property rather than an event, so every later event on the
  * page carries it and anything (bounces, vitals, crashes) can be split by it.
- * `still` is a reduced-motion visitor's single frame; `filtering` is how the
- * display pass samples the sim (see Filtering in header/webgl.ts).
+ * `still` is a reduced-motion visitor's single frame; `lighting` is how
+ * the caustics are drawn (see Lighting in header/webgl.ts).
  */
 export function setWaterMode(water: WaterMode) {
 	if (!enabled) return;
 	posthog.register({
 		water_mode: water.mode,
-		water_filtering: water.mode === "webgl" ? water.filtering : null,
+		water_lighting: water.mode === "webgl" ? water.lighting : null,
 		water_still: water.mode === "webgl" ? water.still : null,
 		water_fallback_reason: water.mode === "placeholder" ? water.reason : null,
 	});

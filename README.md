@@ -159,7 +159,7 @@ NEXT_PUBLIC_SITE_URL=...           # overrides the site URL, which otherwise com
 
 ## Header Water Animation
 
-The animated pool header is a two-pass WebGL pipeline in `src/components/header/`, written against the WebGL API directly (`webgl.ts`). `water.ts` runs the simulation and input, and `HeaderAnimation.tsx` mounts it over a CSS placeholder (`HeaderPlaceholder.tsx`, `header-placeholder.css`) that shows until the first frame lands, when WebGL isn't available, or with `?water=off`.
+The animated pool header is a small WebGL pipeline in `src/components/header/`, written against the WebGL API directly (`webgl.ts`). `water.ts` runs the simulation and input, and `HeaderAnimation.tsx` mounts it over a CSS placeholder (`HeaderPlaceholder.tsx`, `header-placeholder.css`) that shows until the first frame lands, when WebGL isn't available, or with `?water=off`.
 
 **Pass 1 — simulation (`water-sim.frag`).** A water heightfield simulated with the discrete 2D wave equation over a small float texture:
 
@@ -167,11 +167,15 @@ The animated pool header is a two-pass WebGL pipeline in `src/components/header/
 next = (2·h − hPrev + WAVE_SPEED · laplacian(h)) · DAMPING
 ```
 
-Each texel stores the current height in red and the previous height in green; two framebuffers ping-pong. Rings, interference and reflections off the pool edges all come from this one equation. Disturbances are injected each frame: the pointer presses a Gaussian dent along the path it traveled, scroll acceleration sloshes a swell against the leading edge (rate-limited by `SCROLL_COOLDOWN_MS`), and occasional drips fall when the page is idle.
+Each texel stores the current height in red and the previous height in green; two framebuffers ping-pong. Rings, interference and reflections off the pool edges all come from this one equation. Disturbances are injected each frame: the pointer presses a Gaussian dent along the path it traveled, scroll acceleration sloshes a swell against the leading edge (rate-limited by `SCROLL_COOLDOWN_MS`), and a drip falls every few seconds.
 
 The simulation runs a fixed number of steps per simulated second (`wave-schedule.ts`), so waves move at the same speed on 60Hz and 165Hz screens, and the texture is sized in CSS pixels (`SIM_TEXEL_CSS_PX`) so ripples look the same from phone to ultrawide.
 
-**Pass 2 — display (`header-shader.frag`).** Renders the tiles, the "SF POOLS" text and the lighting from the simulated heightfield plus an analytic ambient wave field: refraction of the tiles, caustics, crest and trough lighting, and specular glints. Daylight comes from San Francisco's real sun altitude (`sun.ts`); after dark the caustics give way to underwater pool lights.
+**Pass 2 — surface (`water-surface.frag`).** Adds a breeze to the ripples, so the pool never goes flat. The breeze (`breeze.ts`) is 30 small waves crossing the pool in every direction, each at the speed water gives a wave of its length; the wind swings around and gusts by changing how high each one is. The sum is the one surface everything below reads.
+
+**Pass 3 — light (`caustics.vert`, `caustics.frag`).** The way Evan Wallace's [WebGL Water](https://madebyevan.com/webgl-water/) does it: a fine mesh over the surface, each corner moved to where the light passing through it lands on the pool floor. Where the mesh bunches up or folds over itself the light adds up, which draws the caustics. Browsers without WebGL 2 skip this pass and estimate the light from the surface's curvature.
+
+**Pass 4 — display (`header-shader.frag`).** Renders the tiles and the "SF POOLS" text refracted through the surface, the light on them, crest and trough shading, and glints. Daylight comes from San Francisco's real sun altitude (`sun.ts`); after dark the light comes from underwater pool lamps.
 
 ### Tuning
 

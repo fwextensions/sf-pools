@@ -25,9 +25,9 @@ const TILE_CHOICES = [20, 32, 36, 40, 64];
 // (0.7 in production). Rings this big are what a staged screenshot wants.
 const CLICK_AMP = 1.2;
 
-// Feeding the water an input bus takes over the pointer, the scroll swell and
-// the idle drips (see mountWater's `input` option), and DRIP_AMBIENT_AMP = 0
-// switches off the timed ambient drips on top of that. What's left is a still
+// Feeding the water an input bus takes over the pointer and the scroll swell
+// (see mountWater's `input` option), and zeroing DRIP_AMBIENT_AMP and
+// BREEZE_STRENGTH stops the drips and the breeze. What's left is a still
 // pool that only moves where it is clicked, so ripples can be placed on
 // purpose instead of waiting for the animation to look right on its own.
 function makeBus(): InputBus {
@@ -71,7 +71,7 @@ export default function SocialPreview()
 			getTilePx: () => tileRef.current,
 			timeOfDay: "day",
 			input: busRef.current,
-			getJsParams: () => ({ DRIP_AMBIENT_AMP: 0 }),
+			getJsParams: () => ({ DRIP_AMBIENT_AMP: 0, BREEZE_STRENGTH: 0 }),
 		});
 		waterRef.current = water;
 		water?.setLooping(true);
