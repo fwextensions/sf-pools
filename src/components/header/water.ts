@@ -1,5 +1,9 @@
 import displayFragShader from "./header-shader.frag";
 import simFragShader from "./water-sim.frag";
+import surfaceFragShader from "./water-surface.frag";
+import causticsVertShader from "./caustics.vert";
+import causticsFragShader from "./caustics.frag";
+import { BREEZE_DEFAULTS, createBreeze, type BreezeParams } from "./breeze";
 import { headerHeightPx, TILE_MAX_PX, tileCssPx } from "./HeaderPlaceholder";
 import { pageZoom, zoomedHeaderHeightPx } from "./page-zoom";
 import { daylight, PRESET_ALTITUDES, sunAltitudeDeg } from "./sun";
@@ -12,7 +16,7 @@ import {
 	dueBucket,
 	hash01,
 } from "./wave-schedule";
-import { QuadRenderer, type Filtering, type Program, type Target } from "./webgl";
+import { QuadRenderer, type Lighting, type LightMap, type Program, type Target } from "./webgl";
 
 // Size the simulation by CSS pixels, not a fixed texel count, so ripples
 // have the same on-screen wavelength, dent size, and speed on every device.
@@ -20,8 +24,16 @@ import { QuadRenderer, type Filtering, type Program, type Target } from "./webgl
 // phone, so phone ripples came out small and overly crisp.) Texels stay
 // square on screen so waves propagate isotropically.
 const SIM_TEXEL_CSS_PX = 3;
-const SIM_MAX_WIDTH = 512;
+const SIM_MAX_WIDTH = 1280; // a 3840px wide screen
 const SIM_MIN_WIDTH = 96;
+// The surface texture and the light map, which are finer than the sim so the
+// light has smooth curves to follow. Lengths there are in units of a desktop
+// tile, on every screen; see water-surface.frag.
+const UNIT_CSS_PX = TILE_MAX_PX;
+const SURFACE_TEXEL_CSS_PX = 2;
+const SURFACE_MAX_WIDTH = 1600;
+const SURFACE_MARGIN = 2; // units past the walls, more than LIGHT_REACH
+const LIGHT_MAX_WIDTH = 2560;
 // Wave-equation steps per 1/60s of simulated time, whatever the frame rate
 // (see takeSimSteps); more = faster waves.
 const SIM_SUBSTEPS = 3;
@@ -48,48 +60,12 @@ const SWELL_RADIUS = 2.5; // line-source band half-width, in sim texels
 const SCROLL_AMP_PER_PX = 0.006; // swell height per px/frame of speed change
 const SCROLL_AMP_MAX = 0.4;
 
-// Timed ambient swells: a line source fired off the left or right edge every
-// few seconds at an oblique heading, so the pool is stirred by discrete events
-// travelling across it rather than by a permanent analytic sea.
-//
-// SWELL_AMP = 0 disables them, which is the committed default — they were tried
-// and rejected. A full-width straight front that appears on a timer reads as
-// artificial no matter how it is roughened or where it starts, because nothing
-// on screen caused it. The identical mechanism driven by scrolling reads fine,
-// which is the tell: the problem was never the wavefront, it was that an
-// ambient one arrives without a cause. Circular drips do not have this problem
-// — a ring implies a point event the eye is happy to infer.
-//
-// Left in place because the scroll swell shares every line of it, and because
-// the sliders make it a two-second experiment if the question comes back.
-const SWELL_AMP = 0.0;
-const SWELL_PERIOD_S = 4.0; // mean seconds between swells
-// Heading spread off the horizontal, in degrees. At 90 every heading is equally
-// likely; below that fronts favour the long axis, which gives them the longest
-// run across the pool before they reach an edge.
-const SWELL_SPREAD_DEG = 60;
-// How far into the pool a front may start, as a fraction of the pool's width
-// along its own heading. 0 parks every front tangent to the edge, which reads
-// as mechanical once you notice it — the swells all arrive from outside, on
-// schedule. Starting some of them inside means a front can appear mid-pool and
-// radiate BOTH ways (a line injected at rest is symmetric), and the two halves
-// then reflect off opposite walls at different times.
-const SWELL_INSET = 0.35;
-
-// Ambient drips: point impulses on a timer, the circular-wavefront counterpart
-// to the line swells. These are what produce expanding rings that reflect off
-// the walls and interfere with each other — the character of the reference
-// demo's idle state. Deterministic from the clock, like the swells, so both
-// harness panes drip identically.
-//
-// Distinct from the idle drips below: those exist so an untouched page is not
-// dead, fire only after 6s of stillness, and are suppressed under the harness.
-// These run continuously and are part of the wave field's design.
+// Drips: a drop falls somewhere every few seconds, whatever else is going on,
+// and its ring spreads, reflects off the walls and fades. Deterministic from
+// the clock, so both harness panes drip identically.
 const DRIP_AMBIENT_AMP = 0.35; // 0 disables them entirely
-// Mean seconds between drips. Set against the ~5s decay time from DAMPING:
-// close enough that a new ring arrives while the previous one is still crossing
-// the pool, so there are usually two or three generations interfering, but far
-// enough apart that each one is still legible as a single expanding ring.
+// Mean seconds between drips. The breeze (breeze.ts) keeps the water alive in
+// between, so these only need to be often enough to be a pleasant surprise.
 const DRIP_PERIOD_S = 5.0;
 const DRIP_RADIUS = 3.0; // drip radius, in sim texels
 // Minimum time between swell injections. Scrubbing the scroll thumb up and
@@ -98,31 +74,9 @@ const DRIP_RADIUS = 3.0; // drip radius, in sim texels
 // discrete sloshes per second, which the damping can absorb.
 const SCROLL_COOLDOWN_MS = 180;
 
-// Idle drips: when nobody has touched or scrolled for a while, a drop
-// falls somewhere random — much gentler than a real click (amp 1.2).
-//
-// INACTIVE at the shipped values: the ambient drips above run continuously and
-// suppress these (see the guard in draw), because both writing to the impulse
-// channel would mean two uncoordinated drip schedules fighting for it. This
-// survives only as the fallback for DRIP_AMBIENT_AMP = 0, which is the one
-// configuration where an untouched page would otherwise be dead water.
-const DRIP_IDLE_DELAY_MS = 6000; // stillness required before dripping starts
-const DRIP_MIN_GAP_MS = 6000; // random spacing between drips
-const DRIP_MAX_GAP_MS = 12000;
-const DRIP_AMP = 0.35;
-
 // How often the real sun's position is re-read. Twilight takes ~30 minutes, so
 // once a minute is smooth enough.
 const SUN_REFRESH_MS = 60_000;
-
-// The shaders get time as a 32-bit float, which a tab left open for days
-// outgrows: past ~1e5 seconds it advances in visible steps, and the trig it
-// feeds is at the mercy of each GPU's handling of huge angles. So the time the
-// shaders see restarts from 0, which jumps the ambient swell to a new phase.
-// It does that when the tab comes back after not drawing for a while, where
-// nobody sees the jump, and otherwise every few hours.
-const SHADER_TIME_REBASE_S = 600;
-const SHADER_TIME_MAX_S = 3 * 3600;
 
 // How often a running instance reads back a row of what it drew, to catch a
 // GPU that is drawing black without having lost the context (it also checks
@@ -169,14 +123,10 @@ export type JsParams = {
 	SIM_SUBSTEPS: number;
 	SCROLL_AMP_MAX: number;
 	SWELL_RADIUS: number;
-	SWELL_AMP: number;
-	SWELL_PERIOD_S: number;
-	SWELL_SPREAD_DEG: number;
-	SWELL_INSET: number;
 	DRIP_AMBIENT_AMP: number;
 	DRIP_PERIOD_S: number;
 	DRIP_RADIUS: number;
-};
+} & BreezeParams;
 
 export const JS_PARAM_DEFAULTS: JsParams = {
 	IMPULSE_BASE,
@@ -187,26 +137,23 @@ export const JS_PARAM_DEFAULTS: JsParams = {
 	SIM_SUBSTEPS,
 	SCROLL_AMP_MAX,
 	SWELL_RADIUS,
-	SWELL_AMP,
-	SWELL_PERIOD_S,
-	SWELL_SPREAD_DEG,
-	SWELL_INSET,
 	DRIP_AMBIENT_AMP,
 	DRIP_PERIOD_S,
 	DRIP_RADIUS,
+	...BREEZE_DEFAULTS,
 };
 
 export type WaterOptions = {
 	/** override the compiled shader sources (the harness promotes consts to uniforms) */
 	displaySrc?: string;
 	simSrc?: string;
+	surfaceSrc?: string;
 	/** live uniform values, read every frame; keys are shader constant names */
 	getUniforms?: () => Record<string, number>;
 	/**
 	 * Shared clock origin, in performance.now() ms. Each instance otherwise
 	 * stamps its own origin at creation, so two instances booting milliseconds
-	 * apart animate the analytic swell permanently out of phase — which alone
-	 * would invalidate a side-by-side comparison of the caustics.
+	 * apart would drip out of step, which would spoil a side-by-side comparison.
 	 */
 	t0?: number;
 	/** canvas width in CSS px; defaults to the viewport width */
@@ -228,7 +175,7 @@ export type WaterOptions = {
 	 * uniforms: they shape the impulse BEFORE it reaches the shader.
 	 */
 	getJsParams?: () => Partial<JsParams>;
-	/** when present, replaces the pointer/scroll handling and idle drips */
+	/** when present, replaces the pointer and scroll handling */
 	input?: InputBus;
 	/** false skips the black-frame check (see HEALTH_CHECK_MS) */
 	healthCheck?: boolean;
@@ -266,8 +213,8 @@ export type Water = {
 	resize: () => void;
 	/** tear down the canvas, the GL context, and every listener */
 	remove: () => void;
-	/** how the display pass samples the simulation (see Filtering in webgl.ts) */
-	filtering: Filtering;
+	/** how light reaches the pool floor (see Lighting in webgl.ts) */
+	lighting: Lighting;
 };
 
 // ============================================================================
@@ -315,9 +262,11 @@ export function mountWater(
 
 	let displayShader: Program;
 	let simShader: Program;
+	let surfaceShader: Program;
 	try {
 		displayShader = renderer.program(opts.displaySrc ?? displayFragShader);
 		simShader = renderer.program(opts.simSrc ?? simFragShader);
+		surfaceShader = renderer.program(opts.surfaceSrc ?? surfaceFragShader);
 	} catch (error) {
 		console.error("Error building the header water shaders:", error);
 		renderer.dispose();
@@ -327,24 +276,18 @@ export function mountWater(
 
 	let simRead: Target | null = null;
 	let simWrite: Target | null = null;
-	// A filtered copy of simRead, made each frame for the display pass where
-	// the sim's own format won't filter (iPhones; see Filtering in webgl.ts).
-	const needsView = renderer.filtering === "copy";
-	let simView: Target | null = null;
+	// The ripples and the breeze; see water-surface.frag
+	let layers: [Target, Target] | null = null;
+	let surfaceDims = [0, 0];
+	const breeze = createBreeze();
+	// The light on the floor and the program that casts it. Without WebGL 2
+	// there is neither, and the display shader uses the surface's own focus.
+	let light: LightMap | null = null;
+	let lightDims = [0, 0];
+	let lightShader: Program | null = null;
 	let simTexel = [1 / SIM_MAX_WIDTH, 1 / SIM_MAX_WIDTH];
 
 	let firstFrame = true;
-	// 1.0 when the display pass can sample the sim filtered, directly or through
-	// a copy, 0.0 otherwise. Feeds u_simLens: without linear filtering the sim's
-	// second derivative is meaningless, so the caustic lens falls back to the
-	// analytic field alone rather than rendering per-texel blocks.
-	const simLens = renderer.filtering === "none" ? 0.0 : 1.0;
-	// Antialias fade for ambient wave groups B and C, recomputed on resize. A
-	// band whose wavelength approaches a few device pixels is faded out rather
-	// than left to alias into crawling speckle. Frame-invariant, so it is
-	// computed here instead of per fragment.
-	let bandFade: [number, number] = [1, 1];
-
 	// pointer impulse pending for the next sim step (consumed each frame);
 	// the prev position sweeps the dent along the swipe segment
 	let impulseX = 0.5;
@@ -378,21 +321,14 @@ export function mountWater(
 		}
 		navScrollUntil = performance.now() + NAV_SCROLL_SETTLE_MS;
 	};
-	// Which SWELL_PERIOD_S bucket last fired an ambient swell. The schedule is
-	// derived from the clock rather than from Math.random() so that two harness
-	// panes, which share a clock origin, fire identically — the idle drips had
-	// to be suppressed under the harness for exactly the lack of this, since
-	// random draws get consumed in interleaved draw order and the panes diverge
-	// for reasons unrelated to the parameters being compared.
-	let lastSwellBucket = -1;
-	// Same scheme, own schedule, for the ambient drips.
+	// Which DRIP_PERIOD_S bucket last dripped. The schedule is derived from the
+	// clock rather than from Math.random() so that two harness panes, which
+	// share a clock origin, drip identically.
 	let lastDripBucket = -1;
 	// Radius the sim should use for whatever is in the impulse channel this
-	// frame: the pointer dent and an ambient drip want different sizes.
+	// frame: the pointer dent and a drip want different sizes.
 	let impulseRadius = SIM_IMPULSE_RADIUS;
 
-	let lastInteractionTime = 0;
-	let nextDripTime = 0;
 	// Last harness impulse this instance applied, so a shared bus fires each
 	// event once here rather than every frame until the next one.
 	let lastImpulseSeq = -1;
@@ -407,20 +343,29 @@ export function mountWater(
 	}
 
 	const startMs = performance.now();
-	// Sim time at which the shaders' u_time was last restarted from 0; see
-	// SHADER_TIME_MAX_S.
-	let shaderEpoch = 0;
 	// Set when the next drawn frame should be read back; see HEALTH_CHECK_MS.
 	let checkPending = true;
 	let lastCheckMs = -Infinity;
 
-	function createSimBuffers() {
+	function deleteBuffers() {
 		renderer.deleteTarget(simRead);
 		renderer.deleteTarget(simWrite);
-		renderer.deleteTarget(simView);
+		layers?.forEach(layer => renderer.deleteTarget(layer));
+		light?.dispose();
 		simRead = null;
 		simWrite = null;
-		simView = null;
+		layers = null;
+		light = null;
+	}
+
+	// The pool's size in units, in unzoomed px like the sim's texels
+	function poolUnits() {
+		const scale = pageZoom() / UNIT_CSS_PX;
+		return [width * scale, height * scale];
+	}
+
+	function createBuffers() {
+		deleteBuffers();
 		// A minimized window can report a zero width; there is nothing to
 		// simulate until it comes back.
 		if (!width || !height) return;
@@ -436,24 +381,36 @@ export function mountWater(
 		// derive height from the clamped width so texels stay square on
 		// screen even when the width clamp changes the effective texel size
 		const simHeight = Math.max(32, Math.round((simWidth * height) / width));
-		simRead = renderer.createTarget(simWidth, simHeight);
-		simWrite = renderer.createTarget(simWidth, simHeight);
-		if (needsView) simView = renderer.createViewTarget(simWidth, simHeight);
+		simRead = renderer.createSimTarget(simWidth, simHeight);
+		simWrite = renderer.createSimTarget(simWidth, simHeight);
 		simTexel = [1 / simWidth, 1 / simHeight];
 		simDims = [simWidth, simHeight];
 
-		// One uv unit spans u_resolution.y device px, so a wave of magnitude k
-		// has wavelength TAU * height / k. Fade a band out below AA_CUTOFF_PX
-		// device px. At the header's real size nothing fades; this is insurance
-		// for a very short canvas.
-		const AA_CUTOFF_PX = 8.0;
-		const heightPx = height * density;
-		const fade = (k: number) => {
-			const lambdaPx = (Math.PI * 2 * heightPx) / k;
-			const t = Math.min(Math.max((lambdaPx - AA_CUTOFF_PX) / AA_CUTOFF_PX, 0), 1);
-			return t * t * (3 - 2 * t); // smoothstep
-		};
-		bandFade = [fade(17.0), fade(42.9)]; // peak |k| of wave groups B and C
+		const [poolW, poolH] = poolUnits();
+		const perUnit = Math.min(UNIT_CSS_PX / SURFACE_TEXEL_CSS_PX, SURFACE_MAX_WIDTH / poolW);
+		surfaceDims = [poolW, poolH].map(n => Math.round((n + 2 * SURFACE_MARGIN) * perUnit));
+		const ripples = renderer.createSurfaceTarget(surfaceDims[0], surfaceDims[1]);
+		const wind = renderer.createSurfaceTarget(surfaceDims[0], surfaceDims[1]);
+		if (ripples && wind) {
+			layers = [ripples, wind];
+		} else {
+			renderer.deleteTarget(ripples);
+			renderer.deleteTarget(wind);
+		}
+
+		// as sharp as the canvas
+		const lightScale = Math.min(1, LIGHT_MAX_WIDTH / canvas.width);
+		lightDims = [canvas.width, canvas.height].map(n => Math.round(n * lightScale));
+		light = renderer.createLightMap(surfaceDims[0], surfaceDims[1], lightDims[0], lightDims[1]);
+		if (light && !lightShader) {
+			try {
+				lightShader = renderer.program(causticsFragShader, causticsVertShader);
+			} catch (error) {
+				console.error("Error building the header caustics shader:", error);
+				light.dispose();
+				light = null;
+			}
+		}
 	}
 
 	// The width the CSS placeholder lays itself out at: 100vw, measured off a
@@ -488,7 +445,7 @@ export function mountWater(
 		canvas.height = Math.round(height * density);
 		canvas.style.width = `${width}px`;
 		canvas.style.height = `${height}px`;
-		createSimBuffers();
+		createBuffers();
 	}
 
 	// Seconds since the shared clock origin, or since this instance was mounted
@@ -548,7 +505,6 @@ export function mountWater(
 			: JS_PARAM_DEFAULTS;
 		impulseAmp = Math.min(jp.IMPULSE_MAX, jp.IMPULSE_BASE + speedPx * jp.IMPULSE_PER_PX);
 		sweepFrom = { x, y, t: now };
-		lastInteractionTime = simClock.simTime * 1000;
 	}
 
 	function handleClick(e: MouseEvent) {
@@ -559,7 +515,6 @@ export function mountWater(
 		impulsePrevY = impulseY;
 		sweepFrom = { x, y, t: performance.now() };
 		impulseAmp = (opts.getJsParams?.().CLICK_AMP) ?? CLICK_AMP;
-		lastInteractionTime = simClock.simTime * 1000;
 	}
 
 	// The harness feeds its own input through the bus, so the canvas listens
@@ -575,11 +530,11 @@ export function mountWater(
 
 	function draw() {
 		if (!width || !height) return;
-		if (!simRead || !simWrite || (needsView && !simView)) {
+		if (!simRead || !simWrite || !layers) {
 			// The GPU refused the buffers at the last resize. Try once more, and
 			// if it still won't, there is no water to draw.
-			createSimBuffers();
-			if (!simRead || !simWrite || (needsView && !simView)) {
+			createBuffers();
+			if (!simRead || !simWrite || !layers) {
 				fail("the GPU would not allocate the simulation buffers");
 				return;
 			}
@@ -591,11 +546,6 @@ export function mountWater(
 		// against the outside world is stale rather than a real change.
 		const { simTime: time, stalled } = advanceSimClock(simClock, nowSeconds());
 		if (stalled) checkPending = true;
-		if (time - shaderEpoch > SHADER_TIME_MAX_S ||
-			(stalled && time - shaderEpoch > SHADER_TIME_REBASE_S)) {
-			shaderEpoch = time;
-		}
-		const shaderTime = time - shaderEpoch;
 		// JS-side tunables. Production passes nothing and gets the constants.
 		const js: JsParams = opts.getJsParams
 			? { ...JS_PARAM_DEFAULTS, ...opts.getJsParams() }
@@ -641,13 +591,8 @@ export function mountWater(
 		const scrollJerk = stalled || jumped ? 0 : scrollDelta - lastScrollDelta;
 		lastScrollY = scrollY;
 		lastScrollDelta = scrollDelta;
-		// The line source fires at most once per frame. Both the scroll swell and
-		// the timed ambient swell drive it, scroll winning: a swell the user
-		// caused should never be dropped in favour of one on a timer.
 		let lineAmp = 0.0;
 		let lineDir = [0, 1]; // unit normal, texel space, pointing where it travels
-		// 0 = tangent to the pool on the upwind side, 1 = all the way across
-		let lineInset = 0.0;
 		const nowMs = time * 1000;
 		if (scrollJerk !== 0 && nowMs - lastSwellTime > SCROLL_COOLDOWN_MS) {
 			lineAmp = Math.min(js.SCROLL_AMP_MAX, Math.abs(scrollJerk) * SCROLL_AMP_PER_PX);
@@ -656,46 +601,14 @@ export function mountWater(
 			// accelerating upward) piles it against the top
 			lineDir = scrollJerk > 0 ? [0, 1] : [0, -1];
 			lastSwellTime = nowMs;
-			lastInteractionTime = nowMs;
-		} else if (js.SWELL_AMP > 0 && js.SWELL_PERIOD_S > 0) {
-			// One swell per SWELL_PERIOD_S window, at a hashed moment inside it —
-			// so the spacing varies but the long-run rate does not.
-			const bucket = dueBucket(time, js.SWELL_PERIOD_S, lastSwellBucket);
-			if (bucket !== null) {
-				lastSwellBucket = bucket;
-				lineAmp = js.SWELL_AMP * (0.7 + 0.6 * hash01(bucket + 17));
-				// Heading: leftward or rightward, tilted up to SWELL_SPREAD_DEG off
-				// the long axis. At 90 the two halves meet and every heading is
-				// equally likely; below that fronts favour the axis with the most
-				// room to travel.
-				const side = hash01(bucket + 31) < 0.5 ? -1 : 1;
-				const spread = (js.SWELL_SPREAD_DEG * Math.PI) / 180;
-				const theta = (hash01(bucket + 53) * 2 - 1) * spread;
-				lineDir = [side * Math.cos(theta), Math.sin(theta)];
-				lineInset = hash01(bucket + 71) * js.SWELL_INSET;
-			}
 		}
 
-		// Place the front along its own normal. For a box, the support distance in
-		// direction d is |d.x|*W/2 + |d.y|*H/2, so -support is tangent to the
-		// pool on the upwind side and +support is tangent on the far side.
-		// Getting this from the box rather than assuming an edge is what lets the
-		// heading be arbitrary without the band landing half outside the pool and
-		// injecting nothing. lineInset slides it in from there, which is also
-		// what turns a one-way front into a symmetric pair (a line injected at
-		// rest radiates both ways; it just has nowhere to go when it starts on
-		// the wall).
-		const lineSupport =
-			Math.abs(lineDir[0]) * simDims[0] * 0.5 +
-			Math.abs(lineDir[1]) * simDims[1] * 0.5;
-		const lineOffset = lineSupport * (2.0 * lineInset - 1.0);
+		// The front starts tangent to the wall it is leaving
+		const lineOffset = -0.5 * simDims[1];
 
-		// --- ambient drips: expanding rings that reflect and interfere ---
-		// The point-source half of the ambient field. Hashed from the clock, so
-		// both harness panes drip identically — see lastSwellBucket.
+		// --- drips: expanding rings that reflect and interfere ---
 		impulseRadius = js.SIM_IMPULSE_RADIUS;
 		if (js.DRIP_AMBIENT_AMP > 0 && js.DRIP_PERIOD_S > 0) {
-			// salted so drips and swells do not pick the same moment in a window
 			const bucket = dueBucket(time, js.DRIP_PERIOD_S, lastDripBucket, 101);
 			if (bucket !== null) {
 				lastDripBucket = bucket;
@@ -703,7 +616,7 @@ export function mountWater(
 				// impulse channel this frame — one lost drip while the user is
 				// actively stirring the water is not a drip anyone wanted.
 				if (impulseAmp === 0.0) {
-					// Deliberately allowed near the walls, unlike the idle drips: a
+					// Deliberately allowed near the walls: a
 					// ring breaking against a nearby edge and folding back over
 					// itself is most of what makes the reflections read.
 					impulseX = 0.04 + hash01(bucket + 211) * 0.92;
@@ -716,24 +629,6 @@ export function mountWater(
 			}
 		}
 
-		// --- idle drips: an occasional drop lands while nobody's touching ---
-		// Suppressed under the harness: Math.random() is consumed in interleaved
-		// draw order, so two instances would drip at different times and places
-		// and the panes would diverge for reasons unrelated to the parameters.
-		// Also suppressed once ambient drips are running, which supersede them:
-		// the idle drip's whole purpose is that an untouched page is not dead
-		// water, and ambient drips already guarantee that.
-		const now = nowMs;
-		if (!opts.input && js.DRIP_AMBIENT_AMP === 0 &&
-			now - lastInteractionTime > DRIP_IDLE_DELAY_MS && now >= nextDripTime) {
-			impulseX = 0.1 + Math.random() * 0.8; // keep away from the walls
-			impulseY = 0.1 + Math.random() * 0.8;
-			impulsePrevX = impulseX; // point dent, no sweep
-			impulsePrevY = impulseY;
-			impulseAmp = DRIP_AMP * (0.7 + Math.random() * 0.6);
-			nextDripTime = now + DRIP_MIN_GAP_MS + Math.random() * (DRIP_MAX_GAP_MS - DRIP_MIN_GAP_MS);
-		}
-
 		const effects = opts.getEffects?.();
 		const preset = effects ? effects.timeOfDay : opts.timeOfDay;
 		if (preset !== sunPreset || performance.now() - sunReadAt > SUN_REFRESH_MS) {
@@ -744,7 +639,7 @@ export function mountWater(
 		// Live tunables, present only under the harness (where the shader's
 		// `const float`s have been rewritten into uniforms). A name that does
 		// not exist in a program resolves to a null location and is ignored, so
-		// the same loop safely feeds both shaders every name.
+		// the same loop safely feeds every shader every name.
 		const tunables = opts.getUniforms ? opts.getUniforms() : null;
 
 		// --- advance the wave simulation (ping-pong) ---
@@ -759,7 +654,7 @@ export function mountWater(
 		simShader.set2f("u_lineDir", lineDir[0], lineDir[1]);
 		simShader.set1f("u_lineOffset", lineOffset);
 		simShader.set1f("u_lineRadius", js.SWELL_RADIUS);
-		simShader.set1f("u_time", shaderTime);
+		simShader.set1f("u_lineSeed", Math.floor(time) % 1000);
 		// wave speed in tiles per second, not CSS px: see u_speedScale. The
 		// sim's texels are a fixed size in unzoomed px, so the tile is too.
 		const tileScale = (tilePx() * pageZoom()) / TILE_MAX_PX;
@@ -773,10 +668,37 @@ export function mountWater(
 			[simRead, simWrite] = [simWrite, simRead];
 		}
 		impulseAmp = 0.0;
-		let waterTex = simRead;
-		if (simView) {
-			renderer.copy(simRead, simView, simDims[0], simDims[1]);
-			waterTex = simView;
+
+		// --- the surface, ripples then breeze ---
+		// Phones have smaller tiles and a smaller logo, so their waves are smaller
+		// too, though not by as much, or the net of light gets too fine to follow
+		const breezeScale = Math.sqrt(tileScale);
+		breeze.advance(simClock.frameDt * breezeScale, {
+			...js, BREEZE_WAVELENGTH: js.BREEZE_WAVELENGTH * breezeScale,
+		});
+		const [poolW, poolH] = poolUnits();
+		surfaceShader.use();
+		if (tunables) {
+			for (const k in tunables) surfaceShader.set1f(k, tunables[k]);
+		}
+		surfaceShader.setTexture("u_water", simRead.tex, 0);
+		surfaceShader.set2f("u_waterSize", simDims[0], simDims[1]);
+		surfaceShader.set2f("u_poolSize", poolW, poolH);
+		surfaceShader.set2f("u_margin", SURFACE_MARGIN, SURFACE_MARGIN);
+		surfaceShader.set4fv("u_waves", breeze.waves);
+		surfaceShader.set4fv("u_gusts", breeze.gusts);
+		layers.forEach((layer, n) => {
+			surfaceShader.set1f("u_layer", n);
+			renderer.draw(surfaceShader, layer, surfaceDims[0], surfaceDims[1]);
+		});
+
+		// --- cast light through it onto the floor ---
+		if (light && lightShader) {
+			lightShader.use();
+			lightShader.set2f("u_poolSize", poolW, poolH);
+			lightShader.set2f("u_margin", SURFACE_MARGIN, SURFACE_MARGIN);
+			lightShader.set1f("u_lightScale", light.scale);
+			light.draw(lightShader, layers);
 		}
 
 		// --- render the pool ---
@@ -785,11 +707,14 @@ export function mountWater(
 			for (const k in tunables) displayShader.set1f(k, tunables[k]);
 		}
 		displayShader.set2f("u_resolution", width * d, height * d);
-		displayShader.set1f("u_time", shaderTime);
-		displayShader.setTexture("u_water", waterTex.tex, 0);
-		displayShader.set2f("u_waterTexel", simTexel[0], simTexel[1]);
-		displayShader.set2f("u_bandFade", bandFade[0], bandFade[1]);
-		displayShader.set1f("u_simLens", simLens);
+		displayShader.setTexture("u_ripples", layers[0].tex, 0);
+		displayShader.setTexture("u_breeze", layers[1].tex, 2);
+		displayShader.set2f("u_poolSize", poolW, poolH);
+		displayShader.set2f("u_margin", SURFACE_MARGIN, SURFACE_MARGIN);
+		displayShader.setTexture("u_light", light ? light.target.tex : layers[0].tex, 1);
+		displayShader.set2f("u_lightTexel", 1 / lightDims[0], 1 / lightDims[1]);
+		displayShader.set1f("u_lightScale", light ? light.scale : 1);
+		displayShader.set1f("u_projected", light ? 1 : 0);
 		displayShader.set1f("u_daylight", sun);
 		// integer-CSS-px tile edge, in device px; the CSS placeholder computes
 		// the identical value as min(22px, round(down, 100vw / 33, 1px))
@@ -908,11 +833,11 @@ export function mountWater(
 			canvas.removeEventListener("pointerleave", clearSweep);
 			canvas.removeEventListener("click", handleClick);
 		}
-		renderer.deleteTarget(simRead);
-		renderer.deleteTarget(simWrite);
-		renderer.deleteTarget(simView);
+		deleteBuffers();
 		displayShader.dispose();
 		simShader.dispose();
+		surfaceShader.dispose();
+		lightShader?.dispose();
 		renderer.dispose();
 		canvas.remove();
 		widthProbe.remove();
@@ -932,5 +857,5 @@ export function mountWater(
 	// One frame regardless of looping — see setLooping.
 	rafId = requestAnimationFrame(frame);
 
-	return { setLooping, resize, remove, filtering: renderer.filtering };
+	return { setLooping, resize, remove, lighting: light ? "projected" : "focus" };
 }

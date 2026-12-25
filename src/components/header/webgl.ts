@@ -2,14 +2,15 @@
 // WEBGL PLUMBING
 //
 // Everything the header water needs from a graphics library: shader programs,
-// float render targets, and a full-target quad to run them over. It replaces
+// float render targets, a full-target quad to run them over, and a mesh for
+// casting light through the water (LightMap). It replaces
 // p5, which cost ~3MB of JavaScript across a dozen lazy chunks — most of a
 // second of parse and evaluate before the first frame — and attached
 // non-passive pointermove and wheel listeners to the WINDOW, which made every
 // scroll and pointer move on the whole page wait on JavaScript.
 //
-// Nothing here knows about water: it is shader passes over a quad, and a pair
-// of textures to ping-pong between. Keeping it that way is the point of the
+// The rest knows nothing about water: it is shader passes over a quad, and
+// textures to pass between them. Keeping it that way is the point of the
 // split — the sketch next door makes no raw GL calls, so the two can be read
 // and changed independently.
 // ============================================================================
@@ -99,6 +100,10 @@ export class Program {
 	set2f(name: string, a: number, b: number) {
 		this.gl.uniform2f(this.loc(name), a, b);
 	}
+	/** an array of vec4 */
+	set4fv(name: string, v: Float32Array) {
+		this.gl.uniform4fv(this.loc(name), v);
+	}
 	setTexture(name: string, tex: WebGLTexture, unit: number) {
 		const gl = this.gl;
 		gl.activeTexture(gl.TEXTURE0 + unit);
@@ -114,28 +119,20 @@ export class Program {
 export type Target = { tex: WebGLTexture; fbo: WebGLFramebuffer };
 
 /**
- * How the display pass gets a smoothly filtered view of the simulation, which
- * it needs to reconstruct curvature (the caustics) from it:
- *   native - the simulation's own float format filters, so it is sampled as is
- *   copy   - it doesn't, but a 16-bit float format does, so each frame the
- *            simulation is copied into one of those and the copy is sampled
- *   none   - nothing filters; the display shader drops the simulated lens
- *            (see u_simLens)
- *
- * iPhones are the reason for "copy": their GPUs cannot filter 32-bit float
- * textures, and iOS Safari has at times advertised OES_texture_float_linear
- * anyway, so the sim came back unfiltered, with no curvature inside a texel,
- * and the ripples lost their caustics. A half-float texture filters on every
- * WebGL2 GPU, and 16 bits is plenty for a view of the heights, which only has
- * to survive a few frames' worth of derivatives, not thousands of sim steps.
+ * How light gets from the water to the pool floor:
+ *   projected - the surface is drawn as a mesh with each corner moved to where
+ *               its light lands (see LightMap); needs WebGL 2
+ *   focus     - each point is lit by the surface's own curvature above it,
+ *               a cheaper guess for browsers without WebGL 2
  */
-export type Filtering = "native" | "copy" | "none";
+export type Lighting = "projected" | "focus";
 
 /**
  * A texel format a target can be allocated in. `linear` says whether the
  * browser claims it can also be sampled with LINEAR filtering, which is a
- * separate extension for float textures and missing on some mobile GPUs. Only
- * probeLinear() says whether it actually does.
+ * separate extension for float textures and missing on some mobile GPUs. iPhones
+ * can't filter 32-bit floats and iOS Safari has at times said they can, so only
+ * probeLinear() says whether it actually works.
  *
  * 16-bit is a real step down for the wave simulation itself: heights near 1
  * only resolve to ~0.001, which is the size of one step's damping. It is a sim
@@ -212,7 +209,7 @@ const PROBE_SAMPLE_FRAG = `
  * Whether `fmt` really filters: fill a 2x1 texture with 0 and 1, sample it
  * halfway between with LINEAR set, and read the answer back off the canvas.
  * Filtered, that is 0.5; unfiltered, the sampler snaps to one texel and it is
- * 0 or 1. An advertised extension is not enough — see Filtering.
+ * 0 or 1.
  */
 function probeLinear(gl: GL, quad: WebGLBuffer, fmt: FloatFormat) {
 	if (!fmt.linear) return false;
@@ -283,16 +280,119 @@ function drawQuad(gl: GL, prog: Program, quad: WebGLBuffer, fbo: WebGLFramebuffe
 	gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
-// Copies a target texel for texel: each fragment of a same-size destination
-// lands on a source texel centre, so this is exact even unfiltered.
-const COPY_FRAG = `
-	precision highp float;
-	uniform sampler2D u_source;
-	varying vec2 vTexCoord;
-	void main() {
-		gl_FragColor = texture2D(u_source, vTexCoord);
+// iPhones and most phones stop at 4 samples a pixel. Desktop GPUs take 8, which
+// smooths the thinnest lines a little further.
+const LIGHT_SAMPLES = 8;
+
+/**
+ * The light on the pool floor, as a texture with a channel for each layer of
+ * the water (see water-surface.frag): a mesh over the layer with one
+ * corner per texel of the surface texture, each moved to where its light lands
+ * and drawn additively, so light piles up where the mesh folds over itself.
+ *
+ * It is drawn multisampled. A tightly focused triangle can be thinner than a
+ * pixel, and sampled once per pixel it would light the pixels whose centres it
+ * happens to cover far too brightly and miss the rest, breaking a bright line
+ * into beads that crawl along it as the water moves.
+ */
+export type LightMap = {
+	target: Target;
+	/** what the values are multiplied by, to fit the format */
+	scale: number;
+	/** cast light through each layer of the water, into red and green */
+	draw: (prog: Program, layers: [Target, Target]) => void;
+	dispose: () => void;
+};
+
+function createLightMap(gl: WebGL2RenderingContext, cols: number, rows: number, w: number, h: number): LightMap | null {
+	// Half floats hold any brightness. Bytes stop at 1, so they get scaled down.
+	const float = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
+	const formats = [
+		...(float ? [{ internal: gl.RG16F, format: gl.RG, type: gl.HALF_FLOAT, linear: true }] : []),
+		{ internal: gl.RG8, format: gl.RG, type: gl.UNSIGNED_BYTE, linear: true },
+	];
+	let target: Target | null = null;
+	let internal = 0;
+	for (const fmt of formats) {
+		target = createTarget(gl, w, h, fmt, true);
+		internal = fmt.internal;
+		if (target) break;
 	}
-`;
+	const elements = target && gl.createBuffer();
+	if (!target || !elements) return null;
+	const light = target;
+
+	const samples = createMultisampled(gl, w, h, internal);
+	const indices = new Uint32Array((cols - 1) * (rows - 1) * 6);
+	let i = 0;
+	for (let y = 0; y < rows - 1; y++) {
+		for (let x = 0; x < cols - 1; x++) {
+			const a = y * cols + x;
+			const b = a + cols;
+			indices.set([a, a + 1, b, b, a + 1, b + 1], i);
+			i += 6;
+		}
+	}
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
+	gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+
+	return {
+		target: light,
+		scale: internal === gl.RG8 ? 1 / 8 : 1,
+		draw(prog, layers) {
+			gl.bindFramebuffer(gl.FRAMEBUFFER, samples ? samples.fbo : light.fbo);
+			gl.viewport(0, 0, w, h);
+			gl.clearColor(0, 0, 0, 0);
+			gl.clear(gl.COLOR_BUFFER_BIT);
+			prog.set2f("u_lightSize", w, h);
+			gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.ONE, gl.ONE);
+			layers.forEach((layer, n) => {
+				prog.setTexture("u_surface", layer.tex, 0);
+				gl.colorMask(n === 0, n === 1, false, false);
+				gl.drawElements(gl.TRIANGLES, i, gl.UNSIGNED_INT, 0);
+			});
+			gl.colorMask(true, true, true, true);
+			gl.disable(gl.BLEND);
+			if (samples) {
+				gl.bindFramebuffer(gl.READ_FRAMEBUFFER, samples.fbo);
+				gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, light.fbo);
+				gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+			}
+			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		},
+		dispose() {
+			if (samples) {
+				gl.deleteFramebuffer(samples.fbo);
+				gl.deleteRenderbuffer(samples.rbo);
+			}
+			gl.deleteBuffer(elements);
+			gl.deleteTexture(light.tex);
+			gl.deleteFramebuffer(light.fbo);
+		},
+	};
+}
+
+/** Null where the format can't be multisampled, which only costs smoothness. */
+function createMultisampled(gl: WebGL2RenderingContext, w: number, h: number, internal: number) {
+	const supported = gl.getInternalformatParameter(gl.RENDERBUFFER, internal, gl.SAMPLES) as Int32Array | null;
+	const count = Math.max(0, ...[...(supported ?? [])].filter(n => n <= LIGHT_SAMPLES));
+	if (count < 2) return null;
+	const rbo = gl.createRenderbuffer();
+	const fbo = gl.createFramebuffer();
+	gl.bindRenderbuffer(gl.RENDERBUFFER, rbo);
+	gl.renderbufferStorageMultisample(gl.RENDERBUFFER, count, internal, w, h);
+	gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+	gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rbo);
+	const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+	if (ok) return { rbo, fbo };
+	gl.deleteRenderbuffer(rbo);
+	gl.deleteFramebuffer(fbo);
+	return null;
+}
 
 /**
  * A canvas context and one quad covering it. It owns nothing it hands out: the
@@ -304,10 +404,7 @@ export class QuadRenderer {
 		private gl: GL,
 		private quad: WebGLBuffer,
 		private simFormat: FloatFormat,
-		/** How the display pass gets a filtered view of the simulation. */
-		readonly filtering: Filtering,
-		// set only when filtering is "copy"
-		private view: { format: FloatFormat; copy: Program } | null = null)
+		private surfaceFormat: FloatFormat)
 	{}
 
 	/**
@@ -333,50 +430,44 @@ export class QuadRenderer {
 			gl.STATIC_DRAW
 		);
 
-		const simFormat = formats[0];
-		if (probeLinear(gl, quad, simFormat)) {
-			return new QuadRenderer(gl, quad, simFormat, "native");
+		// The simulation wants precision and is only ever read texel for texel.
+		// The surface is read in between, so it needs a format that filters;
+		// half floats are plenty for that, and half the memory.
+		const surfaceFormat = [...formats].reverse().find(fmt => probeLinear(gl, quad, fmt));
+		if (!surfaceFormat) {
+			gl.getExtension("WEBGL_lose_context")?.loseContext();
+			return null;
 		}
-		const viewFormat = formats.slice(1).find(fmt => probeLinear(gl, quad, fmt));
-		if (viewFormat) {
-			try {
-				const copy = new Program(gl, QUAD_VERT, COPY_FRAG);
-				return new QuadRenderer(gl, quad, simFormat, "copy", { format: viewFormat, copy });
-			} catch {
-				// fall through to no filtered view at all
-			}
-		}
-		return new QuadRenderer(gl, quad, simFormat, "none");
-	}
-
-	/** Compile and link a fragment shader against the quad. Throws on failure. */
-	program(fragSrc: string) {
-		return new Program(this.gl, QUAD_VERT, fragSrc);
-	}
-
-	/** A target for the simulation, filtered only when that is native. */
-	createTarget(w: number, h: number) {
-		return createTarget(this.gl, w, h, this.simFormat, this.filtering === "native");
+		return new QuadRenderer(gl, quad, formats[0], surfaceFormat);
 	}
 
 	/**
-	 * A filtered target to copy the simulation into, when filtering is "copy";
-	 * null otherwise.
+	 * Compile and link a fragment shader, against the quad unless it brings its
+	 * own vertex shader. Throws on failure.
 	 */
-	createViewTarget(w: number, h: number) {
-		return this.view && createTarget(this.gl, w, h, this.view.format, true);
+	program(fragSrc: string, vertSrc = QUAD_VERT) {
+		return new Program(this.gl, vertSrc, fragSrc);
+	}
+
+	/** A target for the simulation, unfiltered. */
+	createSimTarget(w: number, h: number) {
+		return createTarget(this.gl, w, h, this.simFormat, false);
+	}
+
+	/** A target for the water surface, filtered. */
+	createSurfaceTarget(w: number, h: number) {
+		return createTarget(this.gl, w, h, this.surfaceFormat, true);
 	}
 
 	/**
-	 * Copy `source` into a `dest` of the same size, w by h. Does nothing unless
-	 * filtering is "copy".
+	 * A w by h light map for a surface texture of cols by rows. Null without
+	 * WebGL 2, or if the GPU won't allocate one.
 	 */
-	copy(source: Target, dest: Target, w: number, h: number) {
-		if (!this.view) return;
-		const prog = this.view.copy;
-		prog.use();
-		prog.setTexture("u_source", source.tex, 0);
-		this.draw(prog, dest, w, h);
+	createLightMap(cols: number, rows: number, w: number, h: number) {
+		const gl = this.gl;
+		return typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext
+			? createLightMap(gl, cols, rows, w, h)
+			: null;
 	}
 
 	deleteTarget(target: Target | null) {
@@ -414,7 +505,6 @@ export class QuadRenderer {
 	}
 
 	dispose() {
-		this.view?.copy.dispose();
 		this.gl.deleteBuffer(this.quad);
 		// Give the context back now rather than when the GC gets to it; a
 		// browser only allows a handful at once.

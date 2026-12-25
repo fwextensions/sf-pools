@@ -119,7 +119,7 @@ export default function HeaderAnimation()
 		// tells analytics what the header ended up showing, so vitals,
 		// bounces and crashes can be split by it
 		const reportMode = () => {
-			if (water) setWaterMode({ mode: "webgl", filtering: water.filtering, still: reducedMotion.matches });
+			if (water) setWaterMode({ mode: "webgl", lighting: water.lighting, still: reducedMotion.matches });
 		};
 		const onMotionChange = () => {
 			applyLoopState();

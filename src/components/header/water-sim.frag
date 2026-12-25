@@ -15,15 +15,12 @@ uniform vec2 u_impulsePos;     // pointer impulse position, texture UV
 uniform vec2 u_impulsePrev;    // pointer position last frame, texture UV
 uniform float u_impulseAmp;    // 0.0 when there is no impulse this step
 uniform float u_impulseRadius; // impulse radius, in texels
-// Line source. One mechanism serves both the scroll swell (a horizontal front
-// off the top or bottom edge) and the timed ambient swells (a front off the
-// left or right edge at an oblique heading) — they differ only in these
-// uniforms, so there is one piece of code to get right.
+// Line source for the scroll swell: a straight front off the top or bottom edge
 uniform vec2 u_lineDir;        // unit normal of the front, texel space, pointing where it travels
 uniform float u_lineOffset;    // signed distance from the pool centre to the front, in texels
 uniform float u_lineAmp;       // 0.0 when nothing is firing this step
 uniform float u_lineRadius;    // band half-width, in texels
-uniform float u_time;          // seconds, for drifting the swell wobble
+uniform float u_lineSeed;      // re-rolls the front's roughness for each swell
 // Multiplies WAVE_SPEED so waves cross the same number of TILES per second on
 // every screen: (tile px / 22)^2, since the sim's texels are a fixed 3 CSS px
 // but tiles shrink to ~11px on phones. 1.0 on desktop, where WAVE_SPEED was
@@ -68,7 +65,7 @@ float hash(vec2 p) {
 
 // Value noise along a line: hash every JITTER_WAVELENGTH-th cell and smoothstep
 // between. Plain per-texel hash() is white noise at the grid's Nyquist
-// frequency, which the header shader's curvature term amplifies into hard
+// frequency, which the caustics amplify into hard
 // stripes. Correlating the noise over several texels keeps the swell front
 // irregular while staying well below Nyquist.
 const float JITTER_WAVELENGTH = 6.0; // texels per noise cell
@@ -141,8 +138,7 @@ void main() {
 	// A line source: water piled along a straight front, which the wave equation
 	// then sends across the surface as a travelling linear wavefront. Scrolling
 	// fires one off the leading edge (the pool's inertia piling water against
-	// it); a timer fires oblique ones off the left and right edges, which is
-	// what keeps the surface alive without a permanent analytic swell.
+	// it).
 	//
 	// Band-limited noise roughens the line so it doesn't read as a
 	// ruler-straight artifact — unlike a smooth wobble, irregular noise diffuses
@@ -154,17 +150,13 @@ void main() {
 		// one radius look the same at any heading.
 		vec2 pt = (uv - 0.5) / u_texel;
 		float dist = dot(pt, u_lineDir) - u_lineOffset;
-		// Coordinate ALONG the front. The old code roughened by screen column,
-		// which only coincides with "along the front" for a horizontal line; at
-		// an oblique heading that smears the noise into diagonal banding.
 		float along = dot(pt, vec2(-u_lineDir.y, u_lineDir.x));
 
-		float seed = floor(u_time); // re-roll the roughness each second
 		// The band shifts by up to ±0.8 texels (the 1.6 span) and its strength
 		// varies 75%–125%. Both vary over JITTER_WAVELENGTH texels rather than
 		// per texel — see smoothNoise. 43.0 decorrelates the two noise fields.
-		float jitterTexels = (smoothNoise(along, seed) - 0.5) * 1.6;
-		float amp = u_lineAmp * (0.75 + 0.5 * smoothNoise(along, seed + 43.0));
+		float jitterTexels = (smoothNoise(along, u_lineSeed) - 0.5) * 1.6;
+		float amp = u_lineAmp * (0.75 + 0.5 * smoothNoise(along, u_lineSeed + 43.0));
 		float rel = (dist + jitterTexels) / u_lineRadius;
 		float w = exp(-rel * rel);
 		// injected at rest, for the same reason as the pointer dent above

@@ -1,5 +1,7 @@
 import displayFragShader from "./header-shader.frag";
 import simFragShader from "./water-sim.frag";
+import surfaceFragShader from "./water-surface.frag";
+import { BREEZE_DEFAULTS } from "./breeze";
 import { JS_PARAM_DEFAULTS } from "./water";
 
 // ============================================================================
@@ -17,13 +19,13 @@ import { JS_PARAM_DEFAULTS } from "./water";
 //   - a tuned value is pasted back by editing the one line the parser read.
 //
 // A `#define` preamble would be the obvious alternative and is wrong here: a
-// `#define SIM_CURV_GAIN 0.2` textually rewrites the declaration itself into
-// `const float 0.2 = 0.08;`, which does not compile. #define is still the only
+// `#define LIGHT_BEND 0.2` textually rewrites the declaration itself into
+// `const float 0.2 = 2.3;`, which does not compile. #define is still the only
 // option for anything that must be a compile-time constant (loop bounds, #if
 // switches); there are none left in these shaders.
 // ============================================================================
 
-export type ParamDomain = "display" | "sim" | "js";
+export type ParamDomain = "display" | "surface" | "sim" | "js";
 
 export type ParamSpec = {
 	name: string;
@@ -40,88 +42,90 @@ export type ParamSpec = {
 // Ranges are chosen to bracket the interesting region, not the legal one — a
 // slider that spends most of its travel in a range nobody wants is useless.
 export const PARAM_SPECS: ParamSpec[] = [
+	// --- Breeze ---------------------------------------------------------------
+	{
+		name: "BREEZE_STRENGTH", domain: "js", group: "Breeze",
+		label: "Strength", min: 0.0, max: 2.0, step: 0.05,
+		hint: "Height of the breeze's waves. 0 is flat calm between drips; low values dapple; past about 1.3 the net of light breaks up into a tangle.",
+	},
+	{
+		name: "BREEZE_WAVELENGTH", domain: "js", group: "Breeze",
+		label: "Wavelength (tiles)", min: 1.5, max: 8.0, step: 0.1,
+		hint: "The wavelength that does the most focusing, which sets the size of the net of light. Waves from half to three times this are in the mix.",
+	},
+	{
+		name: "BREEZE_SPEED", domain: "js", group: "Breeze",
+		label: "Speed", min: 0.0, max: 3.0, step: 0.05,
+		hint: "How fast the breeze's waves run. Real water with 8 inch tiles would be about 4.",
+	},
+	{
+		name: "BREEZE_FOCUS", domain: "js", group: "Breeze",
+		label: "Downwind focus", min: 0.0, max: 1.0, step: 0.05,
+		hint: "0 = waves run every way equally, so the water moves on the spot; 1 = none run upwind, so it visibly drifts with the wind.",
+	},
+	{
+		name: "BREEZE_TURN_S", domain: "js", group: "Breeze",
+		label: "Wind turns once in (s)", min: 10.0, max: 300.0, step: 5.0,
+		hint: "How long the wind takes to swing all the way around the pool. Moving this slider makes the wind jump.",
+	},
+	{
+		name: "BREEZE_GUSTS", domain: "js", group: "Breeze",
+		label: "Gustiness", min: 0.0, max: 1.0, step: 0.05,
+		hint: "Difference between the livelier patches drifting across the pool and the lulls between them.",
+	},
+
 	// --- Caustics -----------------------------------------------------------
 	{
-		name: "CAUSTIC_DEPTH", domain: "display", group: "Caustics",
-		label: "Refraction depth", min: 0.01, max: 0.12, step: 0.001,
-		hint: "The master dial. How far below the surface the floor sits. Too low and the determinant never reaches zero, so there are no filaments at all — just soft shimmer. Too high and much of the frame is past the first fold, where this single-branch model renders a dark core but a real pool is bright. ~3% folded is the sweet spot.",
+		name: "LIGHT_BEND", domain: "surface", group: "Caustics",
+		label: "Light bend", min: 0.0, max: 6.0, step: 0.1,
+		hint: "How far sideways the surface throws light, which stands for the depth of the pool. The one number behind the net of light: low only dapples, high tangles.",
 	},
 	{
-		name: "CAUSTIC_SOFT", domain: "display", group: "Caustics",
-		label: "Filament softness", min: 0.03, max: 0.5, step: 0.005,
-		hint: "Width of the Lorentzian core keeping 1/|det| finite. Sets both peak brightness (~1/this) and on-screen filament width. Raise it first if the caustics crawl or sparkle — a sub-pixel bright line aliases.",
+		name: "LIGHT_REACH", domain: "surface", group: "Caustics",
+		label: "Light reach (tiles)", min: 0.4, max: 1.9, step: 0.1,
+		hint: "The furthest light may land from where it went in. Only steep new splashes get near it.",
 	},
 	{
-		name: "CAUSTIC_KNEE", domain: "display", group: "Caustics",
-		label: "Highlight knee", min: 0.2, max: 4.0, step: 0.05,
-		hint: "Where the highlight reaches half brightness. Lower = more of the frame lights up; higher = only the hottest cores.",
+		name: "CAUSTIC_CONTRAST", domain: "display", group: "Caustics",
+		label: "Breeze contrast", min: 0.0, max: 1.0, step: 0.02,
+		hint: "How strongly the breeze's light shows on the tiles, bright and dark alike. Lower keeps the logo calmer.",
+	},
+	{
+		name: "RIPPLE_CONTRAST", domain: "display", group: "Caustics",
+		label: "Drip and drag contrast", min: 0.0, max: 1.0, step: 0.02,
+		hint: "The same for the light of drips, wakes and splashes, so they can stand out from the breeze.",
+	},
+	{
+		name: "CAUSTIC_PEAK", domain: "display", group: "Caustics",
+		label: "Peak brightness", min: 0.5, max: 10.0, step: 0.1,
+		hint: "Where the brightest lines level off.",
+	},
+	{
+		name: "CAUSTIC_WHITE", domain: "display", group: "Caustics",
+		label: "Whiteness", min: 0.0, max: 1.0, step: 0.02,
+		hint: "How much of the brightest light shows as white rather than as the tile's own color.",
 	},
 	{
 		name: "CAUSTIC_DISPERSION", domain: "display", group: "Caustics",
-		label: "Chromatic dispersion", min: 0.0, max: 0.25, step: 0.005,
-		hint: "Spread of the refraction depth across R/G/B. Water's real value is ~3%; more exaggerates the colour fringe to stay visible at 8-bit.",
-	},
-	{
-		name: "CAUSTIC_STRENGTH", domain: "display", group: "Caustics",
-		label: "Highlight strength", min: 0.0, max: 1.5, step: 0.02,
-		hint: "Overall brightness of the caustic highlight.",
-	},
-	{
-		name: "CAUSTIC_SHADOW", domain: "display", group: "Caustics",
-		label: "Shadow strength", min: 0.0, max: 1.0, step: 0.02,
-		hint: "Depth of the defocused regions. Free from the same determinant — where light left, it is darker.",
+		label: "Color fringes", min: 0.0, max: 0.3, step: 0.01,
+		hint: "Spread between red and blue at the edges of the bright lines.",
 	},
 
-	// --- Wave field ---------------------------------------------------------
+	// --- Surface --------------------------------------------------------------
 	{
-		name: "SIM_CURV_GAIN", domain: "display", group: "Wave field",
-		label: "Ripple lens gain", min: 0.0, max: 1.5, step: 0.005,
-		hint: "How hard simulated ripples bend light, against the ambient swell. Reference: ambient peaks near |laplacian| 48 and a fresh pointer dent contributes ~968 before this gain. Raise it for dramatic flares where you touch; past ~0.3 dent centres fold far enough to go dark.",
+		name: "REFRACT_SCALE", domain: "display", group: "Surface",
+		label: "Tile refraction", min: 0.0, max: 1.0, step: 0.02,
+		hint: "How far the tiles appear to move, as a fraction of how far the light does. 1.0 is a real pool seen from above, and turns the grid to jelly.",
 	},
 	{
-		name: "SIM_SLOPE_GAIN", domain: "display", group: "Wave field",
-		label: "Ripple slope gain", min: 0.0, max: 40.0, step: 0.5,
-		hint: "How hard simulated ripples drive the glint. Independent of the lens gain above; the tile refraction now follows the lens gain, so this no longer moves the tiles.",
+		name: "CREST_LIGHT", domain: "display", group: "Surface",
+		label: "Crest lighting", min: 0.0, max: 4.0, step: 0.1,
+		hint: "Brightening of crests and darkening of troughs.",
 	},
 	{
-		name: "SIM_HEIGHT_SCALE", domain: "display", group: "Wave field",
-		label: "Ripple height lighting", min: 0.0, max: 4.0, step: 0.05,
-		hint: "Scales raw sim height into the crest/trough brightening. Purely a lighting term — does not affect the caustic lens.",
-	},
-	{
-		name: "SIM_CURV_MAX", domain: "display", group: "Wave field",
-		label: "Ripple lens ceiling", min: 5.0, max: 500.0, step: 5.0,
-		hint: "Ceiling on the curvature the simulation alone may put into the caustic lens — softens the bright-then-black flash in the frame a drip lands, without touching the settled field. It has to go LOW to do anything: at 100 the flash is indistinguishable from unlimited, and it only visibly softens around 30. Judge it by landing a drip in an A/B, not by the number. Raise toward 500 to disable.",
-	},
-	{
-		name: "AMBIENT_WEIGHT", domain: "display", group: "Wave field",
-		label: "Ambient swell weight", min: 0.0, max: 2.0, step: 0.02,
-		hint: "Weight of the 12-wave analytic swell relative to the simulation. Drop it to zero to see what user ripples alone do to the light.",
-	},
-	{
-		name: "GUST_DEPTH", domain: "display", group: "Wave field",
-		label: "Swell gusting depth", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How far each of the 12 analytic waves' amplitude swings around its nominal value. 0 = today's stationary sea; 1 = a wave can fade to nothing and return at double. Centred on 1.0, so the mean amplitude and the balance against the sim are unchanged. Filaments run perpendicular to their wave's k, so this swings the caustic web's dominant ORIENTATION over time — most of what reads as changing weather, for one sin() per wave.",
-	},
-	{
-		name: "GUST_RATE", domain: "display", group: "Wave field",
-		label: "Gust rate (cycles/s)", min: 0.005, max: 0.2, step: 0.005,
-		hint: "Envelope frequency before the per-wave spread. 0.05 is a 20s cycle. Push it past ~0.12 and the field reads as pulsing rather than as drifting conditions. Does nothing at gusting depth 0.",
-	},
-	{
-		name: "CURV_STENCIL", domain: "display", group: "Wave field",
-		label: "Derivative stencil (texels)", min: 1.0, max: 4.0, step: 1.0,
-		hint: "MUST stay a whole number — the sub-texel smoothing is only valid when every tap sits an integer number of texels away. 2 also nulls the grid's Nyquist mode exactly; at 1 the sim's sharp impulses stripe.",
-	},
-	{
-		name: "REFRACT_SCALE", domain: "display", group: "Wave field",
-		label: "Tile refraction (x lens)", min: 0.0, max: 2.0, step: 0.05,
-		hint: "How far the tiles are displaced, as a multiple of what the caustic lens implies. At 1.0 the refraction and the caustics are the same map, so bright filaments land where the tiles look most compressed. Anything else is a deliberate departure from the physics — 0 leaves the tiles still under a live caustic web.",
-	},
-	{
-		name: "GLINT_SLOPE", domain: "display", group: "Wave field",
-		label: "Glint slope scale", min: 0.0, max: 1.0, step: 0.01,
-		hint: "Converts wave slope into the normal's tilt for the specular glint. 1.0 is physical, but these slopes are far steeper than a real pool's, so lower values keep the glint to the steeper flanks. The glint peaks where the normal meets the light/view half-vector, ~20 degrees off vertical.",
+		name: "GLINT_SLOPE", domain: "display", group: "Surface",
+		label: "Glint", min: 0.0, max: 1.0, step: 0.02,
+		hint: "How steep the surface looks to the light glinting off it. Only the steeper flanks should catch it.",
 	},
 
 	// --- Simulation ---------------------------------------------------------
@@ -184,40 +188,17 @@ export const PARAM_SPECS: ParamSpec[] = [
 		hint: "Ceiling on the swell height a scroll jerk can inject.",
 	},
 
-	// --- Timed ambient swells (JS side: these choose WHEN and from WHICH
-	// direction a line source fires, which no uniform can decide) -------------
 	{
-		name: "SWELL_AMP", domain: "js", group: "Ambient swell impulses",
-		label: "Swell height", min: 0.0, max: 0.8, step: 0.02,
-		hint: "Height of each timed line swell. 0 disables them entirely (the committed default). These only earn their keep alongside a much lower damping and a higher wave speed — at the shipped 0.985/0.1 the front dies a fifth of the way across the header.",
-	},
-	{
-		name: "SWELL_PERIOD_S", domain: "js", group: "Ambient swell impulses",
-		label: "Seconds between swells", min: 1.0, max: 15.0, step: 0.5,
-		hint: "Mean gap between swells; each fires at a hashed moment inside its window, so the spacing varies but the rate does not. Set this near the decay time — much longer and the pool visibly flattens between events, much shorter and successive fronts stack into chop.",
-	},
-	{
-		name: "SWELL_SPREAD_DEG", domain: "js", group: "Ambient swell impulses",
-		label: "Heading spread (deg)", min: 0.0, max: 90.0, step: 1.0,
-		hint: "How far off the long axis a swell's heading can be. 0 fires every front dead horizontal, which reads as mechanical; 90 makes every heading equally likely. Between them fronts favour the axis with the most room to travel — worth keeping below 90 at high wave speeds, where a steeply oblique front reaches the near long edge almost immediately.",
-	},
-	{
-		name: "SWELL_INSET", domain: "js", group: "Ambient swell impulses",
-		label: "Start inside the pool", min: 0.0, max: 1.0, step: 0.02,
-		hint: "How far in from the upwind edge a front may start, as a fraction of the pool's width along its heading; each swell picks a random amount up to this. 0 parks them all on the wall, which reads as scheduled arrivals from off-screen. Above 0 a front can appear mid-pool and radiate BOTH ways — a line injected at rest is symmetric, it simply has nowhere to go when it starts on the wall — and the two halves then reflect off opposite walls out of step.",
-	},
-	{
-		name: "SWELL_RADIUS", domain: "js", group: "Ambient swell impulses",
-		label: "Front width (texels)", min: 1.0, max: 8.0, step: 0.5,
-		hint: "Half-width of the injected band, shared with the scroll swell. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
+		name: "SWELL_RADIUS", domain: "js", group: "Pointer input",
+		label: "Scroll swell width (texels)", min: 1.0, max: 8.0, step: 0.5,
+		hint: "Half-width of the front a scroll sends out. Narrow fronts carry more of their energy in short wavelengths, which this sim damps at the same rate as long ones and so loses first; wider fronts travel further but lens more softly.",
 	},
 
-	// --- Ambient drips (point sources, the circular counterpart to the line
-	// swells above) ----------------------------------------------------------
+	// --- Drips ----------------------------------------------------------------
 	{
 		name: "DRIP_AMBIENT_AMP", domain: "js", group: "Ambient drips",
 		label: "Drip depth", min: 0.0, max: 1.0, step: 0.02,
-		hint: "Depth of each timed drip; 0 disables them (the committed default). Unlike a line swell, a drip radiates a circular front that reflects off all four walls and crosses its own earlier rings — the interference of several drips at different ages is what the reference demo's idle water actually is. Wants a high damping to be worth anything: the rings have to outlive the gap between drips or they never overlap.",
+		hint: "Depth of each timed drip; 0 disables them. A drip sends out a ring that reflects off all four walls and crosses the rings before it.",
 	},
 	{
 		name: "DRIP_PERIOD_S", domain: "js", group: "Ambient drips",
@@ -244,7 +225,7 @@ export const PARAM_SPECS: ParamSpec[] = [
 	{
 		name: "NIGHT_CAUSTICS", domain: "display", group: "Night",
 		label: "Night caustics", min: 0.0, max: 4.0, step: 0.05,
-		hint: "Lamp light bounced off the underside of the surface, focused into a caustic web around each lamp. 0 leaves the night water only bending the tiles.",
+		hint: "Lamp light bounced off the underside of the surface, focused into a net of light around each lamp. 0 leaves the night water only bending the tiles.",
 	},
 	{
 		name: "NIGHT_GLINT", domain: "display", group: "Night",
@@ -262,7 +243,8 @@ function parseDefault(src: string, name: string): number | undefined {
 }
 
 function sourceFor(domain: ParamDomain): string {
-	return domain === "sim" ? simFragShader : displayFragShader;
+	if (domain === "sim") return simFragShader;
+	return domain === "surface" ? surfaceFragShader : displayFragShader;
 }
 
 /**
@@ -318,10 +300,12 @@ export function withTunableUniforms(src: string, names: string[]): string {
 export const JS_TUNABLES = PARAM_SPECS.filter(s => s.domain === "js").map(s => s.name);
 export const DISPLAY_TUNABLES = PARAM_SPECS.filter(s => s.domain === "display").map(s => s.name);
 export const SIM_TUNABLES = PARAM_SPECS.filter(s => s.domain === "sim").map(s => s.name);
+export const SURFACE_TUNABLES = PARAM_SPECS.filter(s => s.domain === "surface").map(s => s.name);
 
-/** The two lab shader sources, with every tunable promoted to a uniform. */
+/** The lab's shader sources, with every tunable promoted to a uniform. */
 export const LAB_DISPLAY_SRC = withTunableUniforms(displayFragShader, DISPLAY_TUNABLES);
 export const LAB_SIM_SRC = withTunableUniforms(simFragShader, SIM_TUNABLES);
+export const LAB_SURFACE_SRC = withTunableUniforms(surfaceFragShader, SURFACE_TUNABLES);
 
 /** Emit a tuned set as the GLSL lines to paste back over the originals. */
 export function toGlsl(values: Record<string, number>): string {
@@ -330,12 +314,16 @@ export function toGlsl(values: Record<string, number>): string {
 		const v = values[spec.name];
 		if (v === undefined || v === PARAM_DEFAULTS[spec.name]) continue;
 		if (spec.domain === "js") {
-			if (!groups.has("water.ts")) groups.set("water.ts", []);
+			const isBreeze = spec.name in BREEZE_DEFAULTS;
+			const file = isBreeze ? "breeze.ts" : "water.ts";
+			if (!groups.has(file)) groups.set(file, []);
 			const dec = Math.max(0, -Math.floor(Math.log10(spec.step)));
-			groups.get("water.ts")!.push(`const ${spec.name} = ${v.toFixed(dec)};`);
+			groups.get(file)!.push(isBreeze
+				? `${spec.name}: ${v.toFixed(dec)},`
+				: `const ${spec.name} = ${v.toFixed(dec)};`);
 			continue;
 		}
-		const file = spec.domain === "sim" ? "water-sim.frag" : "header-shader.frag";
+		const file = { sim: "water-sim.frag", surface: "water-surface.frag", display: "header-shader.frag" }[spec.domain];
 		if (!groups.has(file)) groups.set(file, []);
 		// Range inputs accumulate binary float error (0.1 + 0.2 lands on
 		// 0.30000000000000004), so round to the slider's own precision rather
