@@ -1,3 +1,16 @@
 {
-	"alerts": []
+	"alerts": [
+		{
+			"id": "109",
+			"title": "Park Closures Due to Weather",
+			"text": "The San Francisco Botanical Garden, Japanese Tea Garden, Stern Grove and Pine Lake are closed today, December 26 as rain and gusty winds continue. These parks are expected to open at 1 p.m. after park staff inspect conditions.\n\nBe aware that strong gusts can topple healthy trees and snap limbs. Please avoid standing water and flooded areas and respect posted closures. During high surf, stay off beaches, rocks and jetties.",
+			"category": "Park Closures & Service Changes",
+			"posted": "December 25, 2026 10:00 PM",
+			"url": "https://sfrecpark.org/AlertCenter.aspx?AID=Park-Closures-Due-to-Weather-109",
+			"affectsPools": false,
+			"poolIds": [],
+			"matched": null,
+			"firstSeen": "2026-12-26"
+		}
+	]
 }
