@@ -1,3 +1,16 @@
 {
-	"alerts": []
+	"alerts": [
+		{
+			"id": "115",
+			"title": "Park Closures Due to Weather",
+			"text": "The following parks and park sections are currently closed due to inclement weather:\n\nThe San Francisco Botanical Garden and Japanese Tea Garden in Golden Gate Park are closed on Tuesday, December 29, 2026. Anticipated reopening on Wednesday, December 30.If using your parks, please be alert as strong gusts can topple healthy trees and snap limbs.",
+			"category": "Park Closures & Service Changes",
+			"posted": "December 29, 2026 8:55 AM",
+			"url": "https://sfrecpark.org/AlertCenter.aspx?AID=Park-Closures-Due-to-Weather-115",
+			"affectsPools": false,
+			"poolIds": [],
+			"matched": null,
+			"firstSeen": "2026-12-29"
+		}
+	]
 }
