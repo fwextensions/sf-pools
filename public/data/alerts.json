@@ -8,10 +8,10 @@
 			"poolName": "Mission",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Mission-Community-Pool-217",
 			"alertText": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
-			"scrapedAt": "2026-12-25T23:36:53.125Z",
+			"scrapedAt": "2027-01-02T00:58:06.826Z",
 			"documentUrl": null,
 			"closure": {
-				"summary": "Mission Pool is closed for the season and will reopen in mid-May 2027.",
+				"summary": "Mission Pool is closed for the season and is expected to reopen in mid-May 2027.",
 				"rawText": "Mission Pool is closed for the season. We appreciate your use of the facility and your continuous support. We had a great season and hope you did too. The pool will reopen for 2027 season in mid-May.",
 				"startDate": null,
 				"endDate": null,
@@ -23,7 +23,7 @@
 				"scope": "whole-pool",
 				"source": "pattern+model",
 				"suppressPrograms": true,
-				"confidence": 1,
+				"confidence": 0.9,
 				"disagreement": null
 			}
 		},
@@ -32,25 +32,25 @@
 			"poolName": "Sava",
 			"pageUrl": "https://sfrecpark.org/Facilities/Facility/Details/Sava-Pool-220",
 			"alertText": "Sava Pool is closed for Annual Maintenance Dec 2 and reopening on Dec 22.",
-			"scrapedAt": "2026-12-25T23:36:53.125Z",
+			"scrapedAt": "2027-01-02T00:58:06.826Z",
 			"documentUrl": null,
 			"closure": {
-				"summary": "Sava Pool is closed for annual maintenance from December 2 through December 21.",
+				"summary": "Sava Pool is closed for annual maintenance from December 2 to December 21, 2026.",
 				"rawText": "Sava Pool is closed for Annual Maintenance Dec 2 and reopening on Dec 22.",
-				"startDate": "2026-12-02",
-				"endDate": "2026-12-21",
+				"startDate": "2027-12-02",
+				"endDate": "2027-12-21",
 				"indefinite": false,
 				"seasonal": false,
 				"reopens": null,
 				"sourceUrl": null,
-				"reason": "maintenance",
+				"reason": "annual maintenance",
 				"scope": "whole-pool",
 				"source": "pattern+model",
 				"suppressPrograms": true,
 				"confidence": 1,
-				"disagreement": null
+				"disagreement": "model read the end as 2026-12-21, pattern read 2027-12-21"
 			}
 		}
 	],
-	"lastUpdated": "2026-12-25T23:37:04.769Z"
+	"lastUpdated": "2027-01-02T00:58:17.434Z"
 }

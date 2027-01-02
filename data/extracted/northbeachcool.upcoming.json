@@ -1,0 +1,289 @@
+[
+	{
+		"id": "north-beach-aquatics-center-cool-pool",
+		"name": "North Beach Aquatics Center - Cool Pool",
+		"nameTitle": "North Beach Aquatics Center",
+		"shortName": "North Beach Pool (Cool)",
+		"address": "661 Lombard Street, San Francisco, CA 94133",
+		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/North-Beach-Pool-218",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
+		"scheduleLastUpdated": null,
+		"scheduleSeason": "WINTER HOLIDAY 2026",
+		"scheduleStartDate": "2026-12-15",
+		"scheduleEndDate": "2027-01-02",
+		"lanes": null,
+		"closure": null,
+		"scheduledClosures": [
+			{
+				"startDate": "2026-12-24",
+				"endDate": "2026-12-24",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "Early closure"
+			},
+			{
+				"startDate": "2026-12-31",
+				"endDate": "2026-12-31",
+				"startTime": "5:00p",
+				"endTime": "11:59p",
+				"reason": "Early closure"
+			},
+			{
+				"startDate": "2026-12-25",
+				"endDate": "2026-12-25",
+				"startTime": null,
+				"endTime": null,
+				"reason": "Christmas"
+			},
+			{
+				"startDate": "2027-01-01",
+				"endDate": "2027-01-01",
+				"startTime": null,
+				"endTime": null,
+				"reason": "New Years"
+			}
+		],
+		"programs": [
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Tuesday",
+				"startTime": "7:30a",
+				"endTime": "10:15a",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Tuesday",
+				"startTime": "10:15a",
+				"endTime": "12:00p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Tuesday",
+				"startTime": "12:30p",
+				"endTime": "3:00p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Tuesday",
+				"startTime": "3:30p",
+				"endTime": "6:30p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "9:00a",
+				"endTime": "10:15a",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "SFUSD",
+				"dayOfWeek": "Wednesday",
+				"startTime": "10:30a",
+				"endTime": "11:30a",
+				"lanes": null,
+				"notes": "12/16",
+				"programNameOriginal": "SFUSD- (12/16)",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "10:30a",
+				"endTime": "11:30a",
+				"lanes": null,
+				"notes": "12/23 & 12/30",
+				"programNameOriginal": "Lap Swim (12/23 & 12/30)",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "11:45a",
+				"endTime": "3:30p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "3:30p",
+				"endTime": "6:30p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Thursday",
+				"startTime": "7:30a",
+				"endTime": "11:00a",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Thursday",
+				"startTime": "11:00a",
+				"endTime": "2:00p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Thursday",
+				"startTime": "2:15p",
+				"endTime": "3:30p",
+				"lanes": null,
+				"notes": "CLOSED 12/24",
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Thursday",
+				"startTime": "3:30p",
+				"endTime": "6:30p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Friday",
+				"startTime": "9:00a",
+				"endTime": "10:15a",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "SFUSD",
+				"dayOfWeek": "Friday",
+				"startTime": "10:30a",
+				"endTime": "11:30a",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "SFUSD",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Friday",
+				"startTime": "11:45a",
+				"endTime": "3:30p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Friday",
+				"startTime": "3:30p",
+				"endTime": "7:30p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Saturday",
+				"startTime": "9:00a",
+				"endTime": "11:00a",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Saturday",
+				"startTime": "12:00p",
+				"endTime": "1:30p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Saturday",
+				"startTime": "1:45p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Lap Swim",
+				"programNameCanonical": null,
+				"title": null,
+				"tags": null
+			}
+		]
+	}
+]

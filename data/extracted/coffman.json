@@ -1,32 +1,39 @@
 [
 	{
-		"id": "coffman-aquatics-center",
+		"id": "coffman-pool",
 		"name": "Coffman Aquatics Center",
-		"nameTitle": "Coffman Pool",
-		"shortName": "Coffman",
+		"nameTitle": "Coffman Aquatics Center",
+		"shortName": "Coffman Pool",
 		"address": "1701 Visitacion Ave, San Francisco, CA, 94134",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Coffman-Pool-213",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30658",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30752",
 		"scheduleLastUpdated": null,
-		"scheduleSeason": "Winter Holiday SCHEDULE 2026-2027",
-		"scheduleStartDate": "2026-12-15",
-		"scheduleEndDate": "2027-01-02",
+		"scheduleSeason": "Winter 2027",
+		"scheduleStartDate": "2027-01-05",
+		"scheduleEndDate": "2027-03-13",
 		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2026-12-25",
-				"endDate": "2026-12-25",
+				"startDate": "2027-01-28",
+				"endDate": "2027-01-28",
 				"startTime": null,
 				"endTime": null,
-				"reason": "Christmas"
+				"reason": "Staff Training"
 			},
 			{
-				"startDate": "2027-01-01",
-				"endDate": "2027-01-01",
+				"startDate": "2027-02-25",
+				"endDate": "2027-02-25",
 				"startTime": null,
 				"endTime": null,
-				"reason": "New Year's Day"
+				"reason": "Staff Training"
+			},
+			{
+				"startDate": "2027-03-13",
+				"endDate": "2027-03-13",
+				"startTime": "9:00a",
+				"endTime": "12:00p",
+				"reason": "In-service"
 			}
 		],
 		"programs": [
@@ -36,11 +43,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior/Therapy Swim",
@@ -48,11 +51,7 @@
 				"startTime": "8:45a",
 				"endTime": "10:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Self-Guided Exercise",
@@ -60,11 +59,7 @@
 				"startTime": "10:00a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Self-Guided Exercise",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -72,11 +67,7 @@
 				"startTime": "11:30a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior Swim",
@@ -84,11 +75,7 @@
 				"startTime": "2:00p",
 				"endTime": "4:00p",
 				"lanes": 4,
-				"notes": "may vary",
-				"programNameOriginal": "Senior Swim (4 lanes; may vary)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "may vary"
 			},
 			{
 				"programName": "Family Swim",
@@ -96,11 +83,7 @@
 				"startTime": "2:00p",
 				"endTime": "4:00p",
 				"lanes": 2,
-				"notes": null,
-				"programNameOriginal": "Family Swim (2 lanes)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Synchro)",
@@ -108,11 +91,7 @@
 				"startTime": "4:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Synchro)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior Swim/ Self-Guided Exercise",
@@ -120,11 +99,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior Swim/ Self-Guided Exercise",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -132,35 +107,31 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Rec Swim",
+				"programName": "SFUSD/Rec Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "1:30p",
 				"endTime": "2:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Family Swim",
+				"programName": "Learn-To -Swim Lessons",
 				"dayOfWeek": "Wednesday",
 				"startTime": "3:30p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Adult Swim Lessons",
+				"dayOfWeek": "Wednesday",
+				"startTime": "5:00p",
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Family Swim",
@@ -168,11 +139,7 @@
 				"startTime": "6:00p",
 				"endTime": "7:00p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Family Swim 6:00pm-7:00pm (3 lanes)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -180,11 +147,7 @@
 				"startTime": "6:00p",
 				"endTime": "7:00p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Lap Swim 6:00pm-7:00pm (3 lanes)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -192,11 +155,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior/Therapy Swim",
@@ -204,11 +163,7 @@
 				"startTime": "8:45a",
 				"endTime": "10:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Self-Guided Exercise",
@@ -216,11 +171,7 @@
 				"startTime": "10:00a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Self-Guided Exercise",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -228,11 +179,7 @@
 				"startTime": "11:30a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -240,11 +187,7 @@
 				"startTime": "2:30p",
 				"endTime": "4:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Synchro)",
@@ -252,11 +195,7 @@
 				"startTime": "4:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Synchro)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior Swim/ Self-Guided Exercise",
@@ -264,11 +203,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior Swim/ Self-Guided Exercise",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -276,11 +211,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rec Swim",
@@ -288,23 +219,23 @@
 				"startTime": "2:00p",
 				"endTime": "3:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Family Swim",
+				"programName": "Learn-To -Swim Lessons",
 				"dayOfWeek": "Friday",
 				"startTime": "3:30p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Adult Swim Lessons",
+				"dayOfWeek": "Friday",
+				"startTime": "5:00p",
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Synchro)",
@@ -312,71 +243,39 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Synchro)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Family Swim",
+				"programName": "Learn To Swim",
 				"dayOfWeek": "Saturday",
 				"startTime": "9:00a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Senior Swim",
-				"dayOfWeek": "Saturday",
-				"startTime": "11:45a",
-				"endTime": "12:45p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Parent and Tots Family Swim",
-				"dayOfWeek": "Saturday",
-				"startTime": "1:00p",
-				"endTime": "2:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Parent and Tots Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Family Swim",
-				"dayOfWeek": "Saturday",
-				"startTime": "2:30p",
-				"endTime": "3:45p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Saturday",
-				"startTime": "4:00p",
+				"startTime": "11:30a",
+				"endTime": "1:00p",
+				"lanes": 1,
+				"notes": "1 wide slow lane"
+			},
+			{
+				"programName": "Learn To Swim",
+				"dayOfWeek": "Saturday",
+				"startTime": "1:30p",
+				"endTime": "3:00p",
+				"lanes": null,
+				"notes": null
+			},
+			{
+				"programName": "Family Swim",
+				"dayOfWeek": "Saturday",
+				"startTime": "3:30p",
 				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			}
 		]
 	}

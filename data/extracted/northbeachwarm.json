@@ -2,45 +2,38 @@
 	{
 		"id": "north-beach-aquatics-center-warm-pool",
 		"name": "North Beach Aquatics Center - Warm Pool",
-		"nameTitle": "North Beach Aquatics Center - Warm Pool",
+		"nameTitle": "North Beach Pool (Warm)",
 		"shortName": "North Beach Warm Pool",
 		"address": "661 Lombard St, San Francisco, CA 94133",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/North-Beach-Pool-218",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30662",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30756",
 		"scheduleLastUpdated": null,
-		"scheduleSeason": "Winter Holiday 2026",
-		"scheduleStartDate": "2026-12-15",
-		"scheduleEndDate": "2027-01-02",
+		"scheduleSeason": "WINTER 2027",
+		"scheduleStartDate": "2027-01-05",
+		"scheduleEndDate": "2027-03-13",
 		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2026-12-24",
-				"endDate": "2026-12-24",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "Christmas Eve"
+				"startDate": "2027-03-13",
+				"endDate": "2027-03-13",
+				"startTime": "9:00a",
+				"endTime": "12:00p",
+				"reason": "Aquatics In-service Training"
 			},
 			{
-				"startDate": "2026-12-31",
-				"endDate": "2026-12-31",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "New Year's Eve"
+				"startDate": "2027-01-28",
+				"endDate": "2027-01-28",
+				"startTime": "2:15p",
+				"endTime": "3:15p",
+				"reason": "Lap Swim closure"
 			},
 			{
-				"startDate": "2026-12-25",
-				"endDate": "2026-12-25",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Christmas"
-			},
-			{
-				"startDate": "2027-01-01",
-				"endDate": "2027-01-01",
-				"startTime": null,
-				"endTime": null,
-				"reason": "New Year's Day"
+				"startDate": "2027-02-25",
+				"endDate": "2027-02-25",
+				"startTime": "2:15p",
+				"endTime": "3:15p",
+				"reason": "Lap Swim closure"
 			}
 		],
 		"programs": [
@@ -50,47 +43,31 @@
 				"startTime": "7:30a",
 				"endTime": "9:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (Lap/ Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior Swim (Lap/Therapy)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "9:00a",
-				"endTime": "10:15a",
+				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Tuesday",
-				"startTime": "10:30a",
-				"endTime": "12:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim (Lap/Therapy)",
 				"dayOfWeek": "Tuesday",
-				"startTime": "12:30p",
-				"endTime": "3:00p",
+				"startTime": "11:15a",
+				"endTime": "2:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Lap Swim (Lap/Therapy)",
+				"dayOfWeek": "Tuesday",
+				"startTime": "2:00p",
+				"endTime": "3:15p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -98,11 +75,7 @@
 				"startTime": "3:30p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -110,11 +83,7 @@
 				"startTime": "5:30p",
 				"endTime": "6:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior Swim (Lap/Therapy)",
@@ -122,35 +91,15 @@
 				"startTime": "9:00a",
 				"endTime": "10:15a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "SFUSD- (12/16)",
+				"programName": "SFUSD",
 				"dayOfWeek": "Wednesday",
 				"startTime": "10:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "SFUSD- (12/16)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec Family/ Swim (12/23 & 12/30)",
-				"dayOfWeek": "Wednesday",
-				"startTime": "10:30a",
-				"endTime": "11:30a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec Family/ Swim (12/23 & 12/30)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Self Guided Exercise",
@@ -158,35 +107,39 @@
 				"startTime": "11:45a",
 				"endTime": "12:45p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Self Guided Exercise",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim (Lap/Therapy)",
 				"dayOfWeek": "Wednesday",
 				"startTime": "12:50p",
-				"endTime": "3:30p",
+				"endTime": "2:45p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "3:00p",
+				"endTime": "4:15p",
+				"lanes": null,
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "4:30p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Wednesday",
-				"startTime": "4:00p",
+				"startTime": "5:30p",
 				"endTime": "6:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim (Lap/ Therapy)",
@@ -194,11 +147,7 @@
 				"startTime": "7:30a",
 				"endTime": "9:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (Lap/ Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior Swim (Lap/Therapy)",
@@ -206,11 +155,7 @@
 				"startTime": "9:00a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim (Lap/Therapy)",
@@ -218,35 +163,31 @@
 				"startTime": "11:15a",
 				"endTime": "2:00p",
 				"lanes": null,
-				"notes": "CLOSED 12/24",
-				"programNameOriginal": "Lap Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "2:15p",
-				"endTime": "3:30p",
+				"endTime": "3:15p",
 				"lanes": null,
-				"notes": "CLOSED 12/24",
-				"programNameOriginal": "(CLOSED 12/24) Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "CLOSED 1/28 & 2/25"
+			},
+			{
+				"programName": "Adult Lessons (Beginner/Intermediate)",
+				"dayOfWeek": "Thursday",
+				"startTime": "3:20p",
+				"endTime": "3:50p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Thursday",
-				"startTime": "3:45p",
+				"startTime": "4:00p",
 				"endTime": "5:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Water Exercise",
@@ -254,11 +195,7 @@
 				"startTime": "5:30p",
 				"endTime": "6:30p",
 				"lanes": null,
-				"notes": "(Instructor Lead, Deep End)",
-				"programNameOriginal": "Water Exercise (Instructor Lead, Deep End)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Instructor Lead, Deep End"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -266,11 +203,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:15a",
 				"lanes": 1,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim (1)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior Swim",
@@ -278,11 +211,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:15a",
 				"lanes": 1,
-				"notes": null,
-				"programNameOriginal": "Senior Swim (1)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "SFUSD",
@@ -290,11 +219,7 @@
 				"startTime": "10:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "SFUSD",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Self Guided Exercise",
@@ -302,11 +227,7 @@
 				"startTime": "11:45a",
 				"endTime": "12:45p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Self Guided Exercise",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim (Lap/Therapy)",
@@ -314,35 +235,63 @@
 				"startTime": "12:50p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Friday",
+				"startTime": "3:45p",
+				"endTime": "4:15p",
+				"lanes": null,
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Friday",
+				"startTime": "4:30p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Friday",
-				"startTime": "4:00p",
+				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Rec/Family Swim",
+				"programName": "Learn to Swim",
 				"dayOfWeek": "Saturday",
 				"startTime": "9:00a",
+				"endTime": "9:30a",
+				"lanes": null,
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Saturday",
+				"startTime": "9:45a",
+				"endTime": "10:15a",
+				"lanes": null,
+				"notes": null
+			},
+			{
+				"programName": "Preschool Lessons",
+				"dayOfWeek": "Saturday",
+				"startTime": "10:30a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Saturday",
+				"startTime": "11:15a",
+				"endTime": "11:45a",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -350,11 +299,7 @@
 				"startTime": "12:00p",
 				"endTime": "1:15p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim (Lap/Therapy)",
@@ -362,11 +307,7 @@
 				"startTime": "1:45p",
 				"endTime": "3:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (Lap/Therapy)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -374,11 +315,7 @@
 				"startTime": "3:30p",
 				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			}
 		]
 	}

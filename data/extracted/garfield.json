@@ -6,129 +6,50 @@
 		"shortName": "Garfield",
 		"address": "1271 Treat Ave, San Francisco, CA",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Garfield-Pool-214",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30659",
-		"scheduleLastUpdated": null,
-		"scheduleSeason": "Winter Holiday 2026",
-		"scheduleStartDate": "2026-12-13",
-		"scheduleEndDate": "2026-12-31",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30753",
+		"scheduleSeason": "WINTER 2027",
+		"scheduleStartDate": "2027-01-04",
+		"scheduleEndDate": "2027-03-11",
 		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2026-12-13",
-				"endDate": "2026-12-13",
-				"startTime": "8:30a",
-				"endTime": "11:00a",
-				"reason": "inservice training"
-			},
-			{
-				"startDate": "2026-12-25",
-				"endDate": "2026-12-25",
+				"startDate": "2027-01-18",
+				"endDate": "2027-01-18",
 				"startTime": null,
 				"endTime": null,
-				"reason": "Christmas Day"
+				"reason": "Martin Luther King Day"
 			},
 			{
-				"startDate": "2027-01-01",
-				"endDate": "2027-01-01",
+				"startDate": "2027-02-15",
+				"endDate": "2027-02-15",
 				"startTime": null,
 				"endTime": null,
-				"reason": "New Year's Day"
+				"reason": "Presidents' Day"
 			},
 			{
-				"startDate": "2026-12-24",
-				"endDate": "2026-12-24",
+				"startDate": "2027-01-28",
+				"endDate": "2027-01-28",
 				"startTime": "11:00a",
 				"endTime": "2:00p",
-				"reason": "staff meeting"
+				"reason": "staff training"
 			},
 			{
-				"startDate": "2026-12-24",
-				"endDate": "2026-12-24",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "Christmas Eve early closure"
-			},
-			{
-				"startDate": "2026-12-31",
-				"endDate": "2026-12-31",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "New Year's Eve early closure"
+				"startDate": "2027-02-25",
+				"endDate": "2027-02-25",
+				"startTime": "11:00a",
+				"endTime": "2:00p",
+				"reason": "staff training"
 			}
 		],
 		"programs": [
 			{
 				"programName": "Lap Swim",
-				"dayOfWeek": "Sunday",
-				"startTime": "8:30a",
-				"endTime": "11:00a",
-				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Sunday",
-				"startTime": "8:30a",
-				"endTime": "11:00a",
-				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Lap Swim",
-				"dayOfWeek": "Sunday",
-				"startTime": "12:30p",
-				"endTime": "2:00p",
-				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Sunday",
-				"startTime": "12:30p",
-				"endTime": "2:00p",
-				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Sunday",
-				"startTime": "2:30p",
-				"endTime": "4:30p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Lap Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -136,11 +57,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Senior /Therapy Swim",
@@ -148,23 +65,15 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Senior /Therapy Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
-				"programName": "Self-Guided Exercise",
+				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Self-Guided Exercise (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
@@ -172,11 +81,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Water Exercise-Instructor Led",
@@ -184,59 +89,31 @@
 				"startTime": "11:30a",
 				"endTime": "12:30p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Water Exercise-Instructor Led (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "2:00p",
-				"endTime": "3:30p",
+				"endTime": "3:45p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "2:00p",
-				"endTime": "3:30p",
+				"endTime": "3:45p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
-				"programName": "Youth Lap Swim",
+				"programName": "Learn To Swim/Swi m Team",
 				"dayOfWeek": "Monday",
-				"startTime": "3:45p",
-				"endTime": "5:00p",
+				"startTime": "4:00p",
+				"endTime": "5:15p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Youth Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Monday",
-				"startTime": "3:45p",
-				"endTime": "5:00p",
-				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -244,11 +121,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -256,11 +129,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
@@ -268,11 +137,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -280,11 +145,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Senior /Therapy Swim",
@@ -292,11 +153,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Senior /Therapy Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -304,11 +161,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
@@ -316,23 +169,15 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
-				"programName": "Water Exercise-Instructor Led",
+				"programName": "Water Exercise-Instructor-Led",
 				"dayOfWeek": "Tuesday",
 				"startTime": "11:15a",
 				"endTime": "12:15p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Water Exercise-Instructor Led (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
@@ -340,11 +185,7 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -352,35 +193,15 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
-				"programName": "Youth Lap Swim",
+				"programName": "Learn To Swim/Swi m Team",
 				"dayOfWeek": "Tuesday",
 				"startTime": "3:45p",
-				"endTime": "5:00p",
+				"endTime": "5:30p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Youth Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Tuesday",
-				"startTime": "3:45p",
-				"endTime": "5:00p",
-				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Masters)",
@@ -388,11 +209,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Masters)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -400,11 +217,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -412,11 +225,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Senior /Therapy Swim",
@@ -424,11 +233,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Senior /Therapy Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Self-Guided Exercise",
@@ -436,11 +241,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Self-Guided Exercise (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
@@ -448,11 +249,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -460,47 +257,23 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
-				"programName": "Rec/Family Swim",
+				"programName": "Rec/Family Swim School Groups",
 				"dayOfWeek": "Wednesday",
 				"startTime": "2:00p",
-				"endTime": "3:30p",
+				"endTime": "3:45p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Youth Lap Swim",
+				"programName": "Learn To Swim/Swi m Team",
 				"dayOfWeek": "Wednesday",
-				"startTime": "3:45p",
-				"endTime": "5:00p",
+				"startTime": "4:00p",
+				"endTime": "5:15p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Youth Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Wednesday",
-				"startTime": "3:45p",
-				"endTime": "5:00p",
-				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -508,11 +281,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -520,11 +289,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
@@ -532,11 +297,7 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -544,35 +305,23 @@
 				"startTime": "7:00a",
 				"endTime": "8:45a",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Senior /Therapy Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "9:00a",
 				"endTime": "10:45a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior /Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"lanes": 2,
+				"notes": "Main Pool-2 Lanes"
 			},
 			{
-				"programName": "Deep Water Exercise",
+				"programName": "Deep Water Exercise-",
 				"dayOfWeek": "Thursday",
 				"startTime": "9:30a",
 				"endTime": "10:30a",
 				"lanes": 1,
-				"notes": "Main Pool",
-				"programNameOriginal": "Deep Water Exercise-(Main Pool-1 Lane)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool-1 Lane"
 			},
 			{
 				"programName": "Lap Swim",
@@ -580,11 +329,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -592,11 +337,7 @@
 				"startTime": "11:00a",
 				"endTime": "1:00p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
 				"programName": "Lap Swim",
@@ -604,11 +345,7 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Main Pool"
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -616,35 +353,15 @@
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "Small Pool"
 			},
 			{
-				"programName": "Youth Lap Swim",
+				"programName": "Learn To Swim/Swi m Team",
 				"dayOfWeek": "Thursday",
 				"startTime": "3:45p",
-				"endTime": "5:00p",
+				"endTime": "5:30p",
 				"lanes": null,
-				"notes": "Main Pool",
-				"programNameOriginal": "Youth Lap Swim (Main Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Rec/Family Swim",
-				"dayOfWeek": "Thursday",
-				"startTime": "3:45p",
-				"endTime": "5:00p",
-				"lanes": null,
-				"notes": "Small Pool",
-				"programNameOriginal": "Rec/Family Swim (Small Pool)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Masters)",
@@ -652,11 +369,47 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Masters)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Sunday",
+				"startTime": "8:30a",
+				"endTime": "10:30a",
+				"lanes": null,
+				"notes": "Main Pool"
+			},
+			{
+				"programName": "Learn To Swim",
+				"dayOfWeek": "Sunday",
+				"startTime": "9:00a",
+				"endTime": "11:45a",
+				"lanes": null,
+				"notes": "Small Pool"
+			},
+			{
+				"programName": "Lap Swim",
+				"dayOfWeek": "Sunday",
+				"startTime": "12:30p",
+				"endTime": "2:00p",
+				"lanes": null,
+				"notes": "Main Pool"
+			},
+			{
+				"programName": "Rec/Family Swim",
+				"dayOfWeek": "Sunday",
+				"startTime": "12:30p",
+				"endTime": "2:00p",
+				"lanes": null,
+				"notes": "Small Pool"
+			},
+			{
+				"programName": "Rec/Family Swim",
+				"dayOfWeek": "Sunday",
+				"startTime": "2:30p",
+				"endTime": "4:30p",
+				"lanes": null,
+				"notes": null
 			}
 		]
 	}

@@ -6,61 +6,43 @@
 		"shortName": "Sava",
 		"address": "2695 19th Ave, San Francisco, CA 94116",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Sava-Pool-220",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30664",
-		"scheduleSeason": "Winter Holiday 2026",
-		"scheduleStartDate": "2025-12-22",
-		"scheduleEndDate": "2026-01-02",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30758",
+		"scheduleSeason": "WINTER 2027",
+		"scheduleStartDate": "2027-01-05",
+		"scheduleEndDate": "2027-03-13",
 		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2025-12-24",
-				"endDate": "2025-12-24",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "Christmas Eve"
-			},
-			{
-				"startDate": "2025-12-31",
-				"endDate": "2025-12-31",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "New Year's Eve"
-			},
-			{
-				"startDate": "2025-12-25",
-				"endDate": "2025-12-25",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Christmas"
-			},
-			{
-				"startDate": "2026-01-01",
-				"endDate": "2026-01-01",
-				"startTime": null,
-				"endTime": null,
-				"reason": "New Year's Day"
-			},
-			{
-				"startDate": "2025-12-24",
-				"endDate": "2025-12-24",
+				"startDate": "2027-01-28",
+				"endDate": "2027-01-28",
 				"startTime": "12:00p",
 				"endTime": "2:00p",
 				"reason": "staff training"
+			},
+			{
+				"startDate": "2027-02-25",
+				"endDate": "2027-02-25",
+				"startTime": "12:00p",
+				"endTime": "2:00p",
+				"reason": "staff training"
+			},
+			{
+				"startDate": "2027-03-13",
+				"endDate": "2027-03-13",
+				"startTime": "8:00a",
+				"endTime": "12:00p",
+				"reason": "All city pools closed"
 			}
 		],
 		"programs": [
 			{
-				"programName": "Lap Swim",
+				"programName": "SFUSD",
 				"dayOfWeek": "Tuesday",
 				"startTime": "7:30a",
 				"endTime": "9:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior/ Therapy Swim",
@@ -68,35 +50,23 @@
 				"startTime": "9:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "12:00p",
-				"endTime": "2:30p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Family Swim",
+				"programName": "SFUSD",
 				"dayOfWeek": "Tuesday",
-				"startTime": "3:00p",
-				"endTime": "5:00p",
+				"startTime": "4:00p",
+				"endTime": "6:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rental (Youth Teams)",
@@ -104,11 +74,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rental (Youth Teams)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Special Olympics",
@@ -116,11 +82,7 @@
 				"startTime": "7:00p",
 				"endTime": "8:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Special Olympics",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -128,11 +90,7 @@
 				"startTime": "6:30a",
 				"endTime": "9:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior/ Therapy Swim",
@@ -140,47 +98,39 @@
 				"startTime": "9:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Wednesday",
 				"startTime": "12:00p",
-				"endTime": "2:00p",
+				"endTime": "2:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Swim Lessons",
 				"dayOfWeek": "Wednesday",
-				"startTime": "2:30p",
-				"endTime": "5:30p",
-				"lanes": 4,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (4 Lanes)/",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"startTime": "3:00p",
+				"endTime": "4:10p",
+				"lanes": null,
+				"notes": null
 			},
 			{
-				"programName": "Family Swim",
+				"programName": "SFUSD",
 				"dayOfWeek": "Wednesday",
-				"startTime": "2:30p",
-				"endTime": "5:30p",
+				"startTime": "4:00p",
+				"endTime": "6:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Adult Swim Lessons",
+				"dayOfWeek": "Wednesday",
+				"startTime": "5:30p",
+				"endTime": "6:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rental (Masters)",
@@ -188,11 +138,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rental (Masters)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -200,23 +146,15 @@
 				"startTime": "7:00p",
 				"endTime": "8:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "SFUSD",
 				"dayOfWeek": "Thursday",
 				"startTime": "7:30a",
 				"endTime": "9:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior/ Therapy Swim",
@@ -224,35 +162,23 @@
 				"startTime": "10:00a",
 				"endTime": "12:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "12:30p",
-				"endTime": "3:00p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "CLOSED12/24 FOR STAFF TRAINING",
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": "CLOSED 1/28 & 2/25 FOR STAFF TRAINING"
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "SFUSD",
 				"dayOfWeek": "Thursday",
-				"startTime": "3:30p",
-				"endTime": "5:30p",
+				"startTime": "4:00p",
+				"endTime": "6:00p",
 				"lanes": null,
-				"notes": "Starts at 2:30 p.m. on the 4th Thursday of the month after staff training",
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rental (Youth Teams)",
@@ -260,11 +186,7 @@
 				"startTime": "5:30p",
 				"endTime": "7:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rental (Youth Teams)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -272,11 +194,7 @@
 				"startTime": "6:30a",
 				"endTime": "9:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior/ Therapy Swim",
@@ -284,107 +202,55 @@
 				"startTime": "9:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/ Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Parent Child Swim Lessons",
+				"dayOfWeek": "Friday",
+				"startTime": "11:00a",
+				"endTime": "11:30a",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Friday",
 				"startTime": "12:00p",
-				"endTime": "3:00p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "SFUSD",
 				"dayOfWeek": "Friday",
-				"startTime": "3:30p",
-				"endTime": "5:00p",
-				"lanes": 4,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (4 Lanes)/",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"startTime": "3:00p",
+				"endTime": "6:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Family Swim",
 				"dayOfWeek": "Friday",
-				"startTime": "3:30p",
-				"endTime": "5:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Family Swim",
-				"dayOfWeek": "Friday",
-				"startTime": "5:30p",
+				"startTime": "6:30p",
 				"endTime": "7:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Saturday",
 				"startTime": "9:00a",
-				"endTime": "11:00a",
+				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Family Swim",
-				"dayOfWeek": "Saturday",
-				"startTime": "11:30a",
-				"endTime": "1:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Family Swim",
-				"dayOfWeek": "Saturday",
-				"startTime": "1:30p",
-				"endTime": "3:00p",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Lap Swim",
 				"dayOfWeek": "Saturday",
 				"startTime": "3:30p",
 				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			}
 		]
 	}

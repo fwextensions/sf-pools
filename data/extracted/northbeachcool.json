@@ -2,45 +2,23 @@
 	{
 		"id": "north-beach-aquatics-center-cool-pool",
 		"name": "North Beach Aquatics Center - Cool Pool",
-		"nameTitle": "North Beach Aquatics Center - Cool Pool",
-		"shortName": "North Beach Pool (Cool)",
-		"address": "661 Lombard Street, San Francisco, CA 94133",
+		"nameTitle": "North Beach Pool (Cool)",
+		"shortName": "North Beach Pool",
+		"address": "661 Lombard Street, San Francisco, CA",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/North-Beach-Pool-218",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30661",
-		"scheduleLastUpdated": null,
-		"scheduleSeason": "WINTER HOLIDAY 2026",
-		"scheduleStartDate": "2026-12-15",
-		"scheduleEndDate": "2027-01-02",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30755",
+		"scheduleSeason": "WINTER 2027",
+		"scheduleStartDate": "2027-01-05",
+		"scheduleEndDate": "2027-03-13",
 		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2026-12-24",
-				"endDate": "2026-12-24",
-				"startTime": "5:00p",
-				"endTime": null,
-				"reason": "Christmas Eve"
-			},
-			{
-				"startDate": "2026-12-31",
-				"endDate": "2026-12-31",
-				"startTime": "5:00p",
-				"endTime": null,
-				"reason": "New Year's Eve"
-			},
-			{
-				"startDate": "2026-12-25",
-				"endDate": "2026-12-25",
-				"startTime": null,
-				"endTime": null,
-				"reason": "Christmas"
-			},
-			{
-				"startDate": "2027-01-01",
-				"endDate": "2027-01-01",
-				"startTime": null,
-				"endTime": null,
-				"reason": "New Year's Day"
+				"startDate": "2027-03-13",
+				"endDate": "2027-03-13",
+				"startTime": "9:00a",
+				"endTime": "12:00p",
+				"reason": "Aquatics In-service Training"
 			}
 		],
 		"programs": [
@@ -50,47 +28,39 @@
 				"startTime": "7:30a",
 				"endTime": "10:15a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "10:15a",
-				"endTime": "12:00p",
+				"endTime": "12:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "12:30p",
-				"endTime": "3:00p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Swim Team",
+				"dayOfWeek": "Tuesday",
+				"startTime": "4:00p",
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
-				"startTime": "3:30p",
+				"startTime": "5:30p",
 				"endTime": "6:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -98,35 +68,15 @@
 				"startTime": "9:00a",
 				"endTime": "10:15a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "SFUSD- (12/16)",
+				"programName": "SFUSD",
 				"dayOfWeek": "Wednesday",
 				"startTime": "10:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "SFUSD- (12/16)",
-				"programNameCanonical": "SFUSD",
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Lap Swim (12/23 & 12/30)",
-				"dayOfWeek": "Wednesday",
-				"startTime": "10:30a",
-				"endTime": "11:30a",
-				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim (12/23 & 12/30)",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -134,23 +84,23 @@
 				"startTime": "11:45a",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Swim Team",
+				"dayOfWeek": "Wednesday",
+				"startTime": "4:00p",
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Wednesday",
-				"startTime": "3:30p",
+				"startTime": "5:30p",
 				"endTime": "6:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -158,11 +108,7 @@
 				"startTime": "7:30a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -170,11 +116,7 @@
 				"startTime": "11:00a",
 				"endTime": "2:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -182,23 +124,23 @@
 				"startTime": "2:15p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": "CLOSED 12/24",
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": "CLOSED 1/28 & 2/25"
+			},
+			{
+				"programName": "Swim Team",
+				"dayOfWeek": "Thursday",
+				"startTime": "4:00p",
+				"endTime": "5:30p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
-				"startTime": "3:30p",
+				"startTime": "5:30p",
 				"endTime": "6:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -206,11 +148,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:15a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "SFUSD",
@@ -218,11 +156,7 @@
 				"startTime": "10:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "SFUSD",
-				"programNameCanonical": "SFUSD",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -230,35 +164,31 @@
 				"startTime": "11:45a",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Friday",
+				"startTime": "3:45p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Friday",
-				"startTime": "3:30p",
+				"startTime": "5:30p",
 				"endTime": "7:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Learn to Swim",
 				"dayOfWeek": "Saturday",
 				"startTime": "9:00a",
 				"endTime": "11:00a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -266,11 +196,7 @@
 				"startTime": "12:00p",
 				"endTime": "1:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -278,11 +204,7 @@
 				"startTime": "1:45p",
 				"endTime": "5:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": "Lap Swim",
-				"title": null,
-				"tags": null
+				"notes": null
 			}
 		]
 	}

@@ -6,54 +6,41 @@
 		"shortName": "Rossi",
 		"address": "600 Arguello Blvd, San Francisco",
 		"sfRecParkUrl": "https://sfrecpark.org/Facilities/Facility/Details/Rossi-Pool-219",
-		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30663",
-		"scheduleSeason": "Winter Holiday 2026",
-		"scheduleStartDate": "2026-12-13",
-		"scheduleEndDate": "2026-12-31",
+		"pdfScheduleUrl": "https://sfrecpark.org/DocumentCenter/View/30757",
+		"scheduleLastUpdated": null,
+		"scheduleSeason": "WINTER 2027",
+		"scheduleStartDate": "2027-01-04",
+		"scheduleEndDate": "2027-03-11",
 		"lanes": null,
 		"closure": null,
 		"scheduledClosures": [
 			{
-				"startDate": "2026-12-24",
-				"endDate": "2026-12-24",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "Christmas Eve early closure"
-			},
-			{
-				"startDate": "2026-12-31",
-				"endDate": "2026-12-31",
-				"startTime": "5:00p",
-				"endTime": "11:59p",
-				"reason": "New Year's Eve early closure"
-			},
-			{
-				"startDate": "2026-12-25",
-				"endDate": "2026-12-25",
+				"startDate": "2027-01-18",
+				"endDate": "2027-01-18",
 				"startTime": null,
 				"endTime": null,
-				"reason": "Christmas Day"
+				"reason": "Martin Luther King Jr. Day"
 			},
 			{
-				"startDate": "2027-01-01",
-				"endDate": "2027-01-01",
+				"startDate": "2027-02-15",
+				"endDate": "2027-02-15",
 				"startTime": null,
 				"endTime": null,
-				"reason": "New Year's Day"
+				"reason": "Presidents' Day"
 			},
 			{
-				"startDate": "2026-12-24",
-				"endDate": "2026-12-24",
+				"startDate": "2027-01-28",
+				"endDate": "2027-01-28",
 				"startTime": "12:00p",
 				"endTime": "2:00p",
 				"reason": "staff training"
 			},
 			{
-				"startDate": "2026-12-13",
-				"endDate": "2026-12-13",
-				"startTime": "9:00a",
-				"endTime": "9:30a",
-				"reason": "training"
+				"startDate": "2027-02-25",
+				"endDate": "2027-02-25",
+				"startTime": "12:00p",
+				"endTime": "2:00p",
+				"reason": "staff training"
 			}
 		],
 		"programs": [
@@ -61,13 +48,17 @@
 				"programName": "Lap Swim",
 				"dayOfWeek": "Sunday",
 				"startTime": "7:30a",
-				"endTime": "9:30a",
+				"endTime": "8:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Sunday",
+				"startTime": "9:00a",
+				"endTime": "11:00a",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Parent and Tot Swim",
@@ -75,11 +66,7 @@
 				"startTime": "11:00a",
 				"endTime": "12:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Parent and Tot Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -87,11 +74,7 @@
 				"startTime": "12:30p",
 				"endTime": "2:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Rec/Family Swim",
@@ -99,11 +82,7 @@
 				"startTime": "2:30p",
 				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -111,35 +90,15 @@
 				"startTime": "7:30a",
 				"endTime": "9:45a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Rec/Family Swim",
+				"programName": "Adult Lessons (Clinic)",
 				"dayOfWeek": "Monday",
-				"startTime": "10:15a",
+				"startTime": "10:00a",
 				"endTime": "11:30a",
-				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
-			},
-			{
-				"programName": "Lap Swim",
-				"dayOfWeek": "Monday",
-				"startTime": "10:15a",
-				"endTime": "11:30a",
-				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Senior/Therapy Swim",
@@ -147,23 +106,23 @@
 				"startTime": "12:00p",
 				"endTime": "1:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Monday",
 				"startTime": "1:45p",
-				"endTime": "3:45p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "SFUSD High School Swim",
+				"dayOfWeek": "Monday",
+				"startTime": "3:30p",
+				"endTime": "6:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Club)",
@@ -171,11 +130,7 @@
 				"startTime": "4:00p",
 				"endTime": "6:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Club)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -183,11 +138,7 @@
 				"startTime": "6:15p",
 				"endTime": "7:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -195,11 +146,7 @@
 				"startTime": "7:30a",
 				"endTime": "9:45a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior / Therapy Swim",
@@ -207,23 +154,31 @@
 				"startTime": "10:15a",
 				"endTime": "12:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior / Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Water Exercise (Instructor Lead)",
+				"dayOfWeek": "Tuesday",
+				"startTime": "11:00a",
+				"endTime": "12:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Tuesday",
 				"startTime": "12:30p",
-				"endTime": "3:45p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "SFUSD High School Swim",
+				"dayOfWeek": "Tuesday",
+				"startTime": "3:30p",
+				"endTime": "6:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Club)",
@@ -231,35 +186,23 @@
 				"startTime": "4:00p",
 				"endTime": "6:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Club)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (3)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "6:15p",
 				"endTime": "7:30p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Rec/Family Swim",
+				"programName": "Rec/Family Swim (3)",
 				"dayOfWeek": "Tuesday",
 				"startTime": "6:15p",
 				"endTime": "7:30p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior / Therapy Swim",
@@ -267,11 +210,7 @@
 				"startTime": "9:00a",
 				"endTime": "10:45a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior / Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -279,35 +218,31 @@
 				"startTime": "11:00a",
 				"endTime": "1:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Rec/Family Swim",
+				"programName": "Rec/Family Swim (3)",
 				"dayOfWeek": "Wednesday",
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (3)",
 				"dayOfWeek": "Wednesday",
 				"startTime": "2:00p",
 				"endTime": "3:30p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "SFUSD High School Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "3:30p",
+				"endTime": "6:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Club)",
@@ -315,11 +250,15 @@
 				"startTime": "4:00p",
 				"endTime": "6:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Club)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "Learn to Swim",
+				"dayOfWeek": "Wednesday",
+				"startTime": "3:45p",
+				"endTime": "4:15p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
@@ -327,11 +266,7 @@
 				"startTime": "7:30a",
 				"endTime": "9:45a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Senior/Therapy Swim",
@@ -339,11 +274,7 @@
 				"startTime": "10:15a",
 				"endTime": "12:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Senior/Therapy Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Water Exercise (Instructor Lead)",
@@ -351,23 +282,23 @@
 				"startTime": "10:30a",
 				"endTime": "11:30a",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Water Exercise (Instructor Lead)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
 				"programName": "Lap Swim",
 				"dayOfWeek": "Thursday",
 				"startTime": "12:30p",
-				"endTime": "3:45p",
+				"endTime": "3:30p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
+			},
+			{
+				"programName": "SFUSD High School Swim",
+				"dayOfWeek": "Thursday",
+				"startTime": "3:30p",
+				"endTime": "6:00p",
+				"lanes": null,
+				"notes": null
 			},
 			{
 				"programName": "Rentals (Club)",
@@ -375,35 +306,23 @@
 				"startTime": "4:00p",
 				"endTime": "6:00p",
 				"lanes": null,
-				"notes": null,
-				"programNameOriginal": "Rentals (Club)",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Lap Swim",
+				"programName": "Lap Swim (3)",
 				"dayOfWeek": "Thursday",
 				"startTime": "6:15p",
 				"endTime": "7:30p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Lap Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			},
 			{
-				"programName": "Rec/Family Swim",
+				"programName": "Rec/Family Swim (3)",
 				"dayOfWeek": "Thursday",
 				"startTime": "6:15p",
 				"endTime": "7:30p",
 				"lanes": 3,
-				"notes": null,
-				"programNameOriginal": "Rec/Family Swim",
-				"programNameCanonical": null,
-				"title": null,
-				"tags": null
+				"notes": null
 			}
 		]
 	}
