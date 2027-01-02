@@ -21,69 +21,101 @@ const MONTHS: Record<string, number> = {
 };
 
 // a month name or abbreviation followed by a day, with or without a space
-// ("Aug 18", "Sep26", "Sept 1", "December 12"), even run into the word before
-// it ("Aug16toDec10"). The day can't run into more digits, so "Dec 2026" isn't
-// read as Dec 20.
-const MONTH_DAY = /(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*(\d{1,2})(?!\d)/gi;
+// ("Aug 18", "Sep26", "Sept 1", "December 12", "JANUARY 5TH"), even run into
+// the word before it ("Aug16toDec10"), optionally followed by a second day in
+// the same month ("January 5-16", "Dec13-31"). A day can't run into more
+// digits, so "Dec 2026" isn't read as Dec 20.
+const MONTH_DAY = /(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*(\d{1,2})(?!\d)(?:st|nd|rd|th)?(?:\s*(?:-|–|—|to)\s*(\d{1,2})(?![\d:])(?:st|nd|rd|th)?(?![a-z]))?/gi;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** schedules go up weeks ahead but can stay listed for months after they end */
+const FUTURE_WEIGHT = 2;
 
 function iso(year: number, month: number, day: number): string {
 	return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+function daysBetween(from: string, to: string): number {
+	return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+}
+
 /**
  * Read a date range out of a schedule link's text, e.g.
  * "MLK Pool_Fall2026_pt2_Sep29_Dec 12" -> 2026-09-29..2026-12-12. Uses the
- * first and last month-day pair it finds. The year comes from the text when it
- * has one, otherwise from today; a range that wraps past December ends the
- * following year. Without a year, a range that would have ended more than half
- * a year ago is read as next year's: winter's "Jan06_Mar14" goes up in
- * December, and one that would start more than half a year out as last
- * year's: "Dec15_Jan2" is still listed in January. With a year, a range that
- * wraps past December and would start more than half a year out is read as
- * starting the year before, since a label's year can name the season's end.
- * Two-digit labels ("WinterHoliday26") aren't read as years. Returns null when the text doesn't name two dates.
+ * first and last dates it finds; a range that wraps past December ends the
+ * following year. Returns null when the text doesn't name two dates.
+ *
+ * The year in the text isn't used: the pools label seasons inconsistently
+ * ("Winter 26" for Jan-Mar 2026 one year and for Jan-Mar 2027 the next,
+ * "Winter Holiday 2026" for Dec 2026-Jan 2027, "WinterHolidays26" beside
+ * "Winter27"). Instead the range takes the year that puts it nearest today:
+ * covering today, else starting soonest or having ended most recently, with
+ * days ahead counting double, since a schedule goes up weeks before it starts
+ * but can stay listed for months after it ends.
  */
 export function parseLinkDateRange(text: string, today: string): LinkDateRange | null {
 	const dates: Array<{ month: number; day: number }> = [];
 	for (const m of text.matchAll(MONTH_DAY)) {
 		const month = MONTHS[m[1].slice(0, 3).toLowerCase()];
-		const day = Number(m[2]);
-		if (day >= 1 && day <= 31) dates.push({ month, day });
+		for (const raw of [m[2], m[3]]) {
+			const day = Number(raw);
+			if (raw && day >= 1 && day <= 31) dates.push({ month, day });
+		}
 	}
 	if (dates.length < 2) return null;
 
 	const first = dates[0];
 	const last = dates[dates.length - 1];
-	const yearMatch = text.match(/20\d\d/);
-	let startYear = yearMatch ? Number(yearMatch[0]) : Number(today.slice(0, 4));
-	const wraps = last.month < first.month;
-	if (!yearMatch && iso(startYear + (wraps ? 1 : 0), last.month, last.day) < monthsBefore(today, 6)) startYear++;
-	// and one that would start over half a year out is last year's: the
-	// holiday schedule's "Dec15_Jan2" is still up in January
-	else if (!yearMatch && iso(startYear, first.month, first.day) > monthsBefore(today, -6)) startYear--;
-	// a label's year can name either end of a Dec-Jan season ("Winter Holiday
-	// 2026" for Dec 2026-Jan 2027, "Winter 26" for Jan-Mar 2026); schedules go
-	// up weeks ahead, not months, so one starting over half a year out is last
-	// year's label on this winter
-	if (yearMatch && wraps && iso(startYear, first.month, first.day) > monthsBefore(today, -6)) startYear--;
-	const endYear = wraps ? startYear + 1 : startYear;
+	const wraps = last.month < first.month || (last.month === first.month && last.day < first.day);
+	const year = Number(today.slice(0, 4));
+	const distance = ({ start, end }: LinkDateRange) =>
+		today < start ? daysBetween(today, start) * FUTURE_WEIGHT : today > end ? daysBetween(end, today) : 0;
 
-	return {
-		start: iso(startYear, first.month, first.day),
-		end: iso(endYear, last.month, last.day),
-	};
-}
-
-function monthsBefore(date: string, months: number): string {
-	const d = new Date(`${date}T00:00:00Z`);
-	d.setUTCMonth(d.getUTCMonth() - months);
-	return d.toISOString().slice(0, 10);
+	let best: LinkDateRange | null = null;
+	for (const startYear of [year - 1, year, year + 1]) {
+		const range = {
+			start: iso(startYear, first.month, first.day),
+			end: iso(wraps ? startYear + 1 : startYear, last.month, last.day),
+		};
+		if (!best || distance(range) < distance(best)) best = range;
+	}
+	return best;
 }
 
 /** the DocumentCenter id in a link's href; the site numbers uploads in order */
 function documentId(href: string): number {
 	const m = href.match(/\/DocumentCenter\/View\/(\d+)/i);
 	return m ? Number(m[1]) : -1;
+}
+
+/**
+ * Give links whose text names no dates the dates printed in their PDF's
+ * title, which `readTitle` fetches: Balboa's "Winter Holiday Schedule 2026"
+ * link says nothing of December 15-January 2, but its PDF does. A link
+ * whose title can't be read is left as it is.
+ */
+export async function withTitleDates<T extends ScheduleLink>(
+	links: T[],
+	today: string,
+	readTitle: (href: string) => Promise<string>
+): Promise<T[]> {
+	if (links.every((link) => parseLinkDateRange(link.text, today))) return links;
+	return Promise.all(
+		links.map(async (link) => {
+			if (parseLinkDateRange(link.text, today)) return link;
+			const title = await readTitle(link.href).catch(() => "");
+			return parseLinkDateRange(title, today) ? { ...link, text: `${link.text} (${title})`.trim() } : link;
+		})
+	);
+}
+
+/**
+ * Drop links to the deck rules, which share the Documents row with the
+ * schedules on most facility pages.
+ */
+export function withoutRules<T extends ScheduleLink>(links: T[]): T[] {
+	return links.filter((link) => !/rules/i.test(link.href));
 }
 
 /**

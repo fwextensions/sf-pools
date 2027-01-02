@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { buildDayCells, formatDayCells, parseTimeRanges, parseUntilNotes, type TextLine } from "./pdf-table";
+import { buildDayCells, formatDayCells, parseTimeRanges, parseUntilNotes, readPdfTitle, type TextLine } from "./pdf-table";
 
 const h = (hour: number, minute = 0) => hour * 60 + minute;
 
@@ -92,5 +92,22 @@ describe("buildDayCells", () => {
 
 	it("returns null when there is no weekday header row", () => {
 		expect(buildDayCells([line(100, 0, "6SULQJ"), line(100, 1, "Lap Swim 7:00am-8:00am")])).toBeNull();
+	});
+});
+
+describe("readPdfTitle", () => {
+	it("reads the text above the weekday header", () => {
+		expect(readPdfTitle([
+			line(100, -2, "BALBOA POOL WINTER HOLIDAY 2026 SCHEDULE"),
+			line(300, -2, "(December 15-January 2)"),
+			line(100, 0, "TUESDAY"),
+			line(200, 0, "WEDNESDAY"),
+			line(300, 0, "THURSDAY"),
+			line(100, 2, "Lap Swim 7:00am-8:00am"),
+		])).toBe("BALBOA POOL WINTER HOLIDAY 2026 SCHEDULE (December 15-January 2)");
+	});
+
+	it("is empty without a header row", () => {
+		expect(readPdfTitle([line(100, -2, "Facility Rules"), line(100, 0, "No running")])).toBe("");
 	});
 });
