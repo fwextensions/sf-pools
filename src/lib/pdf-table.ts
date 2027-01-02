@@ -189,7 +189,13 @@ export function buildDayCells(lines: TextLine[]): DayCell[] | null {
 			let pending: string[] = [];
 			for (const line of column) {
 				pending.push(line.text.trim());
-				const times = parseTimeRanges(line.text);
+				let times = parseTimeRanges(line.text);
+				// a range broken after its dash ("4:30pm-" over "5:00pm") ends on
+				// the line that finishes it
+				const previous = pending.at(-2);
+				if (times.length === 0 && previous && /\d\s*(?:[ap]\.?\s?m\.?)?\s*[-‐-―−]$/i.test(previous)) {
+					times = parseTimeRanges(`${previous} ${line.text}`);
+				}
 				if (times.length === 0) continue;
 				const text = normalizeText(pending.join(" "));
 				cells.push({ day, text, times, untils: parseUntilNotes(text) });

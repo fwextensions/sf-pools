@@ -4385,6 +4385,22 @@
 				]
 			},
 			{
+				"programName": "Swim Lessons (General/Youth/Community)",
+				"dayOfWeek": "Friday",
+				"startTime": "4:30p",
+				"endTime": "5:00p",
+				"lanes": null,
+				"notes": null,
+				"programNameOriginal": "Learn to Swim",
+				"programNameCanonical": "Swim Lessons (General/Youth/Community)",
+				"title": "Learn to Swim",
+				"tags": [
+					"access:registration",
+					"activity:lessons",
+					"program:kids-lessons"
+				]
+			},
+			{
 				"programName": "Family Swim",
 				"dayOfWeek": "Friday",
 				"startTime": "5:30p",

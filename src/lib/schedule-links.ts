@@ -37,9 +37,11 @@ function iso(year: number, month: number, day: number): string {
  * has one, otherwise from today; a range that wraps past December ends the
  * following year. Without a year, a range that would have ended more than half
  * a year ago is read as next year's: winter's "Jan06_Mar14" goes up in
- * December. A range that wraps past December and would start more than half
- * a year out is read as starting the year before, since a label's year can
- * name the season's end. Returns null when the text doesn't name two dates.
+ * December, and one that would start more than half a year out as last
+ * year's: "Dec15_Jan2" is still listed in January. With a year, a range that
+ * wraps past December and would start more than half a year out is read as
+ * starting the year before, since a label's year can name the season's end.
+ * Two-digit labels ("WinterHoliday26") aren't read as years. Returns null when the text doesn't name two dates.
  */
 export function parseLinkDateRange(text: string, today: string): LinkDateRange | null {
 	const dates: Array<{ month: number; day: number }> = [];
@@ -56,6 +58,9 @@ export function parseLinkDateRange(text: string, today: string): LinkDateRange |
 	let startYear = yearMatch ? Number(yearMatch[0]) : Number(today.slice(0, 4));
 	const wraps = last.month < first.month;
 	if (!yearMatch && iso(startYear + (wraps ? 1 : 0), last.month, last.day) < monthsBefore(today, 6)) startYear++;
+	// and one that would start over half a year out is last year's: the
+	// holiday schedule's "Dec15_Jan2" is still up in January
+	else if (!yearMatch && iso(startYear, first.month, first.day) > monthsBefore(today, -6)) startYear--;
 	// a label's year can name either end of a Dec-Jan season ("Winter Holiday
 	// 2026" for Dec 2026-Jan 2027, "Winter 26" for Jan-Mar 2026); schedules go
 	// up weeks ahead, not months, so one starting over half a year out is last

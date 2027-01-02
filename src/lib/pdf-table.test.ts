@@ -71,6 +71,20 @@ describe("buildDayCells", () => {
 		].join("\n"));
 	});
 
+	it("finishes a range broken after its dash on the next line", () => {
+		// North Beach warm pool, winter 2027: "Learn to Swim 4:30pm-" over "5:00pm"
+		const cells = buildDayCells([
+			...header,
+			line(100, 2, "Learn to Swim 4:30pm-"),
+			line(100, 3, "5:00pm"),
+			line(100, 5, "Rec/Family Swim"),
+			line(100, 6, "5:30pm-7:00pm"),
+		])!;
+		expect(formatDayCells(cells)).toBe([
+			"Tuesday: Learn to Swim 4:30pm- 5:00pm | Rec/Family Swim 5:30pm-7:00pm",
+		].join("\n"));
+	});
+
 	it("ignores text outside the table's columns", () => {
 		const cells = buildDayCells([...header, line(500, 2, "Notes"), line(500, 3, "Closed 9am-1pm")])!;
 		expect(cells).toEqual([]);
