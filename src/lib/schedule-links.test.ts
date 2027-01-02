@@ -23,29 +23,44 @@ describe("parseLinkDateRange", () => {
 		expect(parseLinkDateRange("Winter Dec 2026 to Feb 2027", today)).toBeNull();
 	});
 
-	it("takes the year from today when the text has none, and wraps past December", () => {
+	it("wraps a range past December into the next year", () => {
 		expect(parseLinkDateRange("Winter Dec 15 - Mar 1", "2026-11-20")).toEqual({ start: "2026-12-15", end: "2027-03-01" });
 	});
 
-	it("reads a yearless range that ended long ago as next year's", () => {
+	it("reads a second day in the same month", () => {
+		expect(parseLinkDateRange("2027 Balboa Pool Winter Schedule January 5-16", "2027-01-01")).toEqual({ start: "2027-01-05", end: "2027-01-16" });
+		expect(parseLinkDateRange("Rossi_WinterHoliday26_Dec13-31", "2026-12-10")).toEqual({ start: "2026-12-13", end: "2026-12-31" });
+		expect(parseLinkDateRange("Sava Pool (January 5th - 16th)", "2027-01-01")).toEqual({ start: "2027-01-05", end: "2027-01-16" });
+	});
+
+	it("picks the year that puts the range nearest today, whatever the label says", () => {
 		// posted in December for January
 		expect(parseLinkDateRange("MLK_Winter26_Jan06_Mar14_FINAL", "2025-12-17")).toEqual({ start: "2026-01-06", end: "2026-03-14" });
 		// a part that ended last week is still this year's
 		expect(parseLinkDateRange("Mission_Pool_Aug18_toOct17", "2026-10-25")).toEqual({ start: "2026-08-18", end: "2026-10-17" });
-	});
-
-	it("reads a yearless range that would start over half a year out as last year's", () => {
-		// the holiday schedules were still listed on 2027-01-01, beside winter's
-		expect(parseLinkDateRange("Coffman Pool_WinterHolidays26_Dec15_Jan2 (1)", "2027-01-01")).toEqual({ start: "2026-12-15", end: "2027-01-02" });
-		expect(parseLinkDateRange("GARFIELD POOL_WINTER HOLIDAY 26_ Dec13-Dec31", "2027-01-01")).toEqual({ start: "2026-12-13", end: "2026-12-31" });
-		expect(parseLinkDateRange("Coffman Pool Winter 2027 Jan5_Mar13 (1)", "2027-01-01")).toEqual({ start: "2027-01-05", end: "2027-03-13" });
-	});
-
-	it("reads a label's year as either end of a Dec-Jan season", () => {
-		// posted in Dec 2026 for Dec 2026-Jan 2027
+		// and so is one that ended months ago, rather than next year's
+		expect(parseLinkDateRange("Mission_Pool_Aug18_toOct17", "2027-03-01")).toEqual({ start: "2026-08-18", end: "2026-10-17" });
+		// "Winter Holiday 2026" named for the year it starts in, and the year it ends in
 		expect(parseLinkDateRange("Hamilton Winter Holiday 2026 (Dec 15-Jan 2)", "2026-12-10")).toEqual({ start: "2026-12-15", end: "2027-01-02" });
-		// posted in Dec 2025, named for the year it ends in
 		expect(parseLinkDateRange("Hamilton Winter Holiday 2026 (Dec 15-Jan 2)", "2025-12-10")).toEqual({ start: "2025-12-15", end: "2026-01-02" });
+		// "Winter 26" for Jan-Mar 2026 in Jan 2026, and for Jan-Mar 2027 in Jan 2027
+		expect(parseLinkDateRange("BALBOA POOL WINTER 26 Jan20_Mar14", "2026-01-10")).toEqual({ start: "2026-01-20", end: "2026-03-14" });
+		expect(parseLinkDateRange("Sava_Pool_Winter_26_Jan5_Mar13", "2027-01-01")).toEqual({ start: "2027-01-05", end: "2027-03-13" });
+	});
+
+	it("reads the facility pages' link texts of 2027-01-01", () => {
+		const today = "2027-01-01";
+		expect(parseLinkDateRange("Coffman Pool_WinterHolidays26_Dec15_Jan2 (1)", today)).toEqual({ start: "2026-12-15", end: "2027-01-02" });
+		expect(parseLinkDateRange("GARFIELD POOL_WINTER HOLIDAY 26_ Dec13-Dec31", today)).toEqual({ start: "2026-12-13", end: "2026-12-31" });
+		expect(parseLinkDateRange("GARFIELD POOL_WINTER 27_ Jan4-Mar11 (1)", today)).toEqual({ start: "2027-01-04", end: "2027-03-11" });
+		expect(parseLinkDateRange("HamiltonPool_WinterHoliday26_ Dec15toJan2", today)).toEqual({ start: "2026-12-15", end: "2027-01-02" });
+		expect(parseLinkDateRange("Hamilton Pool _ Winter 27 _ Jan 5 to Mar 13", today)).toEqual({ start: "2027-01-05", end: "2027-03-13" });
+		expect(parseLinkDateRange("NB Pool_WINTERHOLIDAY26_DEC15_JAN2_ COOL POOL", today)).toEqual({ start: "2026-12-15", end: "2027-01-02" });
+		expect(parseLinkDateRange("NB Pool_Winter2027_Jan5_Mar13_ WARM POOL    (1)", today)).toEqual({ start: "2027-01-05", end: "2027-03-13" });
+		expect(parseLinkDateRange("Rossi_WinterHoliday26_Dec13-31", today)).toEqual({ start: "2026-12-13", end: "2026-12-31" });
+		expect(parseLinkDateRange("Rossi_Winter27__January4-March11", today)).toEqual({ start: "2027-01-04", end: "2027-03-11" });
+		expect(parseLinkDateRange("Sava_Pool_WinterHoliday26_Dec5-Jan2 (1)", today)).toEqual({ start: "2026-12-05", end: "2027-01-02" });
+		expect(parseLinkDateRange("Balboa Winter Holiday Schedule 2026", today)).toBeNull();
 	});
 
 	it("returns null without two dates", () => {
