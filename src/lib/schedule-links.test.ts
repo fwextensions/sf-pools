@@ -34,6 +34,13 @@ describe("parseLinkDateRange", () => {
 		expect(parseLinkDateRange("Mission_Pool_Aug18_toOct17", "2026-10-25")).toEqual({ start: "2026-08-18", end: "2026-10-17" });
 	});
 
+	it("reads a yearless range that would start over half a year out as last year's", () => {
+		// the holiday schedules were still listed on 2027-01-01, beside winter's
+		expect(parseLinkDateRange("Coffman Pool_WinterHolidays26_Dec15_Jan2 (1)", "2027-01-01")).toEqual({ start: "2026-12-15", end: "2027-01-02" });
+		expect(parseLinkDateRange("GARFIELD POOL_WINTER HOLIDAY 26_ Dec13-Dec31", "2027-01-01")).toEqual({ start: "2026-12-13", end: "2026-12-31" });
+		expect(parseLinkDateRange("Coffman Pool Winter 2027 Jan5_Mar13 (1)", "2027-01-01")).toEqual({ start: "2027-01-05", end: "2027-03-13" });
+	});
+
 	it("reads a label's year as either end of a Dec-Jan season", () => {
 		// posted in Dec 2026 for Dec 2026-Jan 2027
 		expect(parseLinkDateRange("Hamilton Winter Holiday 2026 (Dec 15-Jan 2)", "2026-12-10")).toEqual({ start: "2026-12-15", end: "2027-01-02" });
@@ -69,6 +76,15 @@ describe("pickCurrentScheduleLink", () => {
 
 	it("doesn't depend on the order the page lists them in", () => {
 		expect(pickCurrentScheduleLink([MLK_PT2, MLK_PT1], "2026-09-01")).toBe(MLK_PT1);
+	});
+
+	it("keeps the holiday schedule current until winter starts", () => {
+		const holiday = { href: "https://sfrecpark.org/DocumentCenter/View/30658", text: "Coffman Pool_WinterHolidays26_Dec15_Jan2 (1)" };
+		const winter = { href: "https://sfrecpark.org/DocumentCenter/View/30752", text: "Coffman Pool Winter 2027 Jan5_Mar13 (1)" };
+		expect(pickCurrentScheduleLink([holiday, winter], "2027-01-01")).toBe(holiday);
+		expect(pickUpcomingScheduleLink([holiday, winter], holiday, "2027-01-01")?.link).toBe(winter);
+		expect(pickCurrentScheduleLink([holiday, winter], "2027-01-08")).toBe(winter);
+		expect(pickUpcomingScheduleLink([holiday, winter], winter, "2027-01-08")).toBeNull();
 	});
 
 	it("picks the newest upload when any link has no readable dates", () => {
