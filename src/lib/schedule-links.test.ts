@@ -1,5 +1,5 @@
-import { describe, it, expect } from "@jest/globals";
-import { parseLinkDateRange, pickCurrentScheduleLink, pickUpcomingScheduleLink } from "./schedule-links";
+import { describe, it, expect, jest } from "@jest/globals";
+import { parseLinkDateRange, pickCurrentScheduleLink, pickUpcomingScheduleLink, withTitleDates, withoutRules } from "./schedule-links";
 
 // link texts as they appeared on the facility pages, 2026-10-06
 const MLK_PT1 = { href: "https://sfrecpark.org/DocumentCenter/View/29802", text: "MLK Pool_Fall2026_pt1_Aug 18_Sep26" };
@@ -147,5 +147,34 @@ describe("pickUpcomingScheduleLink", () => {
 	it("has none when any link has no readable dates", () => {
 		const undated = { href: "https://sfrecpark.org/DocumentCenter/View/30300", text: "MLK Pool Winter" };
 		expect(pickUpcomingScheduleLink([MLK_PT1, MLK_PT2, undated], MLK_PT1, "2026-09-01")).toBeNull();
+	});
+});
+
+describe("withTitleDates", () => {
+	// Balboa's Documents row on 2027-01-01
+	const holiday = { href: "https://sfrecpark.org/DocumentCenter/View/30649", text: "Balboa Winter Holiday Schedule 2026" };
+	const winter = { href: "https://sfrecpark.org/DocumentCenter/View/30759", text: "2027 Balboa Pool Winter Schedule January 5-16" };
+	const rules = { href: "https://sfrecpark.org/DocumentCenter/View/19018/Facility--deck-rules-in-English", text: "" };
+	const titles: Record<string, string> = {
+		[holiday.href]: "BALBOA POOL WINTER HOLIDAY 2026 SCHEDULE (December 15-January 2)",
+	};
+	const readTitle = async (href: string) => titles[href] ?? "";
+
+	it("dates a link from its PDF's title, so the right schedule is current", async () => {
+		const links = await withTitleDates(withoutRules([holiday, winter, rules]), "2027-01-01", readTitle);
+		expect(links.map((l) => l.href)).toEqual([holiday.href, winter.href]);
+		expect(pickCurrentScheduleLink(links, "2027-01-01")?.href).toBe(holiday.href);
+		expect(pickUpcomingScheduleLink(links, links[0], "2027-01-01")?.link.href).toBe(winter.href);
+	});
+
+	it("reads no PDF when every link is dated", async () => {
+		const read = jest.fn(readTitle);
+		await withTitleDates([winter], "2027-01-01", read);
+		expect(read).not.toHaveBeenCalled();
+	});
+
+	it("leaves a link whose title can't be read", async () => {
+		const links = await withTitleDates([holiday, winter], "2027-01-01", async () => { throw new Error("offline"); });
+		expect(links[0]).toBe(holiday);
 	});
 });

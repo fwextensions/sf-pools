@@ -90,6 +90,35 @@ function documentId(href: string): number {
 }
 
 /**
+ * Give links whose text names no dates the dates printed in their PDF's
+ * title, which `readTitle` fetches: Balboa's "Winter Holiday Schedule 2026"
+ * link says nothing of December 15-January 2, but its PDF does. A link
+ * whose title can't be read is left as it is.
+ */
+export async function withTitleDates<T extends ScheduleLink>(
+	links: T[],
+	today: string,
+	readTitle: (href: string) => Promise<string>
+): Promise<T[]> {
+	if (links.every((link) => parseLinkDateRange(link.text, today))) return links;
+	return Promise.all(
+		links.map(async (link) => {
+			if (parseLinkDateRange(link.text, today)) return link;
+			const title = await readTitle(link.href).catch(() => "");
+			return parseLinkDateRange(title, today) ? { ...link, text: `${link.text} (${title})`.trim() } : link;
+		})
+	);
+}
+
+/**
+ * Drop links to the deck rules, which share the Documents row with the
+ * schedules on most facility pages.
+ */
+export function withoutRules<T extends ScheduleLink>(links: T[]): T[] {
+	return links.filter((link) => !/rules/i.test(link.href));
+}
+
+/**
  * Pick the schedule that applies today from several links for the same pool:
  * the one whose range covers today, else the next one to start, else the one
  * that ended most recently. That needs a readable range on every link; when

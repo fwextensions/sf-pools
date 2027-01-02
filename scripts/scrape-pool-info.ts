@@ -3,8 +3,11 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { load } from "cheerio";
 import type { PoolRecord } from "@/lib/site-data";
-import { fetchText } from "./http";
-import { pickCurrentScheduleLink, pickUpcomingScheduleLink } from "@/lib/schedule-links";
+import { fetchPdfBuffer, fetchText } from "./http";
+import { pickCurrentScheduleLink, pickUpcomingScheduleLink, withTitleDates, withoutRules } from "@/lib/schedule-links";
+import { readPdfTitle } from "@/lib/pdf-table";
+import { pacificToday } from "@/lib/closures";
+import { readPdfLines } from "./read-pdf-lines";
 import type { DiscoveredPool } from "./downloadPdf";
 
 const LIST_URL = "https://sfrecpark.org/482/Swimming-Pools";
@@ -65,13 +68,18 @@ type PickedLinks = {
 	upcoming: { pdfUrl: string; startDate: string } | null;
 };
 
-function pickBestPdfLink(
+/** the title printed at the top of a schedule PDF */
+async function readScheduleTitle(href: string): Promise<string> {
+	return readPdfTitle(readPdfLines(await fetchPdfBuffer(href)));
+}
+
+async function pickBestPdfLink(
 	$: ReturnType<typeof load>,
 	pageUrl: string,
 	prefSlug: string,
 	today: string,
 	scheduleMatch?: string
-): PickedLinks {
+): Promise<PickedLinks> {
 	const slugTokens = stripTrailingId(prefSlug).toLowerCase().split("-").filter(Boolean);
 	const wanted = scheduleMatch?.trim().toLowerCase() || null;
 	// keywords used to disambiguate sibling schedules on the same page; when we
@@ -105,12 +113,14 @@ function pickBestPdfLink(
 			href: absoluteUrl(pageUrl, $(el).attr("href") ?? ""),
 			text: $(el).text().trim(),
 		}));
-		const matching = wanted
+		const variants = wanted
 			? links.filter(({ text }) => {
 				const lower = text.toLowerCase();
 				return lower.includes(wanted) && !variantKeywords.some((kw) => kw !== wanted && lower.includes(kw));
 			})
 			: links;
+		// a link that doesn't say its dates gets the ones printed in its PDF
+		const matching = await withTitleDates(withoutRules(variants), today, readScheduleTitle);
 		const picked = pickCurrentScheduleLink(matching, today);
 		if (picked) {
 			const next = pickUpcomingScheduleLink(matching, picked, today);
@@ -208,7 +218,8 @@ export async function main(): Promise<ScrapeResult> {
 	// scrape each pool for its PDF URL; cache pages so pools that share a facility
 	// page (warm/cool) only fetch the HTML once
 	const results: DiscoveredPool[] = [];
-	const today = new Date().toISOString().slice(0, 10);
+	// the Friday run finishes after 4pm Pacific, which is already tomorrow in UTC
+	const today = pacificToday();
 	const pageCache = new Map<string, ReturnType<typeof load>>();
 
 	for (const pool of pools) {
@@ -222,7 +233,7 @@ export async function main(): Promise<ScrapeResult> {
 				pageCache.set(pageUrl, $);
 			}
 			const slug = getPoolSlugFromUrl(pageUrl);
-			const { pdfUrl, upcoming } = pickBestPdfLink($, pageUrl, slug, today, pool.scheduleMatch);
+			const { pdfUrl, upcoming } = await pickBestPdfLink($, pageUrl, slug, today, pool.scheduleMatch);
 
 			// validate PDF URL doesn't look like rules/facility doc
 			if (pdfUrl) {

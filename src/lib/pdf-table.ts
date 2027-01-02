@@ -206,6 +206,23 @@ export function buildDayCells(lines: TextLine[]): DayCell[] | null {
 	return cells;
 }
 
+/**
+ * The schedule's printed title: the text above the weekday header on the
+ * first page, e.g. "BALBOA POOL WINTER HOLIDAY 2026 SCHEDULE (December
+ * 15-January 2)". Empty when the page has no header row to stop at.
+ */
+export function readPdfTitle(lines: TextLine[]): string {
+	const header = findHeaderRows(lines).find((row) => row.page === 1);
+	if (!header) return "";
+	return normalizeText(
+		lines
+			.filter((l) => l.page === 1 && l.y > header.y + ROW_TOLERANCE)
+			.sort((a, b) => b.y - a.y || a.x - b.x)
+			.map((l) => l.text)
+			.join(" ")
+	);
+}
+
 function formatMinutesShort(minutes: number): string {
 	const hour24 = Math.floor(minutes / 60) % 24;
 	const hour12 = hour24 % 12 || 12;
